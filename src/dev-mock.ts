@@ -8,6 +8,8 @@ import type { Assignment, CalEvent, CardReview, CellValue, ChatMeta, Course, Dat
 import { TEMPLATES } from './lib/db/templates';
 import { prefs } from './lib/prefs.svelte';
 import { fromB64, toB64 } from './lib/sync/bytes';
+import { t } from './lib/i18n';
+import { SAMPLE_FOLDER, SAMPLE_FOLDER_PATH, type DevFolder } from './dev-vault';
 
 type Row = PageMeta & { content: string; text: string };
 
@@ -31,6 +33,8 @@ const load = (): Row[] => {
 // Data saved by older previews has no tags yet.
 let rows: Row[] = load().map((r) => ({ ...r, tags: r.tags ?? [], kind: r.kind ?? '' }));
 const persist = () => localStorage.setItem(KEY, JSON.stringify(rows));
+/** The folder an import is reading from (import.rs keeps its path). */
+let importing: DevFolder | null = null;
 /** Shared pages' Yjs state (kept in SQLite by the real backend). */
 const yjs = new Map<string, Uint8Array>();
 
@@ -1525,8 +1529,38 @@ mockIPC((cmd, payload) => {
           version: 'dev',
         };
       case 'plugin:dialog|open':
-        // Tests set the folder a person would pick.
-        return (window as any).__pickFolder ?? null;
+        // Tests set the folder a person would pick. Asked for notes to import, there is a sample folder to find.
+        return (window as any).__pickFolder ?? (a.options?.title === t('sheets.importNotes.chooseFolder') ? SAMPLE_FOLDER_PATH : null);
+      case 'import_begin': {
+        // What the chosen folder holds: a test's own (`__importFolder`), or the sample.
+        const folder: DevFolder = (window as any).__importFolder ?? SAMPLE_FOLDER;
+        importing = folder;
+        return { name: folder.name, files: Object.entries(folder.files).map(([path, value]) => ({ path, size: value.length })) };
+      }
+      case 'import_read': {
+        if (!importing) throw 'No import under way';
+        const texts = (a.paths as string[]).map((path) => {
+          const value = importing!.files[path];
+          return value === undefined || value.startsWith('data:') ? null : value;
+        });
+        // A test can make reading take a while (`__importDelay`, in ms), to act while notes are arriving.
+        const wait = Number((window as any).__importDelay ?? 0);
+        return wait ? new Promise((resolve) => setTimeout(() => resolve(texts), wait)) : texts;
+      }
+      case 'import_attach': {
+        const value = importing?.files[a.path];
+        if (value === undefined) throw `Can't import "${a.path}"`;
+        const name = String(a.path).split('/').pop()!;
+        const stored = `${crypto.randomUUID().replace(/-/g, '')}.${name.includes('.') ? name.split('.').pop()!.toLowerCase() : 'bin'}`;
+        blobs[stored] = value.startsWith('data:') ? value : `data:text/plain;charset=utf-8,${encodeURIComponent(value)}`;
+        persistBlobs();
+        const ts = Date.now();
+        const mime = /^data:([^;,]+)/.exec(blobs[stored])?.[1] ?? 'application/octet-stream';
+        const meta: FileMeta = { id: crypto.randomUUID(), name, stored, mime, size: value.length, createdAt: ts, updatedAt: ts, deletedAt: null, missing: false, tags: [] };
+        planner.files.push(meta);
+        persistPlanner();
+        return meta;
+      }
       case 'data_folder_check':
         return { hasNotes: !!(window as any).__folderHasNotes, modified: null, cloud: cloudDrive(String(a.dir ?? '')) };
       case 'data_folder_move':

@@ -164,6 +164,7 @@
     command('account', 'onboarding.search.commands.account', 'onboarding.search.commands.accountWords', 'user', () => (ui.accountSheet = true)),
     command('newTab', 'onboarding.search.commands.newTab', 'onboarding.search.commands.newTabWords', 'plus', () => void tabs.newTab()),
     command('export', 'onboarding.search.commands.exportMarkdown', 'onboarding.search.commands.exportMarkdownWords', 'download', () => void exportWorkspace()),
+    command('importNotes', 'onboarding.search.commands.importNotes', 'onboarding.search.commands.importNotesWords', 'upload', () => (ui.importNotes = true)),
     command('newDatabase', 'onboarding.search.commands.newDatabase', 'onboarding.search.commands.newDatabaseWords', 'database', () => (ui.newDatabase = { parentId: null })),
     command('importSheet', 'onboarding.search.commands.importSpreadsheet', 'onboarding.search.commands.importSpreadsheetWords', 'upload', () => (ui.newDatabase = { parentId: null })),
     command('settings', 'common.views.settings', 'onboarding.search.commands.settingsWords', 'settings', () => (ui.settingsOpen = true)),

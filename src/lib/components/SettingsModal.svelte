@@ -195,6 +195,11 @@
   }
 
   const close = () => (ui.settingsOpen = false);
+  /** Settings makes way for the sheet that brings notes in from another app. */
+  function importNotes() {
+    ui.settingsOpen = false;
+    ui.importNotes = true;
+  }
 
   onMount(() => {
     // Focus starts on the chosen pane's row, so the keys reach the list at once.
@@ -974,6 +979,13 @@
                     <small>{t('settings.storage.exportHint')}</small>
                   </div>
                   <button class="btn small raised" onclick={() => void exportWorkspace()}>{t('settings.storage.exportButton')}</button>
+                </div>
+                <div class="group-row">
+                  <div class="row-label">
+                    {t('settings.storage.import')}
+                    <small>{t('settings.storage.importHint')}</small>
+                  </div>
+                  <button class="btn small raised" onclick={importNotes}>{t('settings.storage.importButton')}</button>
                 </div>
               {:else}
                 <div class="group-row"><div class="row-label"><small>{t('common.loading')}</small></div></div>

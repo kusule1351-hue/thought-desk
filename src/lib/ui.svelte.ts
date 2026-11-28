@@ -109,6 +109,8 @@ class UI {
   filePreview = $state<string | null>(null);
   /** Calendar file being imported. */
   importSheet = $state<{ name: string; items: IcsItem[] } | null>(null);
+  /** The sheet that brings notes in from another app (sheets/ImportNotesSheet.svelte). */
+  importNotes = $state(false);
   /** A flashcard study session. */
   study = $state<{ title: string; cards: Card[] } | null>(null);
   /** A database formula being written. */
@@ -139,6 +141,7 @@ class UI {
       this.eventSheet !== null ||
       this.filePreview !== null ||
       this.importSheet !== null ||
+      this.importNotes ||
       this.study !== null ||
       this.formula !== null ||
       this.newDatabase !== null ||

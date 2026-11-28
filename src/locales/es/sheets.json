@@ -292,5 +292,60 @@
       "text": "Las tarjetas vuelven justo antes de que las olvides.",
       "action": "Empezar un mazo"
     }
+  },
+  "importNotes": {
+    "title": "Importar notas",
+    "intro": "Trae tus notas desde otra aplicación. Nada de lo que tienes aquí cambia: llegan dentro de una página nueva.",
+    "obsidian": "Obsidian",
+    "obsidianHint": "Una bóveda, o cualquier carpeta de notas en Markdown",
+    "notion": "Notion",
+    "notionHint": "Una exportación de Notion, en Markdown y CSV",
+    "soon": "Pronto",
+    "chooseFolder": "Elige la carpeta donde están tus notas",
+    "folderFallback": "Notas importadas",
+    "looking": "Revisando la carpeta…",
+    "notes": {
+      "one": "{count} nota",
+      "other": "{count} notas"
+    },
+    "others": {
+      "one": "{count} archivo más",
+      "other": "{count} archivos más"
+    },
+    "arrive": "Llegan dentro de una página nueva llamada «{name}». Las carpetas se vuelven páginas, los enlaces siguen siendo enlaces, y las imágenes y los archivos que muestran tus notas vienen con ellas.",
+    "unsupported": {
+      "one": "{count} archivo es un tablero o un dibujo, que una página aún no puede mostrar. Se queda donde está.",
+      "other": "{count} archivos son tableros o dibujos, que una página aún no puede mostrar. Se quedan donde están."
+    },
+    "none": "No hay notas en «{name}»",
+    "noneHint": "Elige la carpeta que contiene tus notas: una bóveda de Obsidian, o cualquier carpeta con archivos Markdown (.md).",
+    "another": "Elegir otra…",
+    "run": {
+      "one": "Importar {count} nota",
+      "other": "Importar {count} notas"
+    },
+    "reading": "Leyendo notas… {done} de {total}",
+    "pages": "Creando páginas… {done} de {total}",
+    "files": "Copiando imágenes y archivos… {done} de {total}",
+    "writing": "Escribiendo notas… {done} de {total}",
+    "progress": "Progreso de la importación",
+    "stop": "Detener",
+    "stopping": "Deteniendo…",
+    "done": {
+      "one": "Se importó {count} nota de {name}",
+      "other": "Se importaron {count} notas de {name}"
+    },
+    "stopped": {
+      "one": "Detenido: llegó {count} nota de {name}",
+      "other": "Detenido: llegaron {count} notas de {name}"
+    },
+    "plain": {
+      "one": "{count} nota se guardó como texto sin formato: no se pudo leer su formato",
+      "other": "{count} notas se guardaron como texto sin formato: no se pudo leer su formato"
+    },
+    "missed": {
+      "one": "{count} archivo no se pudo leer y se dejó fuera",
+      "other": "{count} archivos no se pudieron leer y se dejaron fuera"
+    }
   }
 }

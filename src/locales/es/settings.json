@@ -343,6 +343,9 @@
     "export": "Exportar todas las notas",
     "exportHint": "Cada página como un archivo Markdown, en carpetas como la barra lateral, con bases de datos como CSV y los archivos que utilizan.",
     "exportButton": "Exportar…",
+    "import": "Importar notas",
+    "importHint": "Desde Obsidian, o cualquier carpeta de notas en Markdown. Llegan dentro de una página nueva.",
+    "importButton": "Importar…",
     "@exportButton": "Configuración → Almacenamiento: botón que exporta cada nota a una carpeta",
     "noteBackups": "Todo se almacena en un archivo SQLite y una carpeta de archivos, en la carpeta de arriba. Más o menos una vez al día Thought Desk copia la base de datos a la carpeta de copias de seguridad, y conserva los últimos siete días y cuatro semanas anteriores. Los archivos que has añadido no están en las copias."
   },

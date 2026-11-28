@@ -66,6 +66,8 @@ src/                     TypeScript + Svelte UI
   lib/tags.svelte.ts     tags; lib/todos.svelte.ts to-dos rolled up from pages; lib/capture.ts Quick Capture
   lib/databases.svelte.ts databases: rows, values, saving, undo, import and export
   lib/export-workspace.ts every note as Markdown in folders, databases as CSV, attachments copied
+  lib/import/            bringing notes in from a folder of Markdown (an Obsidian vault): vault.ts works out the
+                         pages and what each link means, run.ts makes them
   lib/cowork.svelte.ts   live sessions: invites and requests, starting and ending them, the relay connection, who's here
   lib/account.svelte.ts  signing in and your profile; lib/friends.svelte.ts friends, requests and who's online
   lib/cloud/             the cloud: Supabase (supabase.ts), signing in with Clerk (clerk.ts), and the fake the interface tests share (fake.ts)
@@ -89,6 +91,7 @@ src-tauri/src/
   databases.rs           database schemas, properties, views, automations, rows and templates (+ tests)
   sync.rs                device id and the hybrid logical clock
   export.rs              writing the whole-workspace export into its folder (+ tests)
+  import.rs              reading a chosen folder of notes for an import, and nothing outside it (+ tests)
   location.rs            the folder notes are kept in: remembering a chosen one, copying the workspace there, telling a cloud drive's folder (+ tests)
   backups.rs             daily copies of the database in the app's own folder: making, checking, rotating and restoring them (+ tests)
   cowork.rs              pages in a live session: their room and the Yjs state kept for reconnecting (+ tests)

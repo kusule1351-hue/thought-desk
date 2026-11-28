@@ -10,6 +10,7 @@ mod cowork;
 mod databases;
 mod db;
 mod export;
+mod import;
 mod files;
 mod library;
 mod location;
@@ -91,6 +92,7 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .manage(reminders::Reminders::default())
         .manage(export::Export::default())
+        .manage(import::Import::default())
         .plugin(
             // Quick Capture from anywhere: bring the window up and ask the UI
             // to open the capture box. Registered on demand (Settings).
@@ -239,6 +241,9 @@ fn main() {
             commands::export_begin,
             commands::export_write,
             commands::export_reveal,
+            commands::import_begin,
+            commands::import_read,
+            commands::import_attach,
             commands::data_info,
             commands::auth_listen,
             commands::secret_get,
