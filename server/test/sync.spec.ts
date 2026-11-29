@@ -154,6 +154,18 @@ const withR2 = <T>(sub: string, patch: Record<string, unknown>, fn: (vault: Vaul
 const tick = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
 const objectsOf = async (sub: string) => (await env.SYNC_BLOBS.list({ prefix: `v/${sub}/` })).objects.map((o) => o.key);
+/** The tables and indexes a vault makes. */
+const SCHEMA = ['blobs', 'holds', 'items', 'items_blob', 'items_key', 'meta'];
+/** What is left of an account's vault: its tables, the rows in items, blobs and holds, and what meta holds. */
+const leftOf = (sub: string) =>
+  runInDurableObject(vaultOf(sub), (_, state) => {
+    const sql = state.storage.sql;
+    const tables = sql.exec(`SELECT name FROM sqlite_master WHERE name NOT LIKE '\\_cf%' ESCAPE '\\' AND name NOT LIKE 'sqlite%' ORDER BY name`).toArray().map((r) => r.name as string);
+    if (!tables.length) return { tables, rows: 0, meta: {} };
+    const rows = ['items', 'blobs', 'holds'].reduce((n, t) => n + Number(sql.exec(`SELECT COUNT(*) AS n FROM ${t}`).one().n), 0);
+    const meta = Object.fromEntries(sql.exec(`SELECT k, v FROM meta`).toArray().map((r) => [r.k, r.v]));
+    return { tables, rows, meta };
+  });
 /** The bytes R2 really holds for the account. */
 const storedBytes = async (sub: string) => (await env.SYNC_BLOBS.list({ prefix: `v/${sub}/` })).objects.reduce((sum, o) => sum + o.size, 0);
 
@@ -411,6 +423,25 @@ describe('push and pull', () => {
     await push(sub, [{ key: 'doc', kind: 's', data: b64(20), upto: 6 }]);
     expect((await pull(sub)).items.map((i) => [i.key, i.kind])).toEqual([['other', 'y'], ['doc', 's']]);
     expect(await recount(sub)).toEqual({ recounted: cost('doc', 20) + cost('other', 100), counter: cost('doc', 20) + cost('other', 100) });
+  });
+
+  it('a stale snapshot, sent after a newer one, takes away nothing newer than what it covers', async () => {
+    const sub = await opened();
+    await push(sub, [upd('doc', 40), upd('doc', 40), upd('doc', 40)]);
+    // Computer B: a snapshot of everything so far, then a new update.
+    expect((await push(sub, [{ key: 'doc', kind: 's', data: b64(60, 1), upto: 3 }])).status).toBe(200);
+    expect((await push(sub, [upd('doc', 30)])).status).toBe(200);
+    // Computer A, behind: its snapshot covers only seq 2.
+    expect((await push(sub, [{ key: 'doc', kind: 's', data: b64(50, 2), upto: 2 }])).status).toBe(200);
+    const page = await pull(sub);
+    expect(page.items.map((i) => [i.kind, i.seq, i.data])).toEqual([
+      ['s', 4, b64(60, 1)],
+      ['y', 5, b64(30)],
+      ['s', 6, b64(50, 2)],
+    ]);
+    const { recounted, counter } = await recount(sub);
+    expect(counter).toBe(recounted);
+    expect((await info(sub)).used).toBe(cost('doc', 60) + cost('doc', 30) + cost('doc', 50));
   });
 
   it('takes data up to 2 MB', async () => {
@@ -995,10 +1026,11 @@ describe('delete account', () => {
     await closed;
 
     expect(await objectsOf(a)).toEqual([]);
-    const tables = await runInDurableObject(vaultOf(a), (_, state) =>
-      state.storage.sql.exec(`SELECT name FROM sqlite_master WHERE name NOT LIKE '\_cf%' ESCAPE '\' AND name NOT LIKE 'sqlite%'`).toArray(),
-    );
-    expect(tables).toEqual([]);
+    // Nothing is left but, if the pushes spent from it, the item bucket (in the empty tables made again for it).
+    const left = await leftOf(a);
+    if (left.tables.length) {
+      expect(left).toEqual({ tables: [...SCHEMA], rows: 0, meta: { seq: 0, used: 0, bucket: expect.any(String) } });
+    }
     expect(await runInDurableObject(vaultOf(a), (_, state) => state.storage.getAlarm())).toBeNull();
     // Starting again is a clean slate, with no vault until a key is set.
     expect(await info(a)).toEqual({ seq: 0, used: 0, limit: 1073741824, wrappedKey: null, keySetAt: null, empty: true, format: 1 });
@@ -1284,6 +1316,124 @@ describe('a key someone else set', () => {
     await putBlob(withBlob, blobName(4), bytes(10));
     expect(await info(withBlob)).toMatchObject({ empty: false });
     expect((await call('/account', { method: 'DELETE', as: withBlob, proof: false })).status).toBe(403);
+  });
+});
+
+describe('deleting the copy without its proof, with a sign-in proved just now', () => {
+  /** DELETE /sync/account?anyway=1, signed in with these `fva` minutes (null: the token doesn't say). */
+  const anyway = async (sub: string, fva: unknown, { query = '?anyway=1', claims = {} as Record<string, unknown> } = {}) =>
+    call(`/account${query}`, { method: 'DELETE', headers: { Authorization: `Bearer ${await token(sub, { claims: { ...(fva === null ? {} : { fva }), ...claims } })}` }, proof: false });
+
+  /** A sign-in that leaked plants a key, then pushes with its own proof, so the copy isn't empty. */
+  async function planted() {
+    const sub = account();
+    const proof = makeProof(9);
+    expect((await call('/key', { method: 'PUT', json: { wrappedKey: 'planted', proof }, as: sub, proof: false })).status).toBe(204);
+    expect((await call('/push', { method: 'POST', json: { items: [rec('k', 0)] }, as: sub, proof })).status).toBe(200);
+    expect((await call(`/blob/${blobName(3)}`, { method: 'PUT', body: bytes(10), as: sub, proof })).status).toBe(200);
+    expect(await info(sub)).toMatchObject({ wrappedKey: 'planted', empty: false });
+    return { sub, proof };
+  }
+
+  it('removes a planted copy with notes and files in it, and the owner can make their own', async () => {
+    const { sub, proof } = await planted();
+    expect(await objectsOf(sub)).toHaveLength(1);
+    // Without `anyway` the proof is still needed, whatever the sign-in.
+    const plain = await anyway(sub, [1, -1], { query: '' });
+    expect(plain.status).toBe(403);
+    expect(await plain.json()).toEqual({ proof: false });
+    const res = await anyway(sub, [1, -1]);
+    expect(res.status).toBe(204);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(await info(sub)).toMatchObject({ seq: 0, used: 0, wrappedKey: null, empty: true });
+    expect(await objectsOf(sub)).toEqual([]);
+    expect(await recount(sub)).toEqual({ recounted: 0, counter: 0 });
+    // The owner's own copy, and the planted proof no longer gets in.
+    await open(sub);
+    expect((await push(sub, [rec('mine', 0)])).status).toBe(200);
+    expect((await call('/push', { method: 'POST', json: { items: [rec('k', 0)] }, as: sub, proof })).status).toBe(403);
+    expect(await info(sub)).toMatchObject({ wrappedKey: `wrapped-${sub}`, seq: 1 });
+  });
+
+  it('is refused (403 { verify: true }) for a sign-in not proved lately, and changes nothing', async () => {
+    const { sub } = await planted();
+    const before = await info(sub);
+    for (const fva of [[11, -1], [600, 2], [-1, -1], null, 'now', []]) {
+      const res = await anyway(sub, fva);
+      expect(res.status, JSON.stringify(fva)).toBe(403);
+      expect(await res.json()).toEqual({ verify: true });
+    }
+    // Someone acting as the person never gets in at all.
+    expect((await anyway(sub, [1, -1], { claims: { act: { sub: 'user_support' } } })).status).toBe(401);
+    expect(await info(sub)).toEqual(before);
+    expect(await objectsOf(sub)).toHaveLength(1);
+  });
+
+  it('is done for a copy that is already gone, and needs no proof for it', async () => {
+    const sub = account();
+    expect((await anyway(sub, [0, -1])).status).toBe(204);
+    expect((await anyway(sub, [0, -1])).status).toBe(204);
+  });
+
+  it('works with test sign-ins only from this computer: `test.<uuid>` is fresh, `.stale` is not', async () => {
+    const testEnv = { ...env, AUTH_MODE: 'test' } as never;
+    const id = crypto.randomUUID();
+    const ask = (tok: string, method = 'DELETE', path = '/account?anyway=1', ip: string | undefined = '127.0.0.1', body?: string) =>
+      worker.fetch(new Request(`https://relay.test/sync${path}`, { method, body, headers: { Authorization: `Bearer ${tok}`, ...(ip ? { 'CF-Connecting-IP': ip } : {}) } }), testEnv);
+    expect((await ask(`test.${id}`, 'PUT', '/key', '127.0.0.1', JSON.stringify({ wrappedKey: 'k', proof: makeProof(4) }))).status).toBe(204);
+    // A stale test sign-in still reads; it only can't delete without the proof.
+    expect((await ask(`test.${id}.stale`, 'GET', '/info')).status).toBe(200);
+    const stale = await ask(`test.${id}.stale`);
+    expect(stale.status).toBe(403);
+    expect(await stale.json()).toEqual({ verify: true });
+    expect((await ask(`test.${id}`, 'DELETE', '/account?anyway=1', '203.0.113.7')).status).toBe(401);
+    expect((await ask(`test.${id}`)).status).toBe(204);
+  });
+});
+
+describe('deleting the copy does not refill the limits', () => {
+  const setBucket = (sub: string, tokens: number) =>
+    runInDurableObject(vaultOf(sub), (_, state) => void state.storage.sql.exec(`INSERT OR REPLACE INTO meta (k, v) VALUES ('bucket', ?)`, JSON.stringify({ tokens, at: Date.now() })));
+  const fresh = async (sub: string) => `Bearer ${await token(sub, { claims: { fva: [1, -1] } })}`;
+
+  it('an item bucket spent before deleting the copy (with its proof, or anyway) is still spent after', async () => {
+    for (const how of ['proof', 'anyway'] as const) {
+      const sub = await opened();
+      expect((await push(sub, [rec('a', 0)])).status).toBe(200);
+      await setBucket(sub, 0);
+      const deleted =
+        how === 'proof' ? await call('/account', { method: 'DELETE', as: sub }) : await call('/account?anyway=1', { method: 'DELETE', headers: { Authorization: await fresh(sub) }, proof: false });
+      expect(deleted.status, how).toBe(204);
+      expect(await info(sub)).toMatchObject({ seq: 0, used: 0, wrappedKey: null, empty: true });
+      await open(sub);
+      const again = await push(sub, [rec('a', 0)]);
+      expect(again.status, how).toBe(429);
+      expect(Number(again.headers.get('Retry-After'))).toBeGreaterThan(0);
+    }
+  });
+
+  it("the minute's calls carry over too", async () => {
+    const sub = await opened();
+    // Most of the minute spent, leaving room for the delete itself.
+    expect(await runInDurableObject(vaultOf(sub), (vault) => vault.admit(500))).toBeNull();
+    expect((await call('/account', { method: 'DELETE', as: sub })).status).toBe(204);
+    expect(await runInDurableObject(vaultOf(sub), (vault) => vault.admit(200))).toMatchObject({ status: 429 });
+  });
+
+  it('a bucket nothing was taken from is not kept: nothing at all is left', async () => {
+    const sub = await opened();
+    expect((await call('/account', { method: 'DELETE', as: sub })).status).toBe(204);
+    expect(await leftOf(sub)).toEqual({ tables: [], rows: 0, meta: {} });
+  });
+
+  it('deleting the whole account leaves nothing, the limits included', async () => {
+    const sub = await opened();
+    await push(sub, [rec('a', 0)]);
+    await setBucket(sub, 0);
+    expect(await runInDurableObject(vaultOf(sub), (vault) => vault.admit(500))).toBeNull();
+    await runInDurableObject(vaultOf(sub), (vault) => vault.purge(sub));
+    expect(await leftOf(sub)).toEqual({ tables: [], rows: 0, meta: {} });
+    expect(await runInDurableObject(vaultOf(sub), (vault) => vault.admit(600))).toBeNull();
   });
 });
 

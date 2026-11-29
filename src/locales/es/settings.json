@@ -65,7 +65,14 @@
       "placeholder": "Clave de recuperación",
       "wrong": "Esa clave de recuperación no abre tus notas sincronizadas. Compruébala e inténtalo de nuevo.",
       "empty": "Esta copia sincronizada aún no tiene nada. Si no tienes su clave de recuperación, puedes empezar una nueva.",
-      "startOver": "Empezar una copia nueva"
+      "startOver": "Empezar una copia nueva",
+      "lost": "¿Perdiste tu clave de recuperación y ningún equipo sigue sincronizando? Puedes eliminar la copia sincronizada y empezar una nueva. Las notas en tus equipos se quedan.",
+      "replace": "Eliminar y empezar de nuevo…",
+      "replaceConfirm": {
+        "title": "¿Eliminar la copia sincronizada y empezar de nuevo?",
+        "message": "Todo lo de la copia sincronizada se borra del servidor y no se puede deshacer. Después se crea una copia nueva, con una clave de recuperación nueva, a partir de las notas de este equipo. Las notas en tus equipos se quedan. Para asegurarnos de que eres tú, primero te enviaremos un código por correo.",
+        "confirm": "Eliminar y empezar de nuevo"
+      }
     },
     "unlock": {
       "title": "La sincronización necesita tu clave de recuperación",
@@ -115,7 +122,8 @@
       "generic": "No se pudo iniciar la sincronización. Inténtalo de nuevo en un momento.",
       "gone": "La copia sincronizada de este equipo ya se eliminó o se reemplazó, así que no se borró nada.",
       "signedOut": "Inicia sesión de nuevo para usar la sincronización.",
-      "closed": "La sincronización aún no está disponible para esta cuenta."
+      "closed": "La sincronización aún no está disponible para esta cuenta.",
+      "unproved": "Hay que confirmar tu inicio de sesión de nuevo. No se borró nada. Inténtalo otra vez."
     },
     "unreadable": {
       "one": "No se pudo leer {count} elemento en este equipo",

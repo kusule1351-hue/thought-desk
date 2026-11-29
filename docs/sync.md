@@ -206,7 +206,7 @@ Every stored item gets the next number in the account's sequence, `seq`.
 | `GET /sync/blob/<name>` | | the bytes |
 | `DELETE /sync/blob/<name>` | | `204` |
 | `GET /sync/live` | WebSocket, Clerk token as the second subprotocol, like the relay | messages `{ seq }` when something new arrives |
-| `DELETE /sync/account` | | `204`; everything of this account is gone, R2 included |
+| `DELETE /sync/account` | `?anyway=1`: without the proof (see Vault proof) | `204`; everything of this account is gone, R2 included, but its limits (see Limits per account) |
 
 - **A push is all or nothing.** For `r`, `base` must equal the `seq` the key has now (0 if
   it's new). If not, nothing is stored and the answer is `409 { conflicts: [key…] }`: the
@@ -235,6 +235,28 @@ sign-in. So a sign-in token on its own (it lives 60 seconds, and can leak) can r
 what it can't decrypt: it can't overwrite, delete or re-key anything. A computer whose
 copy was deleted and replaced holds the old proof, so it can't delete the new copy either.
 
+Two ways round the proof, both for deleting only:
+
+- **An empty copy** (no items, blobs or holds) goes on `DELETE /sync/account` without it.
+  Setting a key needs only a sign-in, so a leaked token could otherwise plant a key nobody
+  can ever open or remove.
+- **`DELETE /sync/account?anyway=1`** deletes the copy whatever is in it, but only for a
+  sign-in proved in the last ten minutes (the token's `fva`, as `DELETE /account` asks;
+  otherwise `403 { verify: true }`). It is for an owner who lost the recovery key and every
+  computer that had the key, and for a copy that a leaked token keyed and then pushed to with
+  its own proof. The app offers it as "Delete and Start Over…" when joining a copy with notes
+  in it, after a question and a code from the person's email. Logged as `sync-copy-removed`.
+
+**The proof never changes: a replay is accepted on purpose for now.** It is derived once
+from the vault key and sent as a bearer header, and the relay keeps its hash. So whoever
+captures one proof (on the wire it is inside TLS; in practice from the computer itself),
+together with any later sign-in token of the same account (they last a minute and are
+refused after ten), can push, upload and delete as that copy until the copy is deleted.
+They still can't read anything or make items the computers accept, since both need the
+vault key. Closing this needs a protocol change: a MAC over each request with a key
+derived from the vault key, and a migration of existing proofs. Accepted for launch; the
+privacy policy names what the server, or someone with its powers, could do.
+
 ### Limits per account
 
 - **Size**: every item costs its data plus 256 bytes, plus its key; that's what `used` counts.
@@ -248,6 +270,11 @@ copy was deleted and replaced holds the old proof, so it can't delete the new co
   it), so it takes that `seq` as its new base (`sync_records_rebase`) and pushes again,
   instead of pulling for ever.
 - `/sync/live` sockets last 15 minutes and close on any message but `ping`.
+- **Deleting the copy keeps the limits.** `DELETE /sync/account` (with the proof, empty, or
+  `anyway`) keeps the item bucket, if anything was taken from it, and the minute's calls;
+  otherwise delete, set a key, push 200,000 items again would be a way round them. The bytes
+  freed come back. Only deleting the whole account (`DELETE /account`, or Clerk's
+  `user.deleted`) starts the account afresh.
 
 ## Inside the app
 

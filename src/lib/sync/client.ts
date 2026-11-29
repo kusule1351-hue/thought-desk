@@ -56,6 +56,8 @@ export class ProofRefused extends Error {}
 export class NoVault extends Error {}
 /** Sync is not open to this account yet (the relay's list of testers). */
 export class SyncClosed extends Error {}
+/** The sign-in must be proved again (a code from the person's email) before this can be done. */
+export class NotProved extends Error {}
 /** This computer's clock is far from the server's. */
 export class ClockOff extends Error {
   constructor(readonly skewMs: number) {
@@ -174,10 +176,11 @@ async function send(method: string, path: string, body?: BodyInit | null, header
     if (Math.abs(skew) > MAX_SKEW) throw new ClockOff(skew);
   }
   // `403 { proof: false }`: the proof belongs to another copy. `403 { closed: true }`: sync is not open to
-  // this account yet. Any other 401/403: the sign-in.
+  // this account yet. `403 { verify: true }`: the sign-in is good but wasn't proved lately. Any other 401/403: the sign-in.
   const refused = res.status === 403 ? await bodyOf(res) : {};
   if (refused.proof === false) throw new ProofRefused('The vault proof was refused');
   if (refused.closed === true) throw new SyncClosed('Sync is not open to this account');
+  if (refused.verify === true) throw new NotProved('The sign-in needs proving again');
   if (res.status === 401 || res.status === 403) throw new SignedOut('The sign-in was refused');
   if (res.status === 409 && (await bodyOf(res)).noVault === true) throw new NoVault('The synced copy is gone');
   return res;
@@ -249,9 +252,12 @@ export async function deleteBlob(name: string, call: Call = {}): Promise<void> {
   if (!res.ok && res.status !== 404) throw new ServerError(`Sync answered ${res.status}`, res.status);
 }
 
-/** Everything of this account in the mailbox, files included. */
-export async function deleteAccount(call: Call = {}): Promise<void> {
-  const res = await send('DELETE', '/account', undefined, {}, call);
+/**
+ * Everything of this account in the mailbox, files included. `anyway`: without the vault proof, whatever is in
+ * it, which the relay allows only for a sign-in proved in the last few minutes (NotProved otherwise).
+ */
+export async function deleteAccount(call: Call & { anyway?: boolean } = {}): Promise<void> {
+  const res = await send('DELETE', call.anyway ? '/account?anyway=1' : '/account', undefined, {}, call);
   tooMany(res);
   if (!res.ok) throw new ServerError(`Sync answered ${res.status}`, res.status);
 }

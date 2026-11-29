@@ -481,6 +481,107 @@ test.describe('two computers, one account', () => {
     expect(await storedBlocks(w.a.page, ALPHA)).toEqual(want);
     expect(await storedBlocks(w.b.page, ALPHA)).toEqual(want);
   });
+
+  /** A cycle that meets the failure: it also notes (stamps) what changed here, so "later" is the order these are called in. */
+  async function offlineCycle(win: Win) {
+    await win.page.evaluate(async () => (await (await import('/src/lib/sync/entry.svelte.ts')).loadEngine()).engine.syncNow());
+    await expect.poll(() => win.page.evaluate(async () => (await import('/src/lib/sync/state.svelte.ts')).syncState.status), LONG).toBe('offline');
+  }
+
+  test('both offline, both type into the same block: back online, each word is there once and both sides are identical', async ({ make }) => {
+    test.setTimeout(120_000);
+    const w = await make([{ id: ALPHA, title: 'Alpha', paras: TWO }], []);
+    w.networkErrors = true;
+    await pair(w);
+    await openPage(w.a, 'Alpha');
+    await openPage(w.b, 'Alpha');
+
+    w.a.offline = w.b.offline = true;
+    await typeAfter(w.a.page, 'Alpha one.', ' apple');
+    await typeAfter(w.b.page, 'Alpha one.', ' banana');
+    await offlineCycle(w.a);
+    await offlineCycle(w.b);
+    w.a.offline = w.b.offline = false;
+    await settle(w, 2);
+
+    for (const win of [w.a, w.b]) {
+      const all = (await shown(win.page)).join('\n');
+      expect(count(all, 'apple'), `apple in ${win.name}`).toBe(1);
+      expect(count(all, 'banana'), `banana in ${win.name}`).toBe(1);
+      expect(all).toContain('Alpha one.');
+      expect((await shown(win.page)).at(-1)).toBe('Alpha two.');
+    }
+    expect(await shown(w.a.page)).toEqual(await shown(w.b.page));
+    expect(await storedBlocks(w.a.page, ALPHA)).toEqual(await shown(w.a.page));
+    expect(await storedBlocks(w.b.page, ALPHA)).toEqual(await shown(w.a.page));
+  });
+
+  test('both offline, both rename the same page: back online, the later rename wins on both', async ({ make }) => {
+    test.setTimeout(120_000);
+    const w = await make([{ id: ALPHA, title: 'Alpha', paras: TWO }], []);
+    w.networkErrors = true;
+    await pair(w);
+
+    w.a.offline = w.b.offline = true;
+    await invoke(w.a.page, 'update_page', { id: ALPHA, patch: { title: 'Named on A' } });
+    await offlineCycle(w.a);
+    // A beat of real time between the two, so B's stamp is plainly later.
+    await w.b.page.waitForTimeout(100);
+    await invoke(w.b.page, 'update_page', { id: ALPHA, patch: { title: 'Named on B' } });
+    await offlineCycle(w.b);
+    w.a.offline = w.b.offline = false;
+    await settle(w, 2);
+
+    expect((await stored(w.a.page, ALPHA)).title).toBe('Named on B');
+    expect((await stored(w.b.page, ALPHA)).title).toBe('Named on B');
+    await expect(sidebar(w.a).getByText('Named on B', { exact: true })).toBeVisible(LONG);
+    await expect(sidebar(w.a).getByText('Named on A', { exact: true })).toHaveCount(0);
+  });
+
+  test('both offline, A renames a page and B trashes it: the title and the trash are separate fields, so it ends in Trash with the new title', async ({ make }) => {
+    test.setTimeout(120_000);
+    const w = await make([{ id: ALPHA, title: 'Alpha', paras: TWO }], []);
+    w.networkErrors = true;
+    await pair(w);
+
+    w.a.offline = w.b.offline = true;
+    await invoke(w.a.page, 'update_page', { id: ALPHA, patch: { title: 'Renamed offline' } });
+    await offlineCycle(w.a);
+    await w.b.page.waitForTimeout(100);
+    await invoke(w.b.page, 'trash_page', { id: ALPHA });
+    await offlineCycle(w.b);
+    w.a.offline = w.b.offline = false;
+    await settle(w, 2);
+
+    // dev-mock (mergeRecord): `title` and `deleted_at` are fields of their own, each last-writer-wins. Trash is not a tombstone
+    // (that is only a page deleted for good), so both survive the merge: new title, and in Trash, on both sides.
+    for (const win of [w.a, w.b]) {
+      const page = await stored(win.page, ALPHA);
+      expect(page.title, `title in ${win.name}`).toBe('Renamed offline');
+      expect(page.deletedAt, `deletedAt in ${win.name}`).not.toBeNull();
+    }
+  });
+
+  test('a course made and renamed on A arrives on B, where it is renamed too: both fields merge', async ({ make }) => {
+    test.setTimeout(120_000);
+    const w = await make([{ id: ALPHA, title: 'Alpha', paras: TWO }], []);
+    await pair(w);
+    type Course = { id: string; name: string; teacher: string };
+    const courses = (win: Win) => invoke<Course[]>(win.page, 'list_courses');
+
+    const made = await invoke<Course>(w.a.page, 'create_course', { name: 'Chemistry', color: '#888888' });
+    await settle(w);
+    const onB = (await courses(w.b)).filter((c) => c.id === made.id);
+    expect(onB.map((c) => c.name)).toEqual(['Chemistry']);
+
+    await invoke(w.a.page, 'update_course', { id: made.id, patch: { name: 'Organic Chemistry' } });
+    await invoke(w.b.page, 'update_course', { id: made.id, patch: { teacher: 'Dr. Lee' } });
+    await settle(w, 2);
+    for (const win of [w.a, w.b]) {
+      const mine = (await courses(win)).filter((c) => c.id === made.id);
+      expect(mine.map((c) => [c.name, c.teacher]), `course in ${win.name}`).toEqual([['Organic Chemistry', 'Dr. Lee']]);
+    }
+  });
 });
 
 const SENTENCES = ['Shared sentence.', 'Another line.'];

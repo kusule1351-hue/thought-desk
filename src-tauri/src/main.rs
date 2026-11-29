@@ -38,6 +38,23 @@ fn custom_data_dir() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
+/// Debug builds only: THOUGHTDESK_APP_DIR stands in for the app's own folders
+/// (the install id, the sign-in and other secrets, the backup from before sync,
+/// the WebView's profile), so two scratch copies can run on one computer as two
+/// computers would, apart from each other and from the installed app. Release
+/// builds never read it.
+#[cfg(debug_assertions)]
+pub(crate) fn test_app_dir() -> Option<PathBuf> {
+    std::env::var_os("THOUGHTDESK_APP_DIR")
+        .filter(|d| !d.is_empty())
+        .map(PathBuf::from)
+}
+
+#[cfg(not(debug_assertions))]
+pub(crate) fn test_app_dir() -> Option<PathBuf> {
+    None
+}
+
 /// A name for this install that lives in the app's own folder, never the notes
 /// folder (which may be copied or synced): made on first use.
 fn install_id(dir: &std::path::Path) -> Option<String> {
@@ -55,6 +72,18 @@ fn install_id(dir: &std::path::Path) -> Option<String> {
 }
 
 fn main() {
+    if let Some(dir) = test_app_dir() {
+        // Its own app folder with the installed app's notes would mix the two.
+        if custom_data_dir().is_none() {
+            eprintln!("THOUGHTDESK_APP_DIR is set without THOUGHTDESK_DATA_DIR: refusing to start.");
+            std::process::exit(2);
+        }
+        // WebView2 reads this before the app's own choice of profile folder.
+        if std::env::var_os("WEBVIEW2_USER_DATA_FOLDER").is_none() {
+            std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", dir.join("webview"));
+        }
+    }
+
     let mut builder = tauri::Builder::default();
 
     // A second launch focuses the running window instead of opening another
@@ -74,6 +103,18 @@ fn main() {
                 let _ = window.set_focus();
             }
         }));
+    }
+
+    // Remember size, position and maximized state. Visibility is left alone:
+    // the frontend shows the window once it has painted, which avoids a white
+    // flash on startup. Not for a scratch copy with its own app folder: the
+    // plugin's file is in the installed app's.
+    if test_app_dir().is_none() {
+        builder = builder.plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
+                .build(),
+        );
     }
 
     builder
@@ -109,17 +150,9 @@ fn main() {
                 })
                 .build(),
         )
-        .plugin(
-            // Remember size, position and maximized state. Visibility is left
-            // alone: the frontend shows the window once it has painted, which
-            // avoids a white flash on startup.
-            tauri_plugin_window_state::Builder::new()
-                .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
-                .build(),
-        )
         .register_asynchronous_uri_scheme_protocol("tdfile", files::protocol)
         .setup(|app| {
-            let default_dir = app.path().app_data_dir()?;
+            let default_dir = test_app_dir().map(Ok).unwrap_or_else(|| app.path().app_data_dir())?;
             let place = match custom_data_dir() {
                 Some(dir) => location::Location { dir, default_dir, from_env: true, chosen: false, missing: None },
                 None => location::resolve(&default_dir),
@@ -132,14 +165,16 @@ fn main() {
             let restored = backups::apply_pending(&backups_dir, &place.dir, db::now());
             let db = db::Db::open(&place.dir).map_err(|e| e.0)?;
             // This install's name in sync stamps; without one sync falls back to the notes folder's.
-            if let Some(id) = app.path().app_config_dir().ok().and_then(|dir| install_id(&dir)) {
+            let config_dir = test_app_dir().map(Ok).unwrap_or_else(|| app.path().app_config_dir());
+            if let Some(id) = config_dir.ok().and_then(|dir| install_id(&dir)) {
                 let _ = db.sync_set_install(&id);
             }
             app.manage(db);
             app.manage(place);
             app.manage(backups::Backups::new(backups_dir, restored));
             // The sign-in: in the app's own folder, never the notes folder.
-            app.manage(secrets::Secrets::new(app.path().app_local_data_dir()?.join("secrets")));
+            let local_dir = test_app_dir().map(Ok).unwrap_or_else(|| app.path().app_local_data_dir())?;
+            app.manage(secrets::Secrets::new(local_dir.join("secrets")));
             app.manage(sync::vault::SyncVault::default());
 
             reminders::start(app.handle().clone());

@@ -15,11 +15,12 @@ import { handleSync, type SyncEnv } from './sync';
 import { handleAssistant, type AssistantEnv } from './assistant';
 import { handleAccount } from './account';
 import { handleBilling, type BillingEnv } from './billing';
+import { handleClerk, type ClerkEnv } from './clerk';
 
 export { Vault } from './vault';
 export { Budget } from './budget';
 
-interface Env extends SyncEnv, AssistantEnv, BillingEnv {
+interface Env extends SyncEnv, AssistantEnv, BillingEnv, ClerkEnv {
   Page: DurableObjectNamespace<Page>;
 }
 
@@ -114,6 +115,7 @@ export default {
     if (url.pathname.startsWith('/assistant/')) return handleAssistant(request, env, ctx);
     if (url.pathname.startsWith('/billing/')) return handleBilling(request, env, ctx);
     if (url.pathname === '/account') return handleAccount(request, env);
+    if (url.pathname.startsWith('/clerk/')) return handleClerk(request, env);
     if (url.pathname === '/') return new Response('Thought Desk live sessions', { headers: { 'content-type': 'text/plain' } });
     const room = ROOM.exec(url.pathname)?.[1];
     if (!room) return new Response('Not found', { status: 404 });

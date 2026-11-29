@@ -130,6 +130,10 @@ class Engine {
   #lastStart = 0;
   #cursor = 0;
   #blocked = false;
+  /** The account's storage as the last answer told it. */
+  #usage = { used: 0, limit: 0 };
+  /** Files whose upload was refused for want of room, with the room there was then. */
+  #tooBig = new Map<string, number>();
   #cleanups: (() => void)[] = [];
   #fileWait = new Map<string, { until: number; fails: number }>();
 
@@ -145,6 +149,7 @@ class Engine {
   }
 
   async #start(id: string) {
+    this.#tooBig.clear();
     const st = await api.syncStatus().catch(() => null);
     if (this.#account !== id) return;
     if (!st?.enabled || st.account !== id) {
@@ -424,6 +429,7 @@ class Engine {
     // would leave things there no other computer can read.
     if (this.#wrapped && info.wrappedKey !== this.#wrapped) throw new CopyGone();
     syncState.note({ used: info.used, limit: info.limit });
+    this.#usage = { used: info.used, limit: info.limit };
     if (this.#blocked && info.used < info.limit) this.#blocked = false;
     syncState.progress = 'pulling';
 
@@ -652,6 +658,7 @@ class Engine {
   /** True when the answer says the account is full (uploads stop). */
   #full(answer: { used: number; limit: number }) {
     this.#blocked = true;
+    this.#usage = { used: answer.used, limit: answer.limit };
     syncState.note(answer);
     syncState.status = 'full';
   }
@@ -764,7 +771,13 @@ class Engine {
           }
         });
       if (!this.#blocked)
-        for (const job of todo.upload)
+        for (const job of todo.upload) {
+          // Refused for want of room, and there's no more room now: it would only be refused again, after
+          // sending up to 8 MiB. It goes once something is deleted, here or on another computer, or the limit grows.
+          if ((this.#tooBig.get(job.id) ?? -Infinity) >= this.#usage.limit - this.#usage.used) {
+            this.#full(this.#usage);
+            continue;
+          }
           await attempt(job.id, async () => {
             const names = await api.syncFileNames(job.stored, job.chunks);
             this.#alive(epoch);
@@ -782,12 +795,15 @@ class Engine {
                 continue;
               }
               if ('full' in put) {
+                this.#tooBig.set(job.id, put.limit - put.used);
                 this.#full(put);
                 return;
               }
             }
+            this.#tooBig.delete(job.id);
             if (!this.#blocked) await api.syncFileDone(job.id, 'uploaded');
           });
+        }
       for (const job of todo.remove)
         await attempt(job.id, async () => {
           const names = await api.syncFileNames(job.stored, job.chunks);
@@ -822,14 +838,16 @@ class Engine {
   }
 
   /**
-   * The copy in the mailbox has nothing in it, and this person hasn't got its
-   * recovery key (one they set and lost, or one a sign-in that leaked set): it
-   * goes, and a new one is made in its place. Nothing is lost.
+   * This person hasn't got the copy's recovery key (one they set and lost, or
+   * one a sign-in that leaked set): the copy goes, and a new one is made in its
+   * place. An empty copy loses nothing. One with notes in it goes only when
+   * `withNotes` says the person agreed to that and has just proved their
+   * sign-in (the relay checks; the notes on their computers stay).
    */
-  async startOver(account: string) {
+  async startOver(account: string, { withNotes = false } = {}) {
     const info = await client.info();
-    if (!info.empty) throw new Error('The synced copy has notes in it');
-    await client.deleteAccount({});
+    if (!info.empty && !withNotes) throw new Error('The synced copy has notes in it');
+    await client.deleteAccount(info.empty ? {} : { anyway: true });
     return this.prepare(account);
   }
 
@@ -935,8 +953,9 @@ async function openVault(account: string, recoveryKey: string, wrappedKey: strin
 }
 
 /** What went wrong, in a word the settings pane turns into a sentence. */
-export function describe(e: unknown): 'offline' | 'clock' | 'update' | 'taken' | 'wrong' | 'gone' | 'signedout' | 'closed' | 'generic' {
+export function describe(e: unknown): 'offline' | 'clock' | 'update' | 'taken' | 'wrong' | 'gone' | 'signedout' | 'closed' | 'unproved' | 'generic' {
   if (e instanceof client.Offline) return 'offline';
+  if (e instanceof client.NotProved) return 'unproved';
   if (e instanceof client.ClockOff) return 'clock';
   if (e instanceof NeedsUpdate) return 'update';
   if (e instanceof AlreadySetUp) return 'taken';

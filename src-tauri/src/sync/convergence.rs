@@ -1169,12 +1169,62 @@ fn nothing_runs_while_sync_is_off() {
     let db = temp_db("off");
     let id = page(&db, "Quiet");
     db.update_page(&id, PagePatch { title: Some("Still quiet".into()), ..Default::default() }).unwrap();
+    // A database, its rows and their cells are left alone too.
+    let input = DatabaseInput {
+        description: String::new(),
+        properties: vec![schema_item("status", "Status", "select", "a1")],
+        views: vec![],
+        automations: vec![],
+        rows: vec![],
+    };
+    let table = db.create_database(None, "Quiet table", "", input).unwrap().page.id;
+    db.create_rows(&table, vec![new_row("Row", "a0", json!({"status": "x"}))]).unwrap();
+    let row = db.list_rows().unwrap().into_iter().next().unwrap();
+    for n in 0..5 {
+        let cells = json!({ "status": format!("v{n}") }).as_object().cloned().unwrap();
+        db.update_rows(vec![RowChange { id: row.id.clone(), cells: Some(cells), sort_key: None }]).unwrap();
+    }
     let conn = db.conn();
     let tracked: i64 = conn
         .query_row("SELECT (SELECT COUNT(*) FROM sync_changed) + (SELECT COUNT(*) FROM sync_record)", [], |r| r.get(0))
         .unwrap();
     let triggers: i64 = conn.query_row("SELECT COUNT(*) FROM sqlite_temp_master WHERE type = 'trigger'", [], |r| r.get(0)).unwrap();
-    assert_eq!((tracked, triggers), (0, 0));
+    let outbox: i64 = conn.query_row("SELECT COUNT(*) FROM sync_outbox", [], |r| r.get(0)).unwrap();
+    assert_eq!((tracked, triggers, outbox), (0, 0, 0));
+}
+
+#[test]
+fn one_record_edited_many_times_is_one_change() {
+    // Changes are kept per record, not per edit, so nothing grows while offline.
+    let db = replica("many-edits");
+    let id = page(&db, "Edited a lot");
+    let count = |db: &Db, sql: &str| -> i64 { db.conn().query_row(sql, [], |r| r.get(0)).unwrap() };
+    let all = |db: &Db| count(db, "SELECT COUNT(*) FROM sync_changed");
+    let before = all(&db);
+    for n in 0..500 {
+        db.update_page(&id, PagePatch { title: Some(format!("Edit {n}")), ..Default::default() }).unwrap();
+    }
+    assert_eq!(count(&db, &format!("SELECT COUNT(*) FROM sync_changed WHERE entity = 'page' AND id = '{id}'")), 1);
+    assert_eq!(all(&db), before, "the number of tracked records doesn't follow the number of edits");
+    // When it's finally sent, it goes as one record holding the last title.
+    let out = db.sync_outgoing(1 << 20).unwrap();
+    assert_eq!(out.iter().filter(|o| o.entity == "page" && o.id == id).count(), 1);
+    assert_eq!(count(&db, &format!("SELECT COUNT(*) FROM sync_record WHERE entity = 'page' AND id = '{id}'")), 1);
+    assert_eq!(title(&db, &id), "Edit 499");
+}
+
+#[test]
+fn rows_an_older_version_wrote_to_the_outbox_are_cleared_on_open() {
+    let dir = TempDir::new("td-sync-outbox");
+    let db = Db::open(&dir).unwrap();
+    for n in 0..50 {
+        db.conn().execute("INSERT INTO sync_outbox (entity, id, clock) VALUES ('row', ?1, 'y')", [format!("x{n}")]).unwrap();
+    }
+    drop(db);
+    let db = Db::open(&dir).unwrap();
+    // Counting the rows also shows the table itself is still there.
+    let left: i64 = db.conn().query_row("SELECT COUNT(*) FROM sync_outbox", [], |r| r.get(0)).unwrap();
+    assert_eq!(left, 0);
 }
 
 #[test]

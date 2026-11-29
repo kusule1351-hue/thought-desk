@@ -39,7 +39,7 @@ function sse(blocks: Block[], stop: string): string {
 }
 
 /** The Terms and Privacy Policy the stand-in server says are in force. */
-const TERMS = '2026-11-27';
+const TERMS = '2026-11-29';
 /** The sheet shown before paying: what Pro is, and the box to tick. */
 const proSheet = (page: Page) => page.locator('.pro');
 /** Agrees and goes on to pay. */
