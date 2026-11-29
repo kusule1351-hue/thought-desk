@@ -659,6 +659,18 @@ const PAGE_FIELDS: Record<string, keyof Row> = {
   updated_at: 'updatedAt',
   deleted_at: 'deletedAt',
 };
+/** Courses sync too (the one other kind of record this stand-in seals): the same fields with stamps, no deletes. */
+const COURSE_FIELDS: Record<string, keyof Course> = {
+  name: 'name',
+  color: 'color',
+  teacher: 'teacher',
+  email: 'email',
+  office_hours: 'officeHours',
+  room: 'room',
+  page_id: 'pageId',
+  weights: 'weights',
+  created_at: 'createdAt',
+};
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** `sync_record`: per page, each field's value with the stamp of its last change, the mailbox's number for it, whether it is to be sent, or a tombstone. */
@@ -669,12 +681,13 @@ interface Known {
   gone?: string;
 }
 const known = new Map<string, Known>();
+const knownCourses = new Map<string, Known>();
 /** What turning sync off keeps, for turning it on again for the same account. */
 let kept: { account: string; wrappedKey: string; cursor: number } | null = null;
 /** Records are kept from `sync_turn_on` on. A window that opens with sync already on (a test saves that state) lost them with its memory, and acts as if everything were sent and seeded. */
 let tracked = false;
 /** Records pulled and not applied yet. */
-let inbox: { seq: number; rec: { id: string; f?: Record<string, [unknown, string]>; gone?: string } }[] = [];
+let inbox: { seq: number; rec: { e?: string; id: string; f?: Record<string, [unknown, string]>; gone?: string } }[] = [];
 /** `sync_y`: each page's last whole text state; `sync_y_out`: updates to send; `sync_y_gone`: deleted pages the mailbox may hold text for. */
 const syncY = new Map<string, { state: string; logBytes: number }>();
 let syncOut: { id: number; pageId: string; data: string; first: boolean }[] = [];
@@ -700,6 +713,7 @@ const resetSync = () => {
   const m = (window as any).__syncMock;
   tracked = false;
   known.clear();
+  knownCourses.clear();
   inbox = [];
   syncY.clear();
   syncOut = [];
@@ -732,6 +746,16 @@ function reconcile() {
     if (k.seq === 0) known.delete(id);
     else Object.assign(k, { fields: {}, gone: stamp(), dirty: true });
   }
+  for (const c of planner.courses) {
+    let k = knownCourses.get(c.id);
+    if (!k) knownCourses.set(c.id, (k = { fields: {}, seq: 0, dirty: true }));
+    for (const [name, key] of Object.entries(COURSE_FIELDS)) {
+      const old = k.fields[name];
+      if (old && same(old.v, c[key])) continue;
+      k.fields[name] = { s: stamp(), v: clone(c[key]) };
+      k.dirty = true;
+    }
+  }
 }
 
 /** Whether a page changed in a way `reconcile` hasn't seen (what the real triggers note). */
@@ -743,7 +767,42 @@ function unseen(): boolean {
     const k = known.get(row.id);
     if (!k || k.gone || Object.entries(PAGE_FIELDS).some(([name, key]) => !same(k.fields[name]?.v, row[key]))) return true;
   }
+  for (const c of planner.courses) {
+    const k = knownCourses.get(c.id);
+    if (!k || Object.entries(COURSE_FIELDS).some(([name, key]) => !same(k.fields[name]?.v, c[key]))) return true;
+  }
   return [...known].some(([id, k]) => !k.gone && !ids.has(id) && k.seq > 0);
+}
+
+/** A course record from elsewhere: per field, the later stamp wins. */
+function mergeCourse(seq: number, rec: (typeof inbox)[number]['rec']): boolean {
+  let k = knownCourses.get(rec.id);
+  if (!k) knownCourses.set(rec.id, (k = { fields: {}, seq: 0, dirty: false }));
+  let course = planner.courses.find((c) => c.id === rec.id);
+  let changed = false;
+  if (!course) {
+    course = newCourse('', '', planner.courses.length);
+    course.id = rec.id;
+    planner.courses.push(course);
+    changed = true;
+  }
+  const fields = rec.f ?? {};
+  for (const [name, [value, s]] of Object.entries(fields)) {
+    const key = COURSE_FIELDS[name];
+    if (!key) continue;
+    observe(s);
+    const mine = k.fields[name];
+    if (mine && (mine.s > s || (mine.s === s && JSON.stringify(mine.v) >= JSON.stringify(value)))) continue;
+    k.fields[name] = { s, v: clone(value) };
+    if (!same(course[key], value)) {
+      (course as any)[key] = clone(value);
+      changed = true;
+    }
+  }
+  k.seq = Math.max(k.seq, seq);
+  k.dirty = Object.entries(k.fields).some(([name, f]) => fields[name]?.[1] !== f.s);
+  if (changed) persistPlanner();
+  return changed;
 }
 
 /** Merges one record into the page it is about: per field, the later stamp wins; a tombstone loses to a later edit. */
@@ -803,11 +862,15 @@ function mergeRecord(seq: number, rec: (typeof inbox)[number]['rec']): boolean {
   return changed;
 }
 
-function applyInbox(): boolean {
+function applyInbox(): string[] {
   reconcile();
   inbox.sort((a, b) => a.seq - b.seq);
   let changed = false;
-  for (const { seq, rec } of inbox) changed = mergeRecord(seq, rec) || changed;
+  let coursesChanged = false;
+  for (const { seq, rec } of inbox) {
+    if (rec.e === 'course') coursesChanged = mergeCourse(seq, rec) || coursesChanged;
+    else changed = mergeRecord(seq, rec) || changed;
+  }
   inbox = [];
   // Whatever points at a page that isn't here goes to the top level; it then counts as a local change.
   const ids = new Set(rows.map((r) => r.id));
@@ -817,7 +880,7 @@ function applyInbox(): boolean {
   // Pages that came in go after the others of their parent.
   for (const list of tops.values()) list.sort((x, y) => x.position - y.position).forEach((r, i) => (r.position = i));
   reconcile();
-  return changed;
+  return [...(changed ? ['page'] : []), ...(coursesChanged ? ['course'] : [])];
 }
 
 const b64 = (bytes: Uint8Array) => toB64(bytes);
@@ -867,7 +930,7 @@ const syncCommand = (cmd: string, a: Record<string, any>, find: (id: string) => 
       if (resume) {
         tracked = true;
         // Another synced copy: the stamps stay, and everything is sent again from the start.
-        if (resume.wrappedKey !== a.wrappedKey) for (const k of known.values()) Object.assign(k, { seq: 0, dirty: true });
+        if (resume.wrappedKey !== a.wrappedKey) for (const k of [...known.values(), ...knownCourses.values()]) Object.assign(k, { seq: 0, dirty: true });
         Object.assign(syncStand, { enabled: true, account: a.account, ready: false, cursor: resume.wrappedKey === a.wrappedKey ? resume.cursor : 0, wrappedKey: a.wrappedKey, backup: true });
         saveSync();
         return null;
@@ -884,6 +947,11 @@ const syncCommand = (cmd: string, a: Record<string, any>, find: (id: string) => 
         const fields: Known['fields'] = {};
         for (const [name, key] of Object.entries(PAGE_FIELDS)) fields[name] = { s, v: clone(row[key]) };
         known.set(row.id, { fields, seq: 0, dirty: true });
+      }
+      // The courses already here are known and not sent (only what changes or is added later goes).
+      for (const c of planner.courses) {
+        const s = `${pad(c.createdAt, 13)}-0000-${DEVICE}`;
+        knownCourses.set(c.id, { fields: Object.fromEntries(Object.entries(COURSE_FIELDS).map(([name, key]) => [name, { s, v: clone(c[key]) }])), seq: 0, dirty: false });
       }
       // The copy of the notes from before sync is made on every turn-on.
       Object.assign(syncStand, { enabled: true, account: a.account, ready: false, cursor: 0, wrappedKey: a.wrappedKey, backup: true });
@@ -941,11 +1009,11 @@ const syncCommand = (cmd: string, a: Record<string, any>, find: (id: string) => 
       return { skipped };
     }
     case 'sync_apply':
-      return { entities: applyInbox() ? ['page'] : [], skipped: mock.applySkipped };
+      return { entities: applyInbox(), skipped: mock.applySkipped };
     case 'sync_records_rebase':
       // The key has this seq on the server now, and this computer has seen it: it is the new base.
       for (const x of a.items ?? []) {
-        const k = x.entity === 'page' ? known.get(x.id) : undefined;
+        const k = (x.entity === 'course' ? knownCourses : known).get(x.id);
         if (k) k.seq = Math.max(k.seq, x.seq);
       }
       return null;
@@ -972,6 +1040,12 @@ const syncCommand = (cmd: string, a: Record<string, any>, find: (id: string) => 
         bytes += data.length;
         if (bytes >= (a.maxBytes ?? Infinity)) break;
       }
+      for (const [id, k] of knownCourses) {
+        if (!k.dirty || bytes >= (a.maxBytes ?? Infinity)) continue;
+        const data = b64(utf8.encode(JSON.stringify({ e: 'course', id, f: Object.fromEntries(Object.entries(k.fields).map(([name, f]) => [name, [f.v, f.s]])) })));
+        out.push({ entity: 'course', id, key: nameKey(`course/${id}`), kind: 'r', base: k.seq, data });
+        bytes += data.length;
+      }
       return out;
     }
     case 'sync_records_sent': {
@@ -980,6 +1054,8 @@ const syncCommand = (cmd: string, a: Record<string, any>, find: (id: string) => 
       for (const x of a.items ?? []) {
         const k = known.get(x.id);
         if (k && x.entity === 'page') Object.assign(k, { seq: x.seq, dirty: false });
+        const c = knownCourses.get(x.id);
+        if (c && x.entity === 'course') Object.assign(c, { seq: x.seq, dirty: false });
       }
       return null;
     }

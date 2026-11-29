@@ -5,6 +5,7 @@
  */
 
 import { syncAvailable } from './flag';
+import { t } from '../i18n';
 
 /** Every account gets this much sync storage for free, for good. */
 export const FREE_SYNC_BYTES = 1024 ** 3;
@@ -116,3 +117,60 @@ class SyncState {
 }
 
 export const syncState = new SyncState();
+
+/** How sync is doing, in a few words: the line in Settings → Account, and what the sidebar's glyph says. */
+export function syncLine(): string {
+  switch (syncState.status) {
+    case 'syncing':
+      return t('settings.sync.status.syncing');
+    case 'offline':
+      return t('settings.sync.status.offline');
+    case 'paused-clock':
+      return t('settings.sync.status.clock');
+    case 'needs-update':
+      return t('settings.sync.status.update');
+    case 'copy-gone':
+      return t('settings.sync.status.gone');
+    case 'full':
+      return t('settings.sync.status.full');
+    case 'signed-out':
+      return t('settings.sync.status.signedOut');
+    case 'error':
+      return syncState.reason === 'conflicts' ? t('settings.sync.status.conflicts') : t('settings.sync.status.error');
+    default:
+      return t('settings.sync.status.idle');
+  }
+}
+
+/**
+ * The sidebar's quiet sign of sync, beside the workspace's name: nothing while all is well (or sync is off),
+ * a turning ring while it works, a clock while it waits (offline, or this computer's clock is off), a full
+ * store when there is no room, and a mark that asks for attention when something needs the person.
+ */
+export type SyncGlyph = 'ring' | 'clock' | 'full' | 'attention';
+
+/** The glyph to show and what it says (its accessible name and tip), or null for none. */
+export function syncGlyph(): { kind: SyncGlyph; label: string } | null {
+  if (!syncAvailable()) return null;
+  const status = syncState.status;
+  switch (status) {
+    case 'off':
+      return null;
+    case 'locked':
+      return { kind: 'attention', label: t('settings.sync.unlock.title') };
+    case 'needs-update':
+    case 'copy-gone':
+    case 'signed-out':
+    case 'error':
+      return { kind: 'attention', label: syncLine() };
+    case 'full':
+      return { kind: 'full', label: syncLine() };
+    case 'offline':
+    case 'paused-clock':
+      return { kind: 'clock', label: syncLine() };
+  }
+  if (status === 'setup' || syncState.settingUp) return { kind: 'ring', label: t('settings.sync.setup.title') };
+  if (status === 'syncing') return { kind: 'ring', label: syncLine() };
+  if (syncState.unreadable > 0) return { kind: 'attention', label: t('settings.sync.unreadable', { count: syncState.unreadable }) };
+  return null;
+}

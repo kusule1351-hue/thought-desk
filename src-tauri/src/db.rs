@@ -348,7 +348,8 @@ END;
 /// their own tables (see databases.rs). Every record is shaped to merge
 /// between devices later: stable ids, fractional order keys and tombstones
 /// for deletes. (The clock columns and the outbox made here are no longer
-/// used; version 12 drops the outbox, see docs/sync.md.)
+/// used. The outbox table is kept for 0.8.3 after a downgrade, and its rows are
+/// cleared on every open; see SCHEMA_V12 and `Db::open`.)
 const SCHEMA_V7: &str = "
 ALTER TABLE pages ADD COLUMN kind TEXT NOT NULL DEFAULT '';
 CREATE TABLE databases (
@@ -437,7 +438,8 @@ CREATE INDEX attachments_file ON attachments(file_id);
 /// field's stamp and whether it still has to be sent; which records changed
 /// since that was last looked at; and what's been read from the mailbox but
 /// not merged yet. `sync_outbox` isn't used any more, but it stays: going back
-/// to an older version of the app opens this file, and that version writes to it.
+/// to an older version of the app opens this file, and that version writes to it
+/// (`Db::open` empties it every time).
 const SCHEMA_V12: &str = "
 CREATE TABLE sync_record (
   entity   TEXT NOT NULL,
@@ -586,6 +588,9 @@ impl Db {
             files_dir,
         };
         db.migrate()?;
+        // 0.8.3 keeps writing to `sync_outbox` after a downgrade, and nothing
+        // reads it, so it would only grow. Emptying it on every open is cheap.
+        db.conn().execute("DELETE FROM sync_outbox", [])?;
         db.sync_on_open()?;
         Ok(db)
     }

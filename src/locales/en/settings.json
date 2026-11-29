@@ -112,7 +112,18 @@
       "empty": "This synced copy has nothing in it yet. If you don't have its recovery key, you can start a new one instead.",
       "@empty": "Settings → Account: under the recovery key box, when the synced copy that exists has no notes in it (so replacing it loses nothing)",
       "startOver": "Start a New Copy",
-      "@startOver": "Settings → Account: button that removes the empty synced copy and makes a new one, with a new recovery key"
+      "@startOver": "Settings → Account: button that removes the empty synced copy and makes a new one, with a new recovery key",
+      "lost": "Lost your recovery key, and no computer still syncs? You can delete the synced copy and start a new one. The notes on your computers stay.",
+      "@lost": "Settings → Account: under the recovery key box, when the synced copy that exists has notes in it",
+      "replace": "Delete and Start Over…",
+      "@replace": "Settings → Account: button that deletes the synced copy (with the notes in it) without its recovery key, after an email code, and makes a new one",
+      "replaceConfirm": {
+        "title": "Delete the Synced Copy and Start Over?",
+        "@title": "title of the question asked before a synced copy with notes in it is deleted without its recovery key",
+        "message": "Everything in the synced copy is deleted from the server, and it can't be undone. Then a new copy is made, with a new recovery key, from the notes on this computer. The notes on your computers stay. To make sure it’s you, we’ll email you a code first.",
+        "confirm": "Delete and Start Over",
+        "@confirm": "button that confirms deleting the synced copy without its recovery key, in the question and in the box that takes the emailed code"
+      }
     },
     "unlock": {
       "title": "Sync needs your recovery key",
@@ -192,7 +203,9 @@
       "signedOut": "Sign in again to use sync.",
       "@signedOut": "Settings → Account: shown when the sign-in was refused while turning sync on or off",
       "closed": "Sync isn't open for this account yet.",
-      "@closed": "Settings → Account: shown when the sync server refuses an account because sync has not been opened to everyone yet"
+      "@closed": "Settings → Account: shown when the sync server refuses an account because sync has not been opened to everyone yet",
+      "unproved": "Your sign-in needs confirming again. Nothing was deleted. Try once more.",
+      "@unproved": "Settings → Account: shown when deleting the synced copy without its recovery key was refused because the emailed code was confirmed too long ago"
     },
     "unreadable": {
       "one": "{count} item couldn't be read on this computer",

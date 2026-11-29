@@ -7,7 +7,9 @@
  * sign-in itself (Clerk), which only it can do. So this must be safe to run
  * twice, and it must finish or change nothing that matters: Pro is stopped
  * first, and if Polar can't be told, nothing else is touched, so nobody is
- * left paying for an account they can't get into.
+ * left paying for an account they can't get into. A user deleted at Clerk
+ * itself (from its dashboard, on an emailed request) is forgotten here too:
+ * Clerk tells us (clerk.ts), and the same steps run.
  *
  * It can't be undone, so a sign-in alone is not enough: the token must say
  * the person proved it in the last few minutes (auth.ts, `freshPersonOf`).
@@ -16,11 +18,11 @@
  * checked, and a computer that lost its key must still be able to leave.
  */
 
-import { freshPersonOf, isLocal, listOf } from './auth';
+import { listOf } from './auth';
 import { stopRenewing, type BillingEnv } from './billing';
 import { PolarError } from './plan';
 import { vaultsIn } from './region';
-import type { SyncEnv } from './sync';
+import { freshAccountOf, type SyncEnv } from './sync';
 
 export interface AccountEnv extends BillingEnv, SyncEnv {}
 
@@ -52,31 +54,25 @@ export async function handleAccount(request: Request, env: AccountEnv): Promise<
   return new Response(res.body, { status: res.status, headers: out });
 }
 
-/** Who is asking, and whether their sign-in was proved just now. */
-async function asking(request: Request, env: AccountEnv): Promise<{ sub: string; fresh: boolean } | null> {
-  const token = /^Bearer (\S+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
-  if (!token) return null;
-  let who: { sub: string; fresh: boolean } | null;
-  if (env.AUTH_MODE === 'test') {
-    // Tests only, from this computer alone (the rule of sync.ts): `test.<uuid>` is that account, freshly checked;
-    // `test.<uuid>.stale` is the same account signed in a while ago.
-    const m = isLocal(request) ? /^test\.([0-9a-f-]{36})(\.stale)?$/.exec(token) : null;
-    who = m ? { sub: m[1], fresh: !m[2] } : null;
-  } else who = await freshPersonOf(token, env);
-  // The id becomes part of an R2 path, so nothing that could pose as another prefix.
-  return who && /^[A-Za-z0-9_-]{1,128}$/.test(who.sub) ? who : null;
-}
-
 async function answer(request: Request, env: AccountEnv): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
   if (new URL(request.url).pathname !== '/account') return new Response(null, { status: 404 });
   if (request.method !== 'DELETE') return new Response(null, { status: 405, headers: { Allow: 'DELETE' } });
 
-  const who = await asking(request, env);
+  // Who is asking, and whether their sign-in was proved just now (test tokens: see freshAccountOf).
+  const who = await freshAccountOf(request, env);
   if (!who) return json({ error: 'signed-out' }, 401);
   if (!who.fresh) return json({ error: 'verify' }, 403);
-  const { sub } = who;
+  await forgetAccount(who.sub, env);
+  return new Response(null, { status: 204 });
+}
 
+/**
+ * Everything this server keeps of an account, in an order that leaves nothing that matters half-done. Safe to
+ * run again. Throws, with nothing deleted, if Polar can't be told to stop Pro renewing. Used by `DELETE /account`
+ * and by Clerk's notice that a user was deleted (clerk.ts).
+ */
+export async function forgetAccount(sub: string, env: AccountEnv): Promise<void> {
   // 1. Nothing more is charged. If this fails, it stops here, with everything as it was.
   await stopRenewing(sub, env);
   // 2. The synced copy, wherever it is kept.
@@ -84,5 +80,4 @@ async function answer(request: Request, env: AccountEnv): Promise<Response> {
   await vaults.get(vaults.idFromName(sub)).purge(sub);
   // 3. What the assistant counted, and the plan it remembered.
   await env.BUDGET.get(env.BUDGET.idFromName(`account:${sub}`)).clear();
-  return new Response(null, { status: 204 });
 }

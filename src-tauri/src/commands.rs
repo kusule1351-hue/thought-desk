@@ -580,7 +580,10 @@ pub fn sync_status(app: tauri::AppHandle, db: State<Db>) -> Result<SyncStatus> {
 /// Where the backup from before sync goes: this computer's own app folder.
 fn sync_backup_path(app: &tauri::AppHandle) -> Result<std::path::PathBuf> {
     use tauri::Manager;
-    let dir = app.path().app_local_data_dir().map_err(|e| Error(e.to_string()))?;
+    let dir = match crate::test_app_dir() {
+        Some(dir) => dir,
+        None => app.path().app_local_data_dir().map_err(|e| Error(e.to_string()))?,
+    };
     Ok(dir.join(crate::sync::setup::BACKUP))
 }
 

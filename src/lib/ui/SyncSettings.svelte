@@ -3,7 +3,7 @@
   import { account } from '../account.svelte';
   import { api } from '../api';
   import { loadEngine } from '../sync/entry.svelte';
-  import { syncState } from '../sync/state.svelte';
+  import { syncLine, syncState } from '../sync/state.svelte';
   import { ui } from '../ui.svelte';
   import { t } from '../i18n';
   import { fmt } from '../i18n/format';
@@ -24,28 +24,7 @@
 
   const id = $derived(account.user?.id ?? null);
 
-  const line = $derived.by(() => {
-    switch (syncState.status) {
-      case 'syncing':
-        return t('settings.sync.status.syncing');
-      case 'offline':
-        return t('settings.sync.status.offline');
-      case 'paused-clock':
-        return t('settings.sync.status.clock');
-      case 'needs-update':
-        return t('settings.sync.status.update');
-      case 'copy-gone':
-        return t('settings.sync.status.gone');
-      case 'full':
-        return t('settings.sync.status.full');
-      case 'signed-out':
-        return t('settings.sync.status.signedOut');
-      case 'error':
-        return syncState.reason === 'conflicts' ? t('settings.sync.status.conflicts') : t('settings.sync.status.error');
-      default:
-        return t('settings.sync.status.idle');
-    }
-  });
+  const line = $derived(syncLine());
 
   const progress = $derived.by(() => {
     switch (syncState.progress) {
@@ -84,6 +63,8 @@
         return t('settings.sync.errors.signedOut');
       case 'closed':
         return t('settings.sync.errors.closed');
+      case 'unproved':
+        return t('settings.sync.errors.unproved');
       default:
         return t('settings.sync.errors.generic');
     }
@@ -163,12 +144,15 @@
       step = 'idle';
     });
 
-  /** The synced copy is empty and its key isn't one this person has: a new one in its place. */
-  const startOver = () =>
+  /**
+   * Its key isn't one this person has: a new copy in its place. An empty copy just goes; one with notes in it
+   * (`withNotes`) only after `startOverAnyway` asked and the sign-in was proved.
+   */
+  const startOver = (withNotes = false) =>
     run(async () => {
       if (!id) return;
       const { engine } = await loadEngine();
-      const r = await engine.startOver(id);
+      const r = await engine.startOver(id, { withNotes });
       typed = '';
       joining = null;
       if (r.mode === 'create') {
@@ -176,6 +160,51 @@
         step = 'create';
       }
     });
+
+  /**
+   * The synced copy has notes in it and nobody here has its recovery key (lost with every computer that had it,
+   * or a key someone else set): asked once in plain words, then the sign-in is proved with a code from the
+   * person's email, as for deleting the account, and the copy goes with what is in it. The notes on this
+   * computer stay.
+   */
+  async function startOverAnyway() {
+    if (!id || busy) return;
+    const sure = await ui.confirm({
+      title: t('settings.sync.join.replaceConfirm.title'),
+      message: t('settings.sync.join.replaceConfirm.message'),
+      confirmLabel: t('settings.sync.join.replaceConfirm.confirm'),
+      danger: true,
+    });
+    if (!sure) return;
+    let proved = false;
+    busy = true;
+    try {
+      const sentTo = await account.startDelete();
+      proved = sentTo === null;
+      // A wrong code asks again; leaving the box deletes nothing.
+      while (!proved) {
+        const code = await ui.prompt({
+          title: t('settings.account.delete.codeTitle'),
+          message: t('settings.account.delete.codeMessage', { email: sentTo ?? '' }),
+          placeholder: t('settings.account.delete.codePlaceholder'),
+          confirmLabel: t('settings.sync.join.replaceConfirm.confirm'),
+          icon: 'trash',
+        });
+        if (!code) break;
+        try {
+          await account.confirmDelete(code.value);
+          proved = true;
+        } catch (e) {
+          ui.error(e);
+        }
+      }
+    } catch (e) {
+      ui.error(e);
+    } finally {
+      busy = false;
+    }
+    if (proved) await startOver(true);
+  }
 
   const join = () =>
     run(async () => {
@@ -309,7 +338,14 @@
           <small>{t('settings.sync.join.empty')}</small>
         </div>
         <div class="actions">
-          <button class="btn small raised" disabled={busy} onclick={startOver}>{t('settings.sync.join.startOver')}</button>
+          <button class="btn small raised" disabled={busy} onclick={() => startOver()}>{t('settings.sync.join.startOver')}</button>
+        </div>
+      {:else}
+        <div class="row-label">
+          <small>{t('settings.sync.join.lost')}</small>
+        </div>
+        <div class="actions">
+          <button class="btn small raised danger" disabled={busy} onclick={startOverAnyway}>{t('settings.sync.join.replace')}</button>
         </div>
       {/if}
     </div>

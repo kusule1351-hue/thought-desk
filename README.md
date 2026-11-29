@@ -83,7 +83,7 @@ Invite a friend to a page and write at the same time, with each other's cursors 
 
 ## Yours, on your computer
 
-- **Your notes stay on your computer.** Everything lives in one file on your disk and works offline. Nothing leaves it unless you write a page together with a friend, and the relay that carries that writing keeps none of it.
+- **Your notes stay on your computer.** Everything lives in one file on your disk and works offline. Nothing leaves it unless you use an online feature: writing a page together with a friend (the relay that carries it keeps none of it), the assistant (only what you ask and the notes it reads to answer, and our server keeps none of it), or sync, once it is open to you and you turn it on (it sends your notes encrypted, with a key only you hold).
 - **No account needed.** Signing in is optional, and only for friends and writing together. Even then, only your profile, your friends and your invites are online.
 - **Take it with you.** Export every page to Markdown (it opens as an Obsidian vault) and every database to CSV, whenever you like.
 - **Open source.** Every line is here to read, under the [AGPL-3.0](LICENSE).

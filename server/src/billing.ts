@@ -26,6 +26,7 @@ import { listOf } from './auth';
 import { BadRequest, readText } from './mailbox';
 import { billingOn, forgetPlan, keepPlan, planOf, polar, PolarError, proProducts, proSubscriptions, type Plan, type PlanEnv } from './plan';
 import { accountOf } from './sync';
+import { signedWebhook } from './webhook';
 
 export interface BillingEnv extends PlanEnv, AssistantEnv {
   /** The secret Polar signs its notices with (`npx wrangler secret put POLAR_WEBHOOK_SECRET`). Without it notices are refused. */
@@ -41,14 +42,12 @@ export interface BillingEnv extends PlanEnv, AssistantEnv {
  * updated" date on those pages (site/public/terms.html, privacy.html). Change
  * it when either page changes in a way people must agree to again.
  */
-export const TERMS_VERSION = '2026-11-27';
+export const TERMS_VERSION = '2026-11-29';
 const termsOf = (env: BillingEnv) => env.TERMS_VERSION || TERMS_VERSION;
 
 const RETURN_URL = 'https://thoughtdesk.org/pro/welcome';
 /** The biggest notice read (Polar's are a few kilobytes). */
 const MAX_NOTICE = 256 * 1024;
-/** How far a notice's time may be from ours, in seconds, before it is taken for a replay. */
-const TOLERANCE = 5 * 60;
 const ACCOUNT = /^[A-Za-z0-9_-]{1,128}$/;
 const SUBSCRIPTION = /^[0-9a-f-]{8,64}$/i;
 const ROUTES = ['/plan', '/checkout', '/portal', '/cancel', '/resume'];
@@ -224,42 +223,13 @@ export async function stopRenewing(sub: string, env: BillingEnv): Promise<void> 
 
 // ------------------------------------------------------------------ Polar's notices
 
-const utf8 = new TextEncoder();
-const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-
 /**
- * Whether Polar signed this: Standard Webhooks (HMAC-SHA256 over
- * "id.timestamp.body", keyed with the bytes after `whsec_`). Secrets made
+ * Whether Polar signed this: Standard Webhooks (webhook.ts). Secrets made
  * before September 2026 were keyed with the whole string instead, so that key
- * is tried too. The comparison is the platform's own, in constant time.
+ * is tried too.
  */
-export async function signedByPolar(secret: string, id: string | null, timestamp: string | null, signatures: string | null, body: string, now = Date.now()): Promise<boolean> {
-  if (!secret || !id || !timestamp || !signatures || !/^\d{1,12}$/.test(timestamp)) return false;
-  if (Math.abs(now / 1000 - Number(timestamp)) > TOLERANCE) return false;
-  const keys: Uint8Array[] = [];
-  try {
-    keys.push(fromBase64(secret.replace(/^whsec_/, '')));
-  } catch {
-    /* not base64: only the older scheme can match */
-  }
-  keys.push(utf8.encode(secret));
-  const given: Uint8Array[] = [];
-  for (const part of signatures.split(' ')) {
-    const [version, value] = part.split(',');
-    if (version !== 'v1' || !value) continue;
-    try {
-      given.push(fromBase64(value));
-    } catch {
-      /* not a signature */
-    }
-  }
-  const data = utf8.encode(`${id}.${timestamp}.${body}`);
-  for (const raw of keys) {
-    if (!raw.length) continue;
-    const key = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
-    for (const signature of given) if (await crypto.subtle.verify('HMAC', key, signature, data)) return true;
-  }
-  return false;
+export function signedByPolar(secret: string, id: string | null, timestamp: string | null, signatures: string | null, body: string, now = Date.now()): Promise<boolean> {
+  return signedWebhook(secret, id, timestamp, signatures, body, { legacy: true, now });
 }
 
 /**

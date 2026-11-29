@@ -12,7 +12,7 @@
  */
 
 import { DurableObject } from 'cloudflare:workers';
-import { Hits, refilled, secondsFor, type Bucket } from './limits';
+import { BUCKET_ITEMS, Hits, refilled, secondsFor, type Bucket } from './limits';
 import { decode, encode, type Item, type Kind } from './mailbox';
 
 export interface VaultEnv {
@@ -453,22 +453,44 @@ export class Vault extends DurableObject<VaultEnv> {
     // sign-in, so a token that leaked could otherwise plant a key on an account
     // nobody could ever open or remove; this way it costs the owner nothing.
     if (refused && !(refused.status === 403 && this.#empty())) return refused;
-    await this.#wipe(sub, pageSize);
+    await this.#wipe(sub, pageSize, true);
     return null;
+  }
+
+  /**
+   * The synced copy goes without its proof, with whatever is in it: the owner
+   * lost the recovery key and every computer that had the key, or a sign-in
+   * that leaked planted a key and pushed something so the copy isn't empty.
+   * Only for a sign-in proved in the last few minutes (sync.ts checks that,
+   * as account.ts does), so a token alone can't destroy what its owner has.
+   * The limits stay as they were, as when the copy is deleted with its proof.
+   */
+  async deleteAnyway(sub: string, pageSize = 1000): Promise<void> {
+    void this.#sql;
+    await this.#wipe(sub, pageSize, true);
   }
 
   /**
    * Everything of this account goes, with no proof asked: its owner is
    * deleting the whole account, and has just proved the sign-in afresh
    * (account.ts checks that). A computer that lost its key, or never had it,
-   * can still take the synced copy with the account.
+   * can still take the synced copy with the account. Nothing is kept, the
+   * limits' counts included.
    */
   async purge(sub: string, pageSize = 1000): Promise<void> {
     void this.#sql;
-    await this.#wipe(sub, pageSize);
+    await this.#wipe(sub, pageSize, false);
   }
 
-  async #wipe(sub: string, pageSize: number): Promise<void> {
+  /**
+   * `keepLimits`: the item bucket and this minute's calls outlast the copy.
+   * Otherwise deleting the copy and making it again would be a way round
+   * them: push a day's items, delete, set a key, push a day's items again.
+   * The bytes freed do come back; that is what deleting is for.
+   */
+  async #wipe(sub: string, pageSize: number, keepLimits: boolean): Promise<void> {
+    // Read before anything goes. A bucket that is full again needn't be kept: a bucket never seen is full.
+    const bucket = keepLimits ? this.#bucket(Date.now()) : null;
     // Marked only where there is something to mark: an account that never synced has no rows to take.
     if (this.#get('wrappedKey') !== undefined) this.#setMeta('deleting', 1);
 
@@ -487,7 +509,12 @@ export class Vault extends DurableObject<VaultEnv> {
     await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     this.#ready = false;
-    this.#hits = new Hits();
+    if (!keepLimits) {
+      this.#hits = new Hits();
+      return;
+    }
+    // The tables are made again for it: an empty copy with no key, and the bucket as it was.
+    if (bucket && bucket.tokens < BUCKET_ITEMS) this.#setMeta('bucket', JSON.stringify(bucket));
   }
 
   // Live notices. Hibernation API: an idle socket keeps no object in memory and costs nothing.

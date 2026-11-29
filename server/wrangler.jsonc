@@ -66,6 +66,8 @@
     "POLAR_PRO_PRODUCTS": "8eaf37f2-04f5-40e2-b6f8-261d8a458e11",
     "BILLING_RETURN_URL": "https://thoughtdesk.org/pro/welcome",
     "ASSISTANT_PRO_MONTHLY_MICROUSD": "3000000"
+    // Clerk's notice that a user was deleted (src/clerk.ts) is refused until its signing secret is set
+    // (`npx wrangler secret put CLERK_WEBHOOK_SECRET`).
   },
   "env": {
     // For this computer only (`npm run dev`, `npm run test-relay`): the

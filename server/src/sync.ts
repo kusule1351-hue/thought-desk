@@ -5,7 +5,7 @@
  * request on to that Vault. Anything not signed in gets a bare 401.
  */
 
-import { clerkKeys, isLocal, listOf, personOf, tokenFrom, type AuthEnv } from './auth';
+import { clerkKeys, freshPersonOf, isLocal, listOf, personOf, tokenFrom, type AuthEnv } from './auth';
 import { HEAVY, LIGHT } from './limits';
 import { vaultsIn } from './region';
 import { mayUseSync, type AccessEnv } from './access';
@@ -46,10 +46,31 @@ export async function accountOf(request: Request, env: AuthEnv, live: boolean): 
   const token = live ? tokenFrom(request.headers.get('Sec-WebSocket-Protocol')) : /^Bearer (\S+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
   if (!token) return null;
   // Tests only (the same rule as auth.ts): `test.<uuid>` stands for that account, from this computer
-  // alone, and nothing else gets in while the mode is on.
-  const sub = env.AUTH_MODE === 'test' ? (isLocal(request) ? /^test\.([0-9a-f-]{36})$/.exec(token)?.[1] : undefined) : await personOf(token, env, clerkKeys, { impersonation: false });
+  // alone, and nothing else gets in while the mode is on. `test.<uuid>.stale` is the same account,
+  // signed in a while ago (see freshAccountOf).
+  const sub = env.AUTH_MODE === 'test' ? (isLocal(request) ? TEST_TOKEN.exec(token)?.[1] : undefined) : await personOf(token, env, clerkKeys, { impersonation: false });
   // The id becomes part of an R2 path, so nothing that could pose as another prefix.
-  return sub && /^[A-Za-z0-9_-]{1,128}$/.test(sub) ? sub : null;
+  return sub && ACCOUNT_ID.test(sub) ? sub : null;
+}
+
+const TEST_TOKEN = /^test\.([0-9a-f-]{36})(\.stale)?$/;
+const ACCOUNT_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/**
+ * Who is asking (an `Authorization: Bearer` token), and whether their sign-in was proved in the last few
+ * minutes (auth.ts, `freshPersonOf`). For what can't be undone: deleting the account, or the synced copy
+ * without its vault proof. In test mode, from this computer only: `test.<uuid>` is that account, freshly
+ * checked, and `test.<uuid>.stale` the same account signed in a while ago.
+ */
+export async function freshAccountOf(request: Request, env: AuthEnv): Promise<{ sub: string; fresh: boolean } | null> {
+  const token = /^Bearer (\S+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
+  if (!token) return null;
+  let who: { sub: string; fresh: boolean } | null;
+  if (env.AUTH_MODE === 'test') {
+    const m = isLocal(request) ? TEST_TOKEN.exec(token) : null;
+    who = m ? { sub: m[1], fresh: !m[2] } : null;
+  } else who = await freshPersonOf(token, env);
+  return who && ACCOUNT_ID.test(who.sub) ? who : null;
 }
 
 export async function handleSync(request: Request, env: SyncEnv): Promise<Response> {
@@ -134,8 +155,21 @@ async function dispatch(request: Request, env: SyncEnv, sub: string, route: stri
     case '/account': {
       const refused = allowed('DELETE') ?? (await admit(HEAVY));
       if (refused) return refused;
+      if (url.searchParams.get('anyway') === '1') {
+        // Without the vault proof, whatever is in the copy: only for a sign-in proved just now (a code from the
+        // person's email), so a token that leaked can't. The owner who lost every key, or whose account had a
+        // key planted on it, can start again this way without deleting the whole account.
+        const who = await freshAccountOf(request, env);
+        if (!who || who.sub !== sub) return empty(401);
+        if (!who.fresh) return json({ verify: true }, 403);
+        await vault.deleteAnyway(sub);
+        console.log(JSON.stringify({ event: 'sync-copy-removed', account: sub, proof: false, at: new Date().toISOString() }));
+        return empty(204);
+      }
       const denied = await vault.deleteAccount(sub, proof);
-      return denied ? refuse(denied) : empty(204);
+      if (denied) return refuse(denied);
+      console.log(JSON.stringify({ event: 'sync-copy-removed', account: sub, proof: true, at: new Date().toISOString() }));
+      return empty(204);
     }
   }
 

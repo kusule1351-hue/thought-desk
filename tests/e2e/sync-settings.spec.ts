@@ -4,7 +4,7 @@
 // (src/dev-mock.ts), which has nothing to merge until a test gives it something.
 import type { Page, Route } from '@playwright/test';
 import { test, expect, open, MOD } from './fixtures';
-import { FakeCloud } from './fake-cloud';
+import { EMAIL_CODE, FakeCloud } from './fake-cloud';
 
 const GB = 1024 ** 3;
 /** What the stand-in's recovery key is, as the stand-in wraps it. */
@@ -52,6 +52,8 @@ interface Box {
   arrived: string[];
   /** Calls that arrived after the account was deleted (other than the delete itself). */
   late: string[];
+  /** Deletes of the copy without its proof (`?anyway=1`). */
+  anyway: number;
 }
 
 const newBox = (over: Partial<Box> = {}): Box => ({
@@ -80,6 +82,7 @@ const newBox = (over: Partial<Box> = {}): Box => ({
   hold: null,
   arrived: [],
   late: [],
+  anyway: 0,
   ...over,
 });
 
@@ -150,7 +153,10 @@ async function mailbox(page: Page, box: Box) {
     }
     if (path === '/account') {
       box.proofs.push(proof);
-      const refused = refuse();
+      // Without the proof: the relay lets that through only for a sign-in proved just now (server/test/sync.spec.ts).
+      const anyway = new URL(request.url()).searchParams.get('anyway') === '1';
+      if (anyway) box.anyway++;
+      const refused = anyway ? null : refuse();
       if (refused) return refused;
       box.deleted = true;
       box.wrappedKey = null;
@@ -317,6 +323,50 @@ test.describe('turning sync on and off', () => {
     expect(args.find((a) => a.cmd === 'sync_vault_create')).toBeUndefined();
   });
 
+  test('a copy with notes in it and no recovery key: deleted without the key only after a question and an emailed code, then a new one is made', async ({ page }) => {
+    // Someone else's key (a sign-in that leaked), or the owner's, lost with every computer that had it.
+    const { box } = await setup(page, newBox({ wrappedKey: WRAPPED, proof: 'x'.repeat(43), seq: 12 }));
+    await start(page);
+    await openAccount(page);
+    await page.getByRole('button', { name: 'Turn On Sync' }).click();
+    await expect(page.getByText('Lost your recovery key, and no computer still syncs?', { exact: false })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start a New Copy' })).toHaveCount(0);
+    const ask = page.getByRole('alertdialog').last();
+
+    // It asks first, and backing out deletes nothing.
+    await page.getByRole('button', { name: 'Delete and Start Over…' }).click();
+    await expect(ask).toContainText('Delete the Synced Copy and Start Over?');
+    await expect(ask).toContainText("can't be undone");
+    await expect(ask).toContainText('The notes on your computers stay.');
+    await ask.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    // Then a code from the email; leaving that box deletes nothing either.
+    await page.getByRole('button', { name: 'Delete and Start Over…' }).click();
+    await ask.getByRole('button', { name: 'Delete and Start Over', exact: true }).click();
+    await expect(ask).toContainText('we emailed a 6-digit code to ana@example.com');
+    await ask.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    expect(box.deleted).toBe(false);
+    expect(box.anyway).toBe(0);
+
+    await page.getByRole('button', { name: 'Delete and Start Over…' }).click();
+    await ask.getByRole('button', { name: 'Delete and Start Over', exact: true }).click();
+    await ask.getByRole('textbox').fill(EMAIL_CODE);
+    await ask.getByRole('button', { name: 'Delete and Start Over', exact: true }).click();
+    // The copy went without its proof, and a new one is being made: its recovery key is shown.
+    await expect(page.getByText('Save your recovery key')).toBeVisible();
+    expect(box.anyway).toBe(1);
+    expect(box.deleted).toBe(true);
+    expect(box.proofs.at(-1)).toBeNull();
+    await page.getByRole('checkbox', { name: 'I saved my recovery key' }).check();
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByText('Up to date')).toBeVisible({ timeout: 15_000 });
+    // A key of its own was set, with this computer's proof, on the copy made afresh.
+    expect(box.keyBody).not.toBeNull();
+    expect(box.proof).toBe(box.keyBody!.proof);
+    expect(box.proof).not.toBe('x'.repeat(43));
+  });
+
   test('turning on and the app stays usable while it sets up', async ({ page, errors }) => {
     // The mailbox is away: setting up waits, it doesn't fail, and nothing pops up.
     const { box } = await setup(page, newBox({ dropAfterKey: true }));
@@ -478,6 +528,111 @@ test.describe('what it says about itself', () => {
     await page.getByRole('button', { name: 'Sync Now' }).click();
     await page.waitForTimeout(800);
     expect(box.pushes.length).toBe(pushes);
+  });
+});
+
+test.describe('the sidebar glyph', () => {
+  const glyph = (page: Page) => page.locator('.sidebar .sync-glyph');
+  const setStatus = (page: Page, status: string, extra: { unreadable?: number; reason?: string } = {}) =>
+    page.evaluate(
+      async ([status, extra]) => {
+        const { syncState } = await import('/src/lib/sync/state.svelte.ts');
+        syncState.status = status as never;
+        syncState.unreadable = extra.unreadable ?? 0;
+        syncState.reason = (extra.reason ?? '') as never;
+      },
+      [status, extra] as const,
+    );
+
+  test('nothing while sync is off', async ({ page }) => {
+    await setup(page);
+    await start(page);
+    await expect(page.locator('.sidebar .brand')).toContainText('Thought Desk');
+    await expect(glyph(page)).toHaveCount(0);
+  });
+
+  test('every state has its sign and says it in the words Settings uses; nothing when up to date', async ({ page }) => {
+    await setup(page, newBox({ wrappedKey: WRAPPED }), { on: true });
+    await start(page);
+    await whenReady(page);
+    await setStatus(page, 'idle');
+    await expect(glyph(page)).toHaveCount(0);
+    const states: [string, string, string, { unreadable?: number; reason?: string }?][] = [
+      ['syncing', 'ring', 'Syncing…'],
+      ['offline', 'clock', 'Offline, will catch up'],
+      ['paused-clock', 'clock', "Your computer's clock is off"],
+      ['full', 'full', 'Sync storage is full'],
+      ['needs-update', 'attention', 'Update Thought Desk to keep syncing'],
+      ['copy-gone', 'attention', 'The synced copy was deleted. Your notes here are safe. Turn sync off and on again to start a new one.'],
+      ['signed-out', 'attention', 'Sign in again to keep syncing'],
+      ['error', 'attention', 'Sync hit a problem and will try again'],
+      ['error', 'attention', 'Sync keeps meeting changes from another computer and will try again', { reason: 'conflicts' }],
+      ['locked', 'attention', 'Sync needs your recovery key'],
+      ['idle', 'attention', "2 items couldn't be read on this computer", { unreadable: 2 }],
+    ];
+    for (const [status, kind, words, extra] of states) {
+      await setStatus(page, status, extra);
+      await expect(glyph(page), `${status} ${JSON.stringify(extra ?? {})}`).toHaveAttribute('data-sync-glyph', kind);
+      await expect(glyph(page)).toHaveAttribute('aria-label', words);
+      await expect(glyph(page)).toHaveAttribute('data-tip', words);
+    }
+    await setStatus(page, 'off');
+    await expect(glyph(page)).toHaveCount(0);
+  });
+
+  test('offline from a real failure shows the clock, and a click opens Settings at Account', async ({ page, errors }) => {
+    await setup(page, newBox({ wrappedKey: WRAPPED, offline: true }), { on: true });
+    await start(page);
+    await expect(glyph(page)).toHaveAttribute('data-sync-glyph', 'clock', { timeout: 15_000 });
+    await expect(glyph(page).locator('[data-icon="clock"]')).toHaveCount(1);
+    // A sign only: no colour of its own, the sidebar's quiet text colour.
+    const colours = await glyph(page).evaluate((el) => {
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--text-3)';
+      el.parentElement!.appendChild(probe);
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      return { have: getComputedStyle(el).color, want, background: getComputedStyle(el).backgroundColor };
+    });
+    expect(colours.have).toBe(colours.want);
+    expect(colours.background).toBe('rgba(0, 0, 0, 0)');
+    await glyph(page).click();
+    await expect(settings(page)).toBeVisible();
+    await expect(settings(page).getByText('Offline, will catch up', { exact: true })).toBeVisible();
+    await expect(settings(page).getByRole('tab', { selected: true })).toHaveAttribute('id', 'settings-tab-account');
+    onlyNetworkNotes(errors);
+  });
+
+  test('a copy that is gone (409 no vault) asks for attention', async ({ page, errors }) => {
+    await setup(page, newBox({ wrappedKey: null }), { on: true });
+    await start(page);
+    await queue(page);
+    await syncNowEngine(page);
+    await expect(glyph(page)).toHaveAttribute('data-sync-glyph', 'attention', LONG);
+    await expect(glyph(page).locator('[data-icon="alert"]')).toHaveCount(1);
+    onlyNetworkNotes(errors);
+  });
+
+  test('a full account (413) shows the full store', async ({ page, errors }) => {
+    await setup(page, newBox({ wrappedKey: WRAPPED, pushStatus: [413] }), { on: true });
+    await start(page);
+    await queue(page);
+    await syncNowEngine(page);
+    await expect(glyph(page)).toHaveAttribute('data-sync-glyph', 'full', LONG);
+    await expect(glyph(page).locator('[data-icon="storage-full"]')).toHaveCount(1);
+    onlyNetworkNotes(errors);
+  });
+
+  test('the ring turns, and stands still when motion is reduced', async ({ page }) => {
+    await setup(page, newBox({ wrappedKey: WRAPPED }), { on: true });
+    await start(page);
+    await whenReady(page);
+    await setStatus(page, 'syncing');
+    const ring = glyph(page).locator('.ring');
+    await expect(ring).toHaveCount(1);
+    expect(await ring.evaluate((el) => getComputedStyle(el).animationName)).toContain('sync-turn');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(() => ring.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   });
 });
 
