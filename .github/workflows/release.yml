@@ -60,6 +60,8 @@ env:
   # Released builds have the assistant (src/lib/assistant/flag.ts). A build made any other way leaves it out
   # unless it sets this too; the server decides who may use it either way.
   VITE_ASSISTANT: '1'
+  # Released builds have sync too (src/lib/sync/flag.ts); the relay's SYNC_ACCESS decides who may use it.
+  VITE_SYNC: '1'
 
 jobs:
   windows:
