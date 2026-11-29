@@ -32,6 +32,8 @@ hkdf = "0.12"
 hmac = "0.12"
 sha2 = "0.10"
 flate2 = "1"
+# Notion exports come as a zip (import.rs); already in the build through the updater.
+zip = { version = "4", default-features = false, features = ["deflate-flate2"] }
 getrandom = "0.2"
 # Wipes the vault key from memory (sync/crypto.rs, secrets.rs); already in the build.
 zeroize = "1"

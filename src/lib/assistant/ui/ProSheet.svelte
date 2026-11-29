@@ -62,7 +62,7 @@
     <ul>
       <li>{cadence === 'yearly' ? t('assistant.pro.billedYearly') : t('assistant.pro.billed')}</li>
       <li>{t('assistant.pro.cancel')}</li>
-      <li>{t('assistant.pro.refund')}</li>
+      <li>{cadence === 'yearly' ? t('assistant.pro.refundYearly') : t('assistant.pro.refund')}</li>
       <li>{t('assistant.pro.age')}</li>
     </ul>
     <label class="agree">

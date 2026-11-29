@@ -292,5 +292,90 @@
       "text": "Las tarjetas vuelven justo antes de que las olvides.",
       "action": "Empezar un mazo"
     }
+  },
+  "importNotes": {
+    "title": "Importar notas",
+    "intro": "Trae tus notas desde otra aplicación. Nada de lo que tienes aquí cambia: llegan dentro de una página nueva.",
+    "obsidian": "Obsidian",
+    "obsidianHint": "Una carpeta de bóveda",
+    "notion": "Notion",
+    "notionHint": "Una exportación en Markdown y CSV, como su .zip",
+    "markdown": "Carpeta de Markdown",
+    "markdownHint": "Cualquier carpeta de archivos .md",
+    "unzipped": "¿Ya descomprimiste tu exportación de Notion?",
+    "unzippedAction": "Elige su carpeta",
+    "chooseFolder": "Elige la carpeta donde están tus notas",
+    "chooseZip": "Elige tu exportación de Notion (.zip)",
+    "zipFilter": "Exportación de Notion",
+    "folderFallback": "Notas importadas",
+    "notionFallback": "Notion",
+    "looking": "Revisando la carpeta…",
+    "unpacking": "Abriendo la exportación…",
+    "notes": {
+      "one": "{count} nota",
+      "other": "{count} notas"
+    },
+    "databases": {
+      "one": "{count} base de datos",
+      "other": "{count} bases de datos"
+    },
+    "others": {
+      "one": "{count} archivo más",
+      "other": "{count} archivos más"
+    },
+    "kindObsidian": "Bóveda de Obsidian",
+    "kindNotion": "Exportación de Notion",
+    "kindMarkdown": "Carpeta de Markdown",
+    "arrive": "Llegan dentro de una página nueva llamada «{name}». Las carpetas se vuelven páginas, los enlaces siguen siendo enlaces, y las imágenes y los archivos que muestran tus notas vienen con ellas.",
+    "arriveDatabases": "Llegan dentro de una página nueva llamada «{name}». Las carpetas se vuelven páginas, los enlaces siguen siendo enlaces, las bases de datos siguen siendo bases de datos, y las imágenes y los archivos que muestran tus notas vienen con ellas.",
+    "leftOut": {
+      "one": "{count} elemento se deja fuera o cambia",
+      "other": "{count} elementos se dejan fuera o cambian"
+    },
+    "leftOutLabel": "Lo que se deja fuera o cambia",
+    "more": {
+      "one": "Mostrar {count} más",
+      "other": "Mostrar {count} más"
+    },
+    "why": {
+      "app": "Un tablero o dibujo de otra aplicación: una página aún no puede mostrarlo",
+      "tooLarge": "Demasiado grande para importar",
+      "unreadable": "No se pudo leer",
+      "plain": "Se guardó como texto sin formato: no se pudo leer su formato",
+      "missing": "Muestra «{name}», que no está en la carpeta",
+      "database": "No pudo convertirse en base de datos: sus filas llegaron como páginas",
+      "unsafe": "Se quedó en el zip: su nombre lleva fuera de la exportación",
+      "tooDeep": "Se dejó fuera: está dentro de demasiadas carpetas"
+    },
+    "none": "No hay notas en «{name}»",
+    "noneHint": "Elige la carpeta que contiene tus notas: una bóveda de Obsidian, o cualquier carpeta con archivos Markdown (.md).",
+    "another": "Elegir otra…",
+    "run": {
+      "one": "Importar {count} nota",
+      "other": "Importar {count} notas"
+    },
+    "reading": "Leyendo notas… {done} de {total}",
+    "pages": "Creando páginas… {done} de {total}",
+    "files": "Copiando imágenes y archivos… {done} de {total}",
+    "writing": "Escribiendo notas… {done} de {total}",
+    "progress": "Progreso de la importación",
+    "stop": "Detener",
+    "stopping": "Deteniendo…",
+    "done": {
+      "one": "Se importó {count} nota de {name}",
+      "other": "Se importaron {count} notas de {name}"
+    },
+    "finished": "Listo",
+    "finishedHint": "Todo lo demás llegó tal como estaba.",
+    "stopped": {
+      "one": "Detenido: llegó {count} nota de {name}",
+      "other": "Detenido: llegaron {count} notas de {name}"
+    }
+  },
+  "importIntro": {
+    "title": "Trae tus notas contigo",
+    "body": "Thought Desk ya puede importar desde Obsidian, Notion o cualquier carpeta de Markdown. Nada de lo que tienes aquí cambia.",
+    "import": "Importar notas…",
+    "notNow": "Ahora no"
   }
 }

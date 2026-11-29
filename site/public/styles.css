@@ -898,6 +898,13 @@ code {
   margin-top: 28px;
   text-align: center;
 }
+/* The line under the heading wraps into even lines, not one word left alone. */
+.pricing-page .section-head > p:not(.kicker) {
+  text-wrap: balance;
+}
+.pricing-page .fine + .fine {
+  margin-top: 6px;
+}
 
 /* ------------------------------------------------------------------- faq */
 
@@ -1320,6 +1327,18 @@ code {
 .plan.pro .plan-foot .how {
   color: color-mix(in srgb, var(--on-ink) 62%, transparent);
 }
+/* Side by side, both cards keep the same room for their price, so the two
+   checklists start on one line, and both hints are one line high, so the two
+   buttons share a line too. */
+@media (min-width: 821px) {
+  .plan .price-box {
+    min-height: 98px;
+  }
+  .plan-foot .how {
+    line-height: 1.5;
+    min-height: 1.5em;
+  }
+}
 .plan.pro .plan-foot .how a {
   color: var(--on-ink);
   text-underline-offset: 3px;
@@ -1328,12 +1347,16 @@ code {
   background: var(--on-ink);
   color: var(--ink);
 }
-.plan.pro [data-cadence] {
+/* The price and the line under it (Annual's "about $6.58 a month"): Pro keeps
+   room for both, so switching Monthly and Annual moves nothing below. 98px is
+   exactly the annual block: 14 above, 54 of price, 8, and a 22px line. */
+.plan.pro .price-box {
   min-height: 98px;
 }
 .price-sub {
   margin-top: 8px;
   font-size: 15px;
+  line-height: 22px;
   color: color-mix(in srgb, var(--on-ink) 62%, transparent);
 }
 

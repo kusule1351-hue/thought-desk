@@ -11,6 +11,7 @@ use crate::chats::{Chat, ChatMeta};
 use crate::databases::{CreatedDatabase, CreatedRow, Database, DatabaseInput, ListedRow, NewRow, RowChange, SchemaItem};
 use crate::db::{Db, Error, Page, PageContent, PageMeta, PagePatch, Result, SearchHit, Table};
 use crate::export::{Export, ExportEntry};
+use crate::import::{Import, ImportFolder};
 use crate::library::{FileMeta, FilePatch, FileUsage};
 use crate::location::{FolderState, Location};
 use crate::organize::{Tag, Todo};
@@ -445,6 +446,39 @@ pub fn export_write(db: State<Db>, export: State<Export>, entries: Vec<ExportEnt
 #[tauri::command(async)]
 pub fn export_reveal(app: AppHandle, export: State<Export>) -> Result<()> {
     app.opener().reveal_item_in_dir(export.dir()?).map_err(|e| Error(e.to_string()))
+}
+
+/// Starts an import from a folder the person chose: lists what it holds, for
+/// `import_read` and `import_attach` to take from.
+#[tauri::command(async)]
+pub fn import_begin(import: State<Import>, dir: String) -> Result<ImportFolder> {
+    import.begin(Path::new(&dir))
+}
+
+/// Starts an import from a Notion export still in its zip: unpacks it into a
+/// folder of its own (zips inside it too, once) and lists what it held.
+#[tauri::command(async)]
+pub fn import_begin_zip(import: State<Import>, path: String) -> Result<ImportFolder> {
+    import.begin_zip(Path::new(&path))
+}
+
+/// Ends the import under way: stops unpacking an export, and removes what was unpacked.
+#[tauri::command(async)]
+pub fn import_end(import: State<Import>) {
+    import.end();
+}
+
+/// The text of files in that folder (nothing for one that can't be read).
+#[tauri::command(async)]
+pub fn import_read(import: State<Import>, paths: Vec<String>) -> Result<Vec<Option<String>>> {
+    import.read(&paths)
+}
+
+/// Copies a file of that folder (a picture a note shows) into the library.
+#[tauri::command(async)]
+pub fn import_attach(db: State<Db>, import: State<Import>, path: String) -> Result<FileMeta> {
+    let from = import.file(&path)?;
+    db.import_path(&from, path.rsplit('/').next().unwrap_or_default())
 }
 
 // ---------------------------------------------------------------- account

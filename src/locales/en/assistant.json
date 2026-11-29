@@ -260,8 +260,11 @@
   "pro": {
     "lead": "A much larger monthly allowance for the assistant, and 10 GB of encrypted sync.",
     "billed": "Paid every month until you cancel. Any tax is added on the next page, before you pay.",
-    "cancel": "Cancel at any time in Settings. Pro then lasts to the end of what you’ve paid for.",
-    "refund": "Changed your mind? Write to us within 14 days of first subscribing and you get your money back.",
+    "cancel": "Cancel anytime in the app. Pro then lasts to the end of what you’ve paid for.",
+    "refund": "Not a fit? Email us within 7 days for a full refund, subject to fair use.",
+    "@refund": "the refund line on the Pro sheet while monthly is chosen; keep the number of days",
+    "refundYearly": "Not a fit? Email us within 14 days for a full refund, subject to fair use.",
+    "@refundYearly": "the refund line on the Pro sheet while yearly is chosen; keep the number of days",
     "age": "To subscribe you must be 18 or older, or have a parent’s or guardian’s permission.",
     "agree": "I have read and agree to the <terms>Terms of Use</terms> and the <privacy>Privacy Policy</privacy>.",
     "@agree": "beside a box that must be ticked before paying; keep the <terms> and <privacy> tags around the two names, which open those pages",

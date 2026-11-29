@@ -446,5 +446,124 @@
       "text": "Cards come back just before you’d forget them.",
       "action": "Start a deck"
     }
+  },
+  "importNotes": {
+    "title": "Import Notes",
+    "@title": "title of the window that brings notes in from another note app (Obsidian, Notion)",
+    "intro": "Bring your notes from another app. Nothing you have here changes: they arrive under one new page.",
+    "obsidian": "Obsidian",
+    "@obsidian": "the name of a note app (a product name): keep it as it is",
+    "obsidianHint": "A vault folder",
+    "notion": "Notion",
+    "@notion": "the name of a note app (a product name): keep it as it is",
+    "notionHint": "A Markdown & CSV export, as its .zip",
+    "markdown": "Markdown Folder",
+    "@markdown": "a choice in the list of where to import from: any folder of Markdown (.md) files; Markdown is a file format, keep the name",
+    "markdownHint": "Any folder of .md files",
+    "unzipped": "Unzipped your Notion export already?",
+    "@unzipped": "small line under the list of where to import from; followed by a link that chooses the unzipped folder",
+    "unzippedAction": "Choose its folder",
+    "chooseFolder": "Choose the folder your notes are in",
+    "chooseZip": "Choose your Notion export (.zip)",
+    "@chooseZip": "title of the file dialog for picking the .zip file Notion exports",
+    "zipFilter": "Notion export",
+    "@zipFilter": "name of the kind of file the dialog shows (.zip files exported from Notion)",
+    "folderFallback": "Imported notes",
+    "notionFallback": "Notion",
+    "@notionFallback": "name of the new page an import from a Notion export arrives under, when the export's own file name says nothing (a product name: keep it)",
+    "looking": "Looking through the folder…",
+    "unpacking": "Opening the export…",
+    "@unpacking": "shown while a Notion export (.zip) is being unpacked, before its notes are listed",
+    "notes": {
+      "one": "{count} note",
+      "other": "{count} notes"
+    },
+    "@notes": "what a chosen folder holds: {count} is how many notes (Markdown files) were found in it",
+    "databases": {
+      "one": "{count} database",
+      "other": "{count} databases"
+    },
+    "@databases": "what a Notion export holds besides notes: {count} is how many databases (tables, from its CSV files) were found",
+    "others": {
+      "one": "{count} other file",
+      "other": "{count} other files"
+    },
+    "@others": "what a chosen folder holds besides notes: {count} is how many other files (pictures, PDFs) are in it",
+    "kindObsidian": "Obsidian vault",
+    "@kindObsidian": "what the chosen folder turned out to be: a vault from the Obsidian app (product name: keep it)",
+    "kindNotion": "Notion export",
+    "@kindNotion": "what was chosen turned out to be: an export from the Notion app (product name: keep it)",
+    "kindMarkdown": "Folder of Markdown",
+    "@kindMarkdown": "what the chosen folder turned out to be: a plain folder of Markdown (.md) notes",
+    "arrive": "They arrive under a new page named “{name}”. Folders become pages, links stay links, and the pictures and files your notes show come with them.",
+    "@arrive": "explains what importing does, before it starts; {name} is the chosen folder's name",
+    "arriveDatabases": "They arrive under a new page named “{name}”. Folders become pages, links stay links, databases become databases, and the pictures and files your notes show come with them.",
+    "@arriveDatabases": "explains what importing does, before it starts, when there are databases too; {name} is the new page's name",
+    "leftOut": {
+      "one": "{count} item left out or changed",
+      "other": "{count} items left out or changed"
+    },
+    "@leftOut": "heading over the list of files an import leaves out or brings in differently; {count} is how many",
+    "leftOutLabel": "What is left out or changed",
+    "more": {
+      "one": "Show {count} More",
+      "other": "Show {count} More"
+    },
+    "@more": "button under the shortened list of left-out files; {count} is how many more there are",
+    "why": {
+      "app": "A board or drawing from another app: a page can’t show it yet",
+      "tooLarge": "Too large to import",
+      "unreadable": "Couldn’t be read",
+      "plain": "Kept as plain text: its formatting couldn’t be read",
+      "missing": "Shows “{name}”, which isn’t in the folder",
+      "@missing": "why a note is listed after an import: it shows a picture or file named {name} that the folder doesn't have",
+      "database": "Couldn’t become a database: its rows came in as pages",
+      "unsafe": "Left in the zip: its name leads outside the export",
+      "tooDeep": "Left out: it’s inside too many folders"
+    },
+    "none": "No notes in “{name}”",
+    "@none": "shown when the chosen folder has no Markdown files; {name} is the folder's name",
+    "noneHint": "Choose the folder that holds your notes: an Obsidian vault, or any folder with Markdown (.md) files in it.",
+    "another": "Choose Another…",
+    "run": {
+      "one": "Import {count} Note",
+      "other": "Import {count} Notes"
+    },
+    "@run": "button that starts importing; {count} is how many notes will come in",
+    "reading": "Reading notes… {done} of {total}",
+    "@reading": "progress while importing: {done} notes read so far, {total} in all",
+    "pages": "Making pages… {done} of {total}",
+    "@pages": "progress while importing: {done} pages made so far, {total} in all",
+    "files": "Copying pictures and files… {done} of {total}",
+    "@files": "progress while importing: {done} pictures and files copied so far, {total} in all",
+    "writing": "Writing notes… {done} of {total}",
+    "@writing": "progress while importing: {done} notes written so far, {total} in all",
+    "progress": "Import progress",
+    "stop": "Stop",
+    "@stop": "button that stops an import under way; what has come in so far stays",
+    "stopping": "Stopping…",
+    "@stopping": "shown on the Stop button after it was pressed, until the import has stopped",
+    "done": {
+      "one": "Imported {count} note from {name}",
+      "other": "Imported {count} notes from {name}"
+    },
+    "@done": "message after an import; {count} is how many notes came in, {name} the folder they came from",
+    "finished": "Done",
+    "@finished": "button that closes the import window after an import, under the list of what was left out",
+    "finishedHint": "Everything else came in as it was.",
+    "stopped": {
+      "one": "Stopped: {count} note came in from {name}",
+      "other": "Stopped: {count} notes came in from {name}"
+    },
+    "@stopped": "message after an import was stopped part way; {count} is how many notes came in before that, {name} the folder they came from"
+  },
+  "importIntro": {
+    "title": "Bring your notes with you",
+    "@title": "heading of a one-time note shown to people already using the app, about the new import from other note apps",
+    "body": "Thought Desk can now import from Obsidian, Notion, or any folder of Markdown. Nothing you have here changes.",
+    "import": "Import Notes…",
+    "@import": "button on the one-time note that opens the import window",
+    "notNow": "Not Now",
+    "@notNow": "button on the one-time note that closes it for good"
   }
 }

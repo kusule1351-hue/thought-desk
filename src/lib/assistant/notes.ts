@@ -290,13 +290,13 @@ function replaceDiffering(editor: Editor, blocks: JNode[]) {
 }
 
 /** A closed page under sync: its document takes the new body in now, not when the page is next opened. */
-async function syncNow(pageId: string) {
+export async function syncNow(pageId: string) {
   if (!syncAvailable() || !syncState.on || !syncState.ready) return;
   try {
     const docs = await import('../sync/docs');
     await docs.release(pageId, await docs.open(pageId));
   } catch (e) {
-    console.warn('Assistant: the change will sync when the page is next opened', e);
+    console.warn('The change will sync when the page is next opened', e);
   }
 }
 

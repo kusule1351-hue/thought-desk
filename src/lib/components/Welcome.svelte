@@ -3,7 +3,8 @@
   /**
    * The first thing a new install shows: a name for Home to greet you by,
    * how the app looks (applied as you choose), three things worth knowing,
-   * and off you go. Everything here can be changed later in Settings.
+   * and off you go, with notes from another app if you have them (Obsidian,
+   * Notion, a folder of Markdown). Everything here can be changed later in Settings.
    */
   import Logo from './Logo.svelte';
   import { onMount, tick } from 'svelte';
@@ -17,6 +18,9 @@
   import { changeLook } from '../look-transition';
   import { t } from '../i18n';
   import Rich from '../i18n/Rich.svelte';
+  import ImportMark from '../import/ImportMark.svelte';
+  import type { SourceKind } from '../import/notion';
+  import { ui } from '../ui.svelte';
 
   const STEPS = ['welcome', 'look', 'tour', 'done'] as const;
   let step = $state(0);
@@ -58,7 +62,20 @@
   function finish() {
     prefs.name = name.trim();
     prefs.welcomed = true;
+    // Import is offered here: the note about it that people who used the app before get never comes.
+    prefs.importIntroduced = true;
     store.go('home');
+  }
+
+  /** Notes from another app: off you go, straight to choosing them. */
+  const sources: { kind: SourceKind; label: string }[] = [
+    { kind: 'obsidian', label: t('onboarding.done.obsidian') },
+    { kind: 'notion', label: t('onboarding.done.notion') },
+    { kind: 'markdown', label: t('onboarding.done.markdown') },
+  ];
+  function importFrom(kind: SourceKind) {
+    finish();
+    ui.importNotes = kind;
   }
 
   function onkeydown(e: KeyboardEvent) {
@@ -183,6 +200,18 @@
           </div>
           <h1>{first ? t('onboarding.done.titleNamed', { name: first }) : t('onboarding.done.title')}</h1>
           <p class="lead">{t('onboarding.done.lead')}</p>
+          <div class="bring">
+            <div class="field-label">{t('onboarding.done.importTitle')}</div>
+            <div class="choices three" role="group" aria-label={t('onboarding.done.importTitle')}>
+              {#each sources as s (s.kind)}
+                <button class="choice source" onclick={() => importFrom(s.kind)}>
+                  <ImportMark kind={s.kind} size={28} />
+                  <span class="choice-label">{s.label}</span>
+                </button>
+              {/each}
+            </div>
+            <p class="aside">{t('onboarding.done.importNote')}</p>
+          </div>
         {/if}
       </section>
     {/key}
@@ -471,6 +500,25 @@
   }
   .accent {
     align-self: flex-start;
+  }
+  /* Notes from another app, on the last step: there if wanted, and Start skips it. */
+  .bring {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(420px, 100%);
+    margin-top: 12px;
+  }
+  .bring .field-label {
+    align-self: center;
+  }
+  .choice.source {
+    gap: 6px;
+    padding: 14px 10px 12px;
+    color: var(--text);
+  }
+  .bring .aside {
+    margin-top: 12px;
   }
   .sample {
     display: grid;

@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+const TOO_LARGE: &str = "That file is too large to add (the limit is 2 GB)";
+
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct FileMeta {
@@ -168,18 +170,33 @@ fn collect_alts(node: &serde_json::Value, out: &mut HashMap<String, String>) {
 impl Db {
     /// Writes `bytes` into the library under a new name and records it.
     pub fn import_file(&self, bytes: &[u8], name: &str, mime: &str) -> Result<FileMeta> {
-        check_size(bytes.len(), MAX_FILE_BYTES, "That file is too large to add (the limit is 2 GB)")?;
+        check_size(bytes.len(), MAX_FILE_BYTES, TOO_LARGE)?;
+        self.add_file(name, mime, bytes.len() as i64, |to| std::fs::write(to, bytes))
+    }
+
+    /// Copies a file on this computer into the library (a picture a note being imported shows).
+    pub fn import_path(&self, from: &Path, name: &str) -> Result<FileMeta> {
+        let size = std::fs::metadata(from)?.len();
+        check_size(usize::try_from(size).unwrap_or(usize::MAX), MAX_FILE_BYTES, TOO_LARGE)?;
+        self.add_file(name, "", size as i64, |to| std::fs::copy(from, to).map(|_| ()))
+    }
+
+    /// Records a new library file whose bytes `put` writes to the place it is given.
+    fn add_file(&self, name: &str, mime: &str, size: i64, put: impl FnOnce(&Path) -> std::io::Result<()>) -> Result<FileMeta> {
         let name = clean_name(name);
         let stored = format!("{}.{}", uuid::Uuid::new_v4().simple(), extension(&name));
         let mime = if mime.is_empty() || mime.len() > 100 { mime_for(&stored).to_string() } else { mime.to_string() };
-        std::fs::write(self.files_dir.join(&stored), bytes)?;
+        if let Err(e) = put(&self.files_dir.join(&stored)) {
+            let _ = std::fs::remove_file(self.files_dir.join(&stored));
+            return Err(e.into());
+        }
         let id = new_id();
         let ts = now();
         let conn = self.conn();
         let inserted = conn.execute(
             "INSERT INTO files (id, name, stored, mime, size, created_at, updated_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)",
-            params![id, name, stored, mime, bytes.len() as i64, ts],
+            params![id, name, stored, mime, size, ts],
         );
         if let Err(e) = inserted {
             let _ = std::fs::remove_file(self.files_dir.join(&stored));
@@ -301,6 +318,20 @@ mod tests {
         let dir = temp_dir();
         let db = Db::open(&dir).unwrap();
         assert!(db.import_file(b"small", "ok.txt", "").is_ok());
+    }
+
+    #[test]
+    fn a_file_on_the_disk_is_copied_in() {
+        let dir = temp_dir();
+        let db = Db::open(&dir).unwrap();
+        let from = dir.join("Cell diagram.PNG");
+        std::fs::write(&from, b"picture").unwrap();
+        let f = db.import_path(&from, "Cell diagram.PNG").unwrap();
+        assert_eq!((f.name.as_str(), f.mime.as_str(), f.size), ("Cell diagram.PNG", "image/png", 7));
+        assert_eq!(std::fs::read(db.files_dir.join(&f.stored)).unwrap(), b"picture");
+        assert!(from.exists(), "the folder it came from keeps its file");
+        assert!(db.import_path(&dir.join("gone.png"), "gone.png").is_err());
+        assert_eq!(db.list_files().unwrap().len(), 1, "a file that couldn't be copied leaves nothing behind");
     }
 
     #[test]

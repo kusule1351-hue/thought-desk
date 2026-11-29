@@ -9,6 +9,8 @@ import type { Assignment, CalEvent, CardReview, CellValue, ChatMeta, Course, Dat
 import { TEMPLATES } from './lib/db/templates';
 import { prefs } from './lib/prefs.svelte';
 import { fromB64, toB64 } from './lib/sync/bytes';
+import { t } from './lib/i18n';
+import { SAMPLE_FOLDER, SAMPLE_FOLDER_PATH, SAMPLE_NOTION, SAMPLE_ZIP_PATH, type DevFolder, type DevZip, type DevZipEntries } from './dev-vault';
 
 type Row = PageMeta & { content: string; text: string };
 
@@ -22,6 +24,10 @@ if (FRESH) for (const k of Object.keys(localStorage)) if (k.startsWith('thoughtd
 // The welcome screen only shows in the preview with `?welcome` (so test runs,
 // each a "new install", go straight to the app).
 prefs.welcomed = !new URLSearchParams(location.search).has('welcome');
+// The one-time note about importing from Obsidian and Notion, likewise: only
+// with `?importIntro`, and then as the saved preferences decide (it shows
+// once to someone who used the app before it existed).
+if (!new URLSearchParams(location.search).has('importIntro')) prefs.importIntroduced = true;
 const load = (): Row[] => {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '') as Row[];
@@ -32,6 +38,8 @@ const load = (): Row[] => {
 // Data saved by older previews has no tags yet.
 let rows: Row[] = load().map((r) => ({ ...r, tags: r.tags ?? [], kind: r.kind ?? '' }));
 const persist = () => localStorage.setItem(KEY, JSON.stringify(rows));
+/** The folder an import is reading from (import.rs keeps its path). */
+let importing: DevFolder | null = null;
 /** Shared pages' Yjs state (kept in SQLite by the real backend). */
 const yjs = new Map<string, Uint8Array>();
 
@@ -1156,6 +1164,40 @@ const syncCommand = (cmd: string, a: Record<string, any>, find: (id: string) => 
   }
 };
 
+/**
+ * A zip as import.rs unpacks one, for the stand-in: names that lead out of the
+ * folder are left in it (and said), hidden ones go quietly, and the zips at
+ * its top (or the one it only holds) are opened once; a zip in those stays a file.
+ */
+function unzipDev(entries: DevZipEntries): { files: Record<string, string>; skipped: { path: string; reason: string }[] } {
+  const files: Record<string, string> = {};
+  const skipped: { path: string; reason: string }[] = [];
+  const inner: DevZipEntries[] = [];
+  const take = (all: DevZipEntries, outer: boolean) => {
+    const names = Object.keys(all);
+    for (const raw of names) {
+      const name = raw.replace(/\\/g, '/');
+      const parts = name.split('/').filter(Boolean);
+      if (name.startsWith('/') || /^[a-z]:/i.test(name) || parts.some((p) => p === '..' || p === '.')) {
+        skipped.push({ path: name, reason: 'unsafe' });
+        continue;
+      }
+      if (parts.some((p) => p.startsWith('.') || p === '__MACOSX' || p === 'node_modules')) continue;
+      const value = all[raw];
+      const lone = names.length === 1;
+      if (typeof value !== 'string') {
+        if (outer && (parts.length === 1 || lone) && /\.zip$/i.test(name)) inner.push(value);
+        else files[parts.join('/')] = 'data:application/zip;base64,UEsFBg==';
+        continue;
+      }
+      files[parts.join('/')] = value;
+    }
+  };
+  take(entries, true);
+  for (const zip of inner) take(zip, false);
+  return { files, skipped };
+}
+
 mockIPC((cmd, payload) => {
   const a = (payload ?? {}) as Record<string, any>;
   const find = (id: string) => {
@@ -1602,8 +1644,52 @@ mockIPC((cmd, payload) => {
           version: 'dev',
         };
       case 'plugin:dialog|open':
-        // Tests set the folder a person would pick.
-        return (window as any).__pickFolder ?? null;
+        // Tests set the folder (or zip) a person would pick. Asked for notes to import, there is a sample to find.
+        if (a.options?.title === t('sheets.importNotes.chooseZip')) return (window as any).__pickZip !== undefined ? (window as any).__pickZip : SAMPLE_ZIP_PATH;
+        return (window as any).__pickFolder ?? (a.options?.title === t('sheets.importNotes.chooseFolder') ? SAMPLE_FOLDER_PATH : null);
+      case 'import_begin': {
+        // What the chosen folder holds: a test's own (`__importFolder`), or the sample.
+        const folder: DevFolder = (window as any).__importFolder ?? SAMPLE_FOLDER;
+        importing = folder;
+        return { name: folder.name, obsidian: !!folder.obsidian, files: Object.entries(folder.files).map(([path, value]) => ({ path, size: value.length })), skipped: [] };
+      }
+      case 'import_begin_zip': {
+        // A zip: a test's own (`__importZip`), or the sample Notion export, unpacked as import.rs does it.
+        const zip: DevZip = (window as any).__importZip ?? SAMPLE_NOTION;
+        const unpacked = unzipDev(zip.entries);
+        importing = { name: zip.name, files: unpacked.files };
+        (window as any).__importUnpacked = true;
+        return { name: zip.name, obsidian: false, files: Object.entries(unpacked.files).map(([path, value]) => ({ path, size: value.length })), skipped: unpacked.skipped };
+      }
+      case 'import_end':
+        importing = null;
+        (window as any).__importUnpacked = false;
+        (window as any).__importEnded = ((window as any).__importEnded ?? 0) + 1;
+        return null;
+      case 'import_read': {
+        if (!importing) throw 'No import under way';
+        const texts = (a.paths as string[]).map((path) => {
+          const value = importing!.files[path];
+          return value === undefined || value.startsWith('data:') ? null : value;
+        });
+        // A test can make reading take a while (`__importDelay`, in ms), to act while notes are arriving.
+        const wait = Number((window as any).__importDelay ?? 0);
+        return wait ? new Promise((resolve) => setTimeout(() => resolve(texts), wait)) : texts;
+      }
+      case 'import_attach': {
+        const value = importing?.files[a.path];
+        if (value === undefined) throw `Can't import "${a.path}"`;
+        const name = String(a.path).split('/').pop()!;
+        const stored = `${crypto.randomUUID().replace(/-/g, '')}.${name.includes('.') ? name.split('.').pop()!.toLowerCase() : 'bin'}`;
+        blobs[stored] = value.startsWith('data:') ? value : `data:text/plain;charset=utf-8,${encodeURIComponent(value)}`;
+        persistBlobs();
+        const ts = Date.now();
+        const mime = /^data:([^;,]+)/.exec(blobs[stored])?.[1] ?? 'application/octet-stream';
+        const meta: FileMeta = { id: crypto.randomUUID(), name, stored, mime, size: value.length, createdAt: ts, updatedAt: ts, deletedAt: null, missing: false, tags: [] };
+        planner.files.push(meta);
+        persistPlanner();
+        return meta;
+      }
       case 'data_folder_check':
         return { hasNotes: !!(window as any).__folderHasNotes, modified: null, cloud: cloudDrive(String(a.dir ?? '')) };
       case 'data_folder_move':
