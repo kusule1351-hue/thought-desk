@@ -221,7 +221,7 @@
     <span class="divider"></span>
   {/if}
   <div class="app-tools">
-    {#if assistantAvailable()}
+    {#if assistantAvailable() && prefs.assistantShown}
       <!-- The panel and the page are one conversation: while the page shows, the panel stays away, and so does this. -->
       <button class="icon-btn assistant-btn" class:on={prefs.assistantOpen && store.view !== 'assistant'} disabled={store.view === 'assistant'} onclick={() => (prefs.assistantOpen = !prefs.assistantOpen)} data-tip={t('assistant.open')} aria-label={t('assistant.open')} aria-pressed={prefs.assistantOpen && store.view !== 'assistant'}>
         <Face mood={face.mood} size={17} />

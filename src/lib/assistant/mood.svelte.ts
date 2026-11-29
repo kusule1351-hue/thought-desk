@@ -58,7 +58,7 @@ export function currentMood(typing = false): Mood {
   }
   if (typing) return 'listening';
   if (last?.type === 'notice') {
-    if (last.reason === 'spent') return 'broke';
+    if (last.reason === 'spent' || last.reason === 'today' || last.reason === 'day') return 'broke';
     if (last.reason === 'refused') return 'nope';
     if (last.reason === 'signed-out' || last.reason === 'closed') return 'curious';
     return 'dizzy';

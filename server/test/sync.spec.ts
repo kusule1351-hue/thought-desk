@@ -6,6 +6,7 @@ import { SignJWT, UnsecuredJWT, exportJWK, generateKeyPair } from 'jose';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
 import { decode, encode } from '../src/mailbox';
+import { keepPlan } from '../src/plan';
 import { Vault } from '../src/vault';
 
 const ISSUER = env.CLERK_ISSUERS.split(',')[0];
@@ -491,6 +492,96 @@ describe('quota', () => {
     expect(res.status).toBe(413);
     expect(await res.json()).toEqual({ used: 0, limit: 1000 });
     expect(await objectsOf(sub)).toEqual([]);
+  });
+});
+
+describe('the plan decides the room', () => {
+  const GIB = 1024 ** 3;
+  const PRO_ROOM = 10 * GIB;
+  // A server that sells Pro. Polar is never asked: the plan is kept beforehand (as its notices keep it), so it is fresh.
+  const selling = { ...env, POLAR_ACCESS_TOKEN: 'polar_test', POLAR_API: 'https://polar.test', POLAR_PRO_PRODUCTS: 'prod_pro' };
+  const onPro = (sub: string) => keepPlan(sub, { active_subscriptions: [{ product_id: 'prod_pro', status: 'active', current_period_end: new Date(Date.now() + 30 * 86_400_000).toISOString() }] }, selling as never);
+  const onFree = (sub: string) => keepPlan(sub, { active_subscriptions: [] }, selling as never);
+  const as = (sub: string, path: string, more: Call = {}) => call(path, { as: sub, worker: selling, ...more });
+  const infoOf = async (sub: string) => (await as(sub, '/info')).json() as Promise<{ used: number; limit: number }>;
+  const pushAs = (sub: string, items: Item[]) => as(sub, '/push', { method: 'POST', json: { items } });
+  const blobAs = (sub: string, name: string, data: Uint8Array) => as(sub, `/blob/${name}`, { method: 'PUT', body: data, headers: { 'content-length': String(data.length) } });
+  /** Stands for an account that already stores `n` bytes: uploading a real gigabyte here would take minutes. */
+  const storing = (sub: string, n: number) =>
+    runInDurableObject(vaultOf(sub), (_, state) => {
+      state.storage.sql.exec(`UPDATE meta SET v = v + ? WHERE k = 'used'`, n);
+    });
+
+  it('gives Pro 10 GiB: an upload past 1 GiB goes through, and the limit says so', async () => {
+    expect(env.SYNC_PRO_LIMIT_BYTES).toBe(String(PRO_ROOM));
+    const sub = await opened();
+    await onPro(sub);
+    expect(await infoOf(sub)).toMatchObject({ used: 0, limit: PRO_ROOM });
+    await storing(sub, GIB - 1000);
+    const put = await blobAs(sub, blobName(1), bytes(6000));
+    expect(put.status).toBe(200);
+    expect(await put.json()).toEqual({ used: GIB + 5000, limit: PRO_ROOM });
+    const pushed = await pushAs(sub, [rec('a', 0, 3000)]);
+    expect(pushed.status).toBe(200);
+    expect(await pushed.json()).toMatchObject({ used: GIB + 5000 + cost('a', 3000), limit: PRO_ROOM });
+    expect(await infoOf(sub)).toEqual(expect.objectContaining({ used: GIB + 5000 + cost('a', 3000), limit: PRO_ROOM }));
+
+    // The same bytes on the free plan don't fit.
+    const free = await opened();
+    await onFree(free);
+    expect(await infoOf(free)).toMatchObject({ limit: GIB });
+    await storing(free, GIB - 1000);
+    const refused = await blobAs(free, blobName(1), bytes(6000));
+    expect(refused.status).toBe(413);
+    expect(await refused.json()).toEqual({ used: GIB - 1000, limit: GIB });
+  });
+
+  it('when Pro ends over 1 GiB: reads and deletes go on, new uploads get 413 until it is under again', async () => {
+    const sub = await opened();
+    await onPro(sub);
+    await storing(sub, GIB - 1000);
+    const name = blobName(0xa);
+    expect((await blobAs(sub, name, bytes(6000, 3))).status).toBe(200);
+    expect((await pushAs(sub, [rec('a', 0, 3000)])).status).toBe(200);
+    const over = GIB + 5000 + cost('a', 3000);
+
+    await onFree(sub);
+    expect(await infoOf(sub)).toMatchObject({ used: over, limit: GIB });
+    // Everything stored is still there to read.
+    expect((await (await as(sub, '/pull')).json()).items).toMatchObject([{ key: 'a', kind: 'r' }]);
+    const got = await as(sub, `/blob/${name}`);
+    expect(got.status).toBe(200);
+    expect(new Uint8Array(await got.arrayBuffer())).toEqual(bytes(6000, 3));
+    // Nothing new goes up: not an item, not a file.
+    const pushed = await pushAs(sub, [rec('b', 0, 10)]);
+    expect(pushed.status).toBe(413);
+    expect(await pushed.json()).toEqual({ used: over, limit: GIB });
+    const put = await blobAs(sub, blobName(0xb), bytes(100));
+    expect(put.status).toBe(413);
+    expect(await put.json()).toEqual({ used: over, limit: GIB });
+    expect(await objectsOf(sub)).toEqual([`v/${sub}/${name}`]);
+
+    // Deleting works, and while still over, uploads are still refused.
+    expect((await as(sub, `/blob/${name}`, { method: 'DELETE' })).status).toBe(204);
+    expect((await infoOf(sub)).used).toBe(GIB - 1000 + cost('a', 3000));
+    expect((await blobAs(sub, blobName(0xb), bytes(100))).status).toBe(413);
+    // A change that shrinks goes through, and brings it under.
+    expect((await pushAs(sub, [rec('a', 1, 10)])).status).toBe(200);
+    expect((await infoOf(sub)).used).toBe(GIB - 1000 + cost('a', 10));
+
+    // Under 1 GiB again: uploads go through.
+    const after = await blobAs(sub, blobName(0xb), bytes(100));
+    expect(after.status).toBe(200);
+    expect(await after.json()).toEqual({ used: GIB - 1000 + cost('a', 10) + 100, limit: GIB });
+    expect((await pushAs(sub, [rec('b', 0, 10)])).status).toBe(200);
+
+    // Over again, and back on Pro: the room comes back with it.
+    await storing(sub, 2000);
+    expect((await blobAs(sub, blobName(0xc), bytes(100))).status).toBe(413);
+    await onPro(sub);
+    const back = await blobAs(sub, blobName(0xc), bytes(100));
+    expect(back.status).toBe(200);
+    expect(await back.json()).toMatchObject({ limit: PRO_ROOM });
   });
 });
 

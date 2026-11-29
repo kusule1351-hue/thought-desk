@@ -7,8 +7,10 @@
 import { syncAvailable } from './flag';
 import { t } from '../i18n';
 
-/** Every account gets this much sync storage for free, for good. */
+/** The sync storage of an account on the free plan (the server's SYNC_LIMIT_BYTES). */
 export const FREE_SYNC_BYTES = 1024 ** 3;
+/** The sync storage of an account on Pro (the server's SYNC_PRO_LIMIT_BYTES). While sync is on, the server's own figure is shown instead. */
+export const PRO_SYNC_BYTES = 10 * 1024 ** 3;
 
 export interface SyncUsage {
   used: number;

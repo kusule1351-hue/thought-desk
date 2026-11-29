@@ -26,6 +26,8 @@ export const plan = $state({
   until: null as string | null,
   /** Cancelled: Pro until `until`, then not. */
   ending: false,
+  /** A yearly Pro is sold on this server too. */
+  yearly: false,
   /** Which Terms and Privacy Policy are in force (the date on them), as the server names them. */
   terms: null as string | null,
   /** A page at Polar is being opened. */
@@ -43,14 +45,14 @@ async function call(path: string, init?: RequestInit): Promise<Response> {
 }
 
 /** What the server says the plan is. */
-function take(said: { on?: unknown; plan?: unknown; until?: unknown; ending?: unknown; terms?: unknown }) {
-  Object.assign(plan, { on: said.on === true, pro: said.plan === 'pro', until: typeof said.until === 'string' ? said.until : null, ending: said.ending === true, terms: typeof said.terms === 'string' ? said.terms : null });
+function take(said: { on?: unknown; plan?: unknown; until?: unknown; ending?: unknown; terms?: unknown; yearly?: unknown }) {
+  Object.assign(plan, { on: said.on === true, yearly: said.yearly === true, pro: said.plan === 'pro', until: typeof said.until === 'string' ? said.until : null, ending: said.ending === true, terms: typeof said.terms === 'string' ? said.terms : null });
 }
 
 /** Looks the plan up. `fresh` has the server ask Polar now. Quietly keeps what it had if it can't be asked. */
 export async function refreshPlan(fresh = false): Promise<void> {
   if (!account.signedIn) {
-    Object.assign(plan, { on: false, pro: false, until: null, ending: false, terms: null });
+    Object.assign(plan, { on: false, pro: false, yearly: false, until: null, ending: false, terms: null });
     return;
   }
   try {
@@ -114,7 +116,7 @@ export function upgrade() {
   ui.proSheet = true;
 }
 /** Opens Polar's checkout for Pro, for this account, which has agreed to the terms of that date. */
-export const checkout = (accepted: string) => visit('/checkout', { email: account.user?.email ?? undefined, accepted });
+export const checkout = (accepted: string, cadence: 'monthly' | 'yearly' = 'monthly') => visit('/checkout', { email: account.user?.email ?? undefined, accepted, cadence });
 /** Opens Polar's page for what this account pays for: the card, the receipts. */
 export const manage = () => visit('/portal');
 

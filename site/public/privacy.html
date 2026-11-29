@@ -30,7 +30,7 @@
           <a href="https://github.com/kusule1351-hue/thought-desk">GitHub<span class="stars" data-stars hidden><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z" /></svg><span data-star-count></span></span></a>
           <a class="sponsor" href="https://github.com/sponsors/kusule1351-hue"><svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>Sponsor</a>
         </nav>
-        <a class="button small" href="/download">Download</a>
+        <a class="button small" href="/install">Download</a>
       </div>
     </header>
 
@@ -43,7 +43,7 @@
         <ul>
           <li>Your notes are stored on your computer. We don't receive them unless you use a feature that sends them: writing with a friend, the assistant, or sync.</li>
           <li>The assistant is an AI, and it is off until you turn it on. Then what you ask, and the notes it reads to answer, go through our server to Anthropic, which makes the model. Our server doesn't keep them.</li>
-          <li>Sync, where it is on, stores up to 1 GB of your notes encrypted with a key only you hold, on Cloudflare in the European Union. We can't read them.</li>
+          <li>Sync, where it is on, stores up to 1 GB of your notes (10 GB with Pro) encrypted with a key only you hold, on Cloudflare in the European Union. We can't read them.</li>
           <li>The app has no analytics, ads or trackers. We don't sell your information.</li>
           <li>If you pay for Thought Desk Pro, Polar takes the payment. We never see your card.</li>
         </ul>
@@ -93,7 +93,7 @@
         <li><strong>What is not synced.</strong> Your settings and preferences, and your conversations with the assistant. While you write a page live with a friend, its text goes between you through the relay described above; sync takes it up when the session ends.</li>
         <li><strong>Where the encrypted copy lives.</strong> Our server stores it as encrypted items and files on Cloudflare, in the European Union. We cannot read your notes, their titles or their file names. The server sees your account, your IP address, when you sync, how much you store, how many items there are, the size of each one, which item a change replaces, and when each changed. It could hold items back or hand out older ones, but it can't read them or make up ones your computers would accept. A sign-in alone is not enough to change or delete anything in your synced copy: the computer must also prove it holds the vault key. If you have lost the key, the copy can be deleted without it, but only by someone who signed in, or confirmed their sign-in with a code we email them, in the last ten minutes.</li>
         <li><strong>Recovery key.</strong> You are given a recovery key when you turn sync on, shown once. Our server holds a copy of your vault key that only the recovery key opens. We can't open it. If you lose the recovery key and all of your computers, we can't get your synced notes back.</li>
-        <li><strong>Space.</strong> Each account can store up to 1 GB of encrypted data, counted by the server, including files. If you reach the limit, new uploads stop until you free space; the notes on your computers are not deleted, and you can still sync deletions. The app shows how much you are using.</li>
+        <li><strong>Space.</strong> Each account can store up to 1 GB of encrypted data, or 10 GB on Pro, counted by the server, including files. If you reach the limit, or Pro ends while you store more than 1 GB, new uploads stop until you free space; the notes on your computers are not deleted, and you can still sync deletions. The app shows how much you are using.</li>
         <li><strong>Conflicts.</strong> If two computers change the same thing, they sort it out themselves: the text of a page is merged, and where both changed the same detail, such as a title, the later change wins. The server is only a mailbox: it cannot read or merge your notes.</li>
         <li><strong>Turning it off, and deleting the copy.</strong> You can turn sync off in Settings at any time. That stops this computer syncing and forgets the vault key here; it does not delete the encrypted copy on our server. You can delete the synced copy in Settings. That removes all of it from our server, including files, and it can't be undone. Our server keeps only a number: how much of your account's daily upload allowance was used, so that limit still applies if you sync again. Deleting your account removes the copy, and that number, along with the rest of your account as described under How long we keep it.</li>
       </ul>
@@ -147,7 +147,7 @@
         <li><strong>Your account</strong> is kept while you have it. You can delete it yourself in the app: Settings, then Account, then "Delete Account". We email you a code first, to be sure it's you. That deletes, straight away, your profile, friends and invitations (you disappear from your friends' lists), your synced copy, the assistant's counts for your account, and your Clerk account with its sign-in records, except anything Clerk must keep by law under its own policy; and it cancels Pro, so nothing more is charged. If you can't get into the app, email us from the address you sign in with and we'll do the same within 30 days. Pages you wrote with friends stay on their computers, and the notes on your own computer aren't touched.</li>
         <li><strong>When you were last in the app</strong> is overwritten each time you use it.</li>
         <li><strong>What you send to the assistant</strong> is not kept by us. Anthropic deletes it within 30 days, with the exceptions above. The monthly counts of what your account used, and whether it had Pro, are numbers with no content; they're deleted with your account.</li>
-        <li><strong>Your synced copy</strong> is kept until you delete it in Settings, or delete your account. It is at most 1 GB per account.</li>
+        <li><strong>Your synced copy</strong> is kept until you delete it in Settings, or delete your account. It is at most 1 GB per account, or 10 GB on Pro. When Pro ends, nothing in it is deleted.</li>
         <li><strong>Emails</strong> are kept for two years after our last exchange.</li>
         <li><strong>Purchase records</strong> are kept by Polar, and by us, as long as tax law requires.</li>
         <li><strong>Website, relay and server logs</strong> are kept by Cloudflare for a short time, under its policy.</li>
@@ -175,8 +175,8 @@
           <div>
             <h2>Product</h2>
             <ul>
-              <li><a href="/download">Download</a></li>
-              <li><a href="/#pricing">Pricing</a></li>
+              <li><a href="/install">Download</a></li>
+              <li><a href="/pricing">Pricing</a></li>
               <li><a href="https://github.com/kusule1351-hue/thought-desk/releases">What's new</a></li>
               <li><a href="https://github.com/kusule1351-hue/thought-desk">Source code</a></li>
               <li><a href="https://github.com/sponsors/kusule1351-hue">Sponsor</a></li>

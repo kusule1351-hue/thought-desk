@@ -1,8 +1,8 @@
 /**
  * What the assistant has cost, counted in millionths of a US dollar. One of
- * these per account (a month at a time) and one for everybody together (a day
- * at a time), so neither one person nor a crowd can spend more than the owner
- * set (assistant.ts reads the limits).
+ * these per account (a month at a time, and for Pro a day at a time too) and
+ * one for everybody together (a day at a time), so neither one person nor a
+ * crowd can spend more than the owner set (assistant.ts reads the limits).
  *
  * A request is counted before it runs: `admit` holds what it could cost at
  * most, and `settle` swaps that for what it did cost. A Worker cut off in
@@ -54,8 +54,10 @@ export class Budget extends DurableObject {
   #add(period: string, micro: number): number {
     const next = Math.max(0, this.#read(period) + Math.round(micro));
     this.#sql.exec(`INSERT OR REPLACE INTO spend (period, micro) VALUES (?, ?)`, period, next);
-    // Earlier periods are history nobody reads.
-    this.#sql.exec(`DELETE FROM spend WHERE period < ?`, period);
+    // Earlier periods of the same kind are history nobody reads. An account keeps a month ("2026-11") and,
+    // on Pro, a day ("2026-11-29") side by side, and as text "2026-11" sorts before "2026-11-29": without the
+    // length check a day's count would delete the month's, and the month's allowance would start again.
+    this.#sql.exec(`DELETE FROM spend WHERE length(period) = length(?) AND period < ?`, period, period);
     return next;
   }
 

@@ -92,7 +92,7 @@ Invite a friend to a page and write at the same time, with each other's cursors 
 
 | | Thought Desk | A typical Electron notes app |
 |---|---|---|
-| Download | **about 4 MB** | 80–200 MB |
+| Download | **under 5 MB** | 80–200 MB |
 | Memory while open | **about 115 MB** | 300–600 MB |
 
 Built with Rust, Tauri and Svelte on the web view your system already has, instead of shipping its own copy of Chrome. It's tested against workspaces of 7,500 pages and databases of 50,000 rows. [How it stays fast →](docs/PERFORMANCE.md)
@@ -101,7 +101,7 @@ Built with Rust, Tauri and Svelte on the web view your system already has, inste
 
 | System | Get it |
 |---|---|
-| **Windows 10 and 11** | [Installer](https://thoughtdesk.org/download/windows), about 4 MB. It isn't code-signed yet, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**. Signing through [SignPath](https://thoughtdesk.org/code-signing) is on its way, and so is a Microsoft Store version. |
+| **Windows 10 and 11** | [Installer](https://thoughtdesk.org/download/windows), under 5 MB. It isn't code-signed yet, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**. Signing through [SignPath](https://thoughtdesk.org/code-signing) is on its way, and so is a Microsoft Store version. |
 | **macOS** | [Disk image](https://thoughtdesk.org/download/mac) for Apple silicon and Intel, signed and notarized by Apple. |
 | **Linux** | [AppImage](https://thoughtdesk.org/download/linux), or the [.deb](https://thoughtdesk.org/download/linux-deb) for Ubuntu and Debian. |
 

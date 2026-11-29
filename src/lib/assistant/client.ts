@@ -10,7 +10,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 import { cloud } from '../cloud';
 
 /** Why the server (or the way to it) turned a request away. */
-export type Reason = 'signed-out' | 'closed' | 'off' | 'spent' | 'busy' | 'fast' | 'bad' | 'offline' | 'failed';
+export type Reason = 'signed-out' | 'closed' | 'off' | 'spent' | 'today' | 'busy' | 'day' | 'fast' | 'bad' | 'offline' | 'failed';
 
 export class AssistantError extends Error {
   constructor(
@@ -43,7 +43,7 @@ export async function token(): Promise<string> {
   return jwt;
 }
 
-const REASONS: Reason[] = ['signed-out', 'closed', 'off', 'spent', 'busy', 'fast', 'bad', 'failed'];
+const REASONS: Reason[] = ['signed-out', 'closed', 'off', 'spent', 'today', 'busy', 'fast', 'bad', 'failed'];
 
 export interface Ask {
   system: string;
@@ -69,7 +69,9 @@ export async function ask(body: Ask, signal: AbortSignal, onText: (delta: string
     if (e instanceof APIConnectionError) throw new AssistantError('offline');
     if (e instanceof APIError) {
       const said = e.headers?.get('x-td-reason') as Reason | null | undefined;
-      const reason: Reason = said && REASONS.includes(said) ? said : e.status === 401 ? 'signed-out' : e.status === 403 ? 'closed' : 'failed';
+      let reason: Reason = said && REASONS.includes(said) ? said : e.status === 401 ? 'signed-out' : e.status === 403 ? 'closed' : 'failed';
+      // Busy because the free accounts' shared day is used up, not because of a moment's rush.
+      if (reason === 'busy' && e.headers?.get('x-td-limit') === 'day') reason = 'day';
       throw new AssistantError(reason, e.message);
     }
     throw e;
@@ -84,7 +86,14 @@ export interface Allowance {
   on: boolean;
   /** The plan the limit is for. */
   plan: 'free' | 'pro';
+  /** About what one typical question costs, in the same unit (the server's estimate). */
+  perQuestion: number;
+  /** Pro accounts only: today's use and the day's limit. */
+  today?: { used: number; limit: number };
 }
+
+/** What a question costs when an older server doesn't say. */
+const PER_QUESTION = 3000;
 
 /** This month's allowance, or null when it can't be asked (signed out, offline, closed). */
 export async function allowance(): Promise<Allowance | null> {
@@ -92,7 +101,16 @@ export async function allowance(): Promise<Allowance | null> {
     const res = await fetch(`${base()}/assistant/usage`, { headers: { Authorization: `Bearer ${await token()}` } });
     if (!res.ok) return null;
     const body = (await res.json()) as Partial<Allowance>;
-    return typeof body.used === 'number' && typeof body.limit === 'number' ? { used: body.used, limit: body.limit, on: body.on !== false, plan: body.plan === 'pro' ? 'pro' : 'free' } : null;
+    if (typeof body.used !== 'number' || typeof body.limit !== 'number') return null;
+    const today = body.today as { used?: unknown; limit?: unknown } | undefined;
+    return {
+      used: body.used,
+      limit: body.limit,
+      on: body.on !== false,
+      plan: body.plan === 'pro' ? 'pro' : 'free',
+      perQuestion: typeof body.perQuestion === 'number' && body.perQuestion > 0 ? body.perQuestion : PER_QUESTION,
+      ...(today && typeof today.used === 'number' && typeof today.limit === 'number' ? { today: { used: today.used, limit: today.limit } } : {}),
+    };
   } catch {
     return null;
   }

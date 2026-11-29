@@ -23,8 +23,10 @@ export interface PlanEnv extends AuthEnv {
   POLAR_ACCESS_TOKEN?: string;
   /** Polar's API: https://api.polar.sh, or https://sandbox-api.polar.sh while developing. */
   POLAR_API?: string;
-  /** The ids of the Polar products that are Pro, comma-separated (a monthly one, later a yearly one). */
+  /** The ids of the Polar products that are Pro and paid each month, comma-separated (the first is the one sold). */
   POLAR_PRO_PRODUCTS?: string;
+  /** The id of the Polar product that is Pro paid each year, once there is one. Without it only the monthly one is sold. */
+  POLAR_PRO_YEARLY?: string;
 }
 
 export interface Plan {
@@ -47,9 +49,32 @@ const FRESH = 10 * 1000;
 const GRACE = 2 * 24 * 60 * 60 * 1000;
 const TIMEOUT = 8000;
 
-export const proProducts = (env: PlanEnv) => listOf(env.POLAR_PRO_PRODUCTS);
-/** Whether there is anything to buy on this server. */
-export const billingOn = (env: PlanEnv) => !!env.POLAR_ACCESS_TOKEN && proProducts(env).length > 0;
+/** The monthly Pro products. */
+export const monthlyProducts = (env: PlanEnv) => listOf(env.POLAR_PRO_PRODUCTS);
+/** The yearly Pro product, or null while there is none. */
+export const yearlyProduct = (env: PlanEnv): string | null => (env.POLAR_PRO_YEARLY ?? '').trim() || null;
+/** Every product that makes an account Pro: the monthly ones and the yearly one. */
+export const proProducts = (env: PlanEnv) => {
+  const yearly = yearlyProduct(env);
+  const monthly = monthlyProducts(env);
+  return yearly && !monthly.includes(yearly) ? [...monthly, yearly] : monthly;
+};
+/** Whether there is anything to buy on this server: a monthly Pro is always what is sold first. */
+export const billingOn = (env: PlanEnv) => !!env.POLAR_ACCESS_TOKEN && monthlyProducts(env).length > 0;
+/** Whether Pro can be bought by the year here. */
+export const yearlyOn = (env: PlanEnv) => billingOn(env) && yearlyProduct(env) !== null;
+
+export type Cadence = 'monthly' | 'yearly';
+/**
+ * The products a checkout offers, the chosen one first (Polar selects the first). Anything but a yearly
+ * that can be bought counts as monthly.
+ */
+export function productsFor(env: PlanEnv, cadence: unknown): string[] {
+  const yearly = yearlyOn(env) ? yearlyProduct(env) : null;
+  const monthly = monthlyProducts(env).filter((id) => id !== yearly);
+  if (!yearly) return monthly;
+  return cadence === 'yearly' ? [yearly, ...monthly] : [...monthly, yearly];
+}
 
 const base = (env: PlanEnv) => (env.POLAR_API || 'https://api.polar.sh').replace(/\/$/, '');
 

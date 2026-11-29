@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://thoughtdesk.org/</loc></url>
+  <url><loc>https://thoughtdesk.org/pricing</loc></url>
+  <url><loc>https://thoughtdesk.org/install</loc></url>
   <url><loc>https://thoughtdesk.org/privacy</loc></url>
   <url><loc>https://thoughtdesk.org/terms</loc></url>
   <url><loc>https://thoughtdesk.org/code-signing</loc></url>

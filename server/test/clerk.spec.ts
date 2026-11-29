@@ -122,6 +122,8 @@ async function keep(sub: string) {
   const body = JSON.stringify({ items: [{ key: 'x', kind: 'r', data: encode(new Uint8Array(20).fill(7).buffer as ArrayBuffer), base: 0 }] });
   expect((await send('/sync/push', { method: 'POST', headers: { ...auth, 'X-Vault-Proof': proof, 'content-length': String(body.length) }, body })).status).toBe(200);
   await env.SYNC_BLOBS.put(`v/${sub}/${'0'.repeat(32)}`, 'bytes');
+  // The push asked which plan the account is on (Pro has more room): that is setup, not what is tested.
+  polar.calls = [];
   await runInDurableObject(budgetOf(sub), (b: Budget) => {
     b.admit('2026-11', 1_000_000, 0);
     b.settle('2026-11', 0, 1234);

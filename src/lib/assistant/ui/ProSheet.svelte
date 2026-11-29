@@ -11,10 +11,18 @@
   import { t } from '../../i18n';
   import Rich from '../../i18n/Rich.svelte';
   import { ui } from '../../ui.svelte';
+  import Segmented from '../../ui/Segmented.svelte';
   import { checkout, plan, read, refreshPlan } from '../plan.svelte';
 
   let agreed = $state(false);
   let busy = $state(false);
+  // Yearly is offered only where the server sells it; the sheet starts on what was asked for.
+  let chosen = $state<'monthly' | 'yearly'>(ui.proCadence);
+  const cadence = $derived(plan.yearly ? chosen : 'monthly');
+  const cadences = $derived([
+    { value: 'monthly' as const, label: t('assistant.pro.monthly') },
+    { value: 'yearly' as const, label: t('assistant.pro.yearly') },
+  ]);
 
   // Which terms are in force is asked now, in case they changed since the plan was last looked at.
   void refreshPlan(true);
@@ -26,7 +34,7 @@
     busy = true;
     try {
       if (!plan.terms) await refreshPlan(true);
-      const failed = plan.terms ? await checkout(plan.terms) : 'failed';
+      const failed = plan.terms ? await checkout(plan.terms, cadence) : 'failed';
       if (failed === null || failed === 'already') return close();
       if (failed === 'terms') {
         // They changed under the person's feet: read again, tick again.
@@ -48,8 +56,11 @@
   <div class="pro">
     <h2>{t('assistant.plan.pro')}</h2>
     <p class="lead">{t('assistant.pro.lead')}</p>
+    {#if plan.yearly}
+      <div class="cadence"><Segmented options={cadences} value={cadence} onchange={(v) => (chosen = v)} label={t('assistant.pro.cadence')} /></div>
+    {/if}
     <ul>
-      <li>{t('assistant.pro.billed')}</li>
+      <li>{cadence === 'yearly' ? t('assistant.pro.billedYearly') : t('assistant.pro.billed')}</li>
       <li>{t('assistant.pro.cancel')}</li>
       <li>{t('assistant.pro.refund')}</li>
       <li>{t('assistant.pro.age')}</li>
@@ -87,6 +98,16 @@
     margin: 0 0 16px;
     font-size: var(--fs-body-ui);
     color: var(--text-2);
+  }
+  .cadence {
+    display: flex;
+    margin: 0 0 14px;
+  }
+  .cadence :global(.segmented) {
+    flex: 1;
+  }
+  .cadence :global(.segmented button) {
+    flex: 1;
   }
   ul {
     display: flex;

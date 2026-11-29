@@ -75,6 +75,8 @@ interface Stored {
   galaxyOn: boolean;
   /** The assistant was turned on. It asks first: what it reads leaves this computer. */
   assistantOn: boolean;
+  /** The assistant's entries (title bar, sidebar, panel) are showing. Off hides them; the search palette still opens it. */
+  assistantShown: boolean;
   /** What the person calls their assistant (empty: its own name). */
   assistantName: string;
   /** Its panel is showing, and how wide. */
@@ -155,6 +157,7 @@ const defaults: Stored = {
   setupHidden: false,
   galaxyOn: false,
   assistantOn: false,
+  assistantShown: true,
   assistantName: '',
   assistantOpen: false,
   assistantWidth: 380,
@@ -245,6 +248,7 @@ class Prefs {
   setupHidden = $state(this.#initial.setupHidden);
   galaxyOn = $state(this.#initial.galaxyOn);
   assistantOn = $state(this.#initial.assistantOn);
+  assistantShown = $state(this.#initial.assistantShown);
   assistantName = $state(this.#initial.assistantName);
   assistantOpen = $state(this.#initial.assistantOpen);
   assistantWidth = $state(this.#initial.assistantWidth);
@@ -298,6 +302,7 @@ class Prefs {
       setupHidden: this.setupHidden,
       galaxyOn: this.galaxyOn,
       assistantOn: this.assistantOn,
+      assistantShown: this.assistantShown,
       assistantName: this.assistantName,
       assistantOpen: this.assistantOpen,
       assistantWidth: this.assistantWidth,

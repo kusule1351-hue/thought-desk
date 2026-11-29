@@ -87,7 +87,7 @@ export interface Toast {
 }
 
 /** The panes of Settings, as its list names them. */
-export type SettingsPane = 'account' | 'general' | 'appearance' | 'sidebar' | 'calendar' | 'courses' | 'keyboard' | 'storage';
+export type SettingsPane = 'account' | 'general' | 'appearance' | 'sidebar' | 'calendar' | 'courses' | 'keyboard' | 'storage' | 'assistant';
 
 class UI {
   searchOpen = $state(false);
@@ -118,6 +118,8 @@ class UI {
   accountSheet = $state(false);
   /** The sheet before paying for Pro: what it is, and agreeing to the terms (assistant/ui/ProSheet.svelte). */
   proSheet = $state(false);
+  /** Which Pro the sheet starts on (a link from the website can ask for yearly). */
+  proCadence = $state<'monthly' | 'yearly'>('monthly');
   /** The page whose live session panel is open. */
   liveSheet = $state<string | null>(null);
   /** The page a friend is being invited to. */

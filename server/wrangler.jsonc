@@ -42,11 +42,14 @@
     // Vaults (small synced items) are kept in the EU, like the bucket (src/region.ts).
     "VAULT_JURISDICTION": "eu",
     "APP_ORIGINS": "http://tauri.localhost,tauri://localhost",
-    // The most one account's sync mailbox may hold (1 GiB), R2 included.
+    // The most one account's sync mailbox may hold, R2 included: 1 GiB on the free plan, 10 GiB on Pro
+    // (src/vault.ts). An account whose Pro ends while it holds more keeps everything and can still read
+    // and delete; only new uploads are refused until it is under 1 GiB again.
     // Sync is closed to everyone but the accounts in the SYNC_TESTERS secret, until it
     // is opened by changing this to "everyone" (src/access.ts).
-    "SYNC_ACCESS": "testers",
+    "SYNC_ACCESS": "everyone",
     "SYNC_LIMIT_BYTES": "1073741824",
+    "SYNC_PRO_LIMIT_BYTES": "10737418240",
     // The assistant (src/assistant.ts). It is off until its key is set
     // (`npx wrangler secret put ANTHROPIC_API_KEY`). Open to every signed-in account since
     // 2026-11-28; "testers" closes it again to the accounts in the ASSISTANT_TESTERS secret.
@@ -64,8 +67,12 @@
     // The product is "Thought Desk Pro" in the Polar organisation; an account on it may cost 3 dollars a month.
     "POLAR_API": "https://api.polar.sh",
     "POLAR_PRO_PRODUCTS": "8eaf37f2-04f5-40e2-b6f8-261d8a458e11",
+    "POLAR_PRO_YEARLY": "72f8ed0d-54c1-4bf2-9e4b-0fc89bc98aab",
     "BILLING_RETURN_URL": "https://thoughtdesk.org/pro/welcome",
-    "ASSISTANT_PRO_MONTHLY_MICROUSD": "3000000"
+    "ASSISTANT_PRO_MONTHLY_MICROUSD": "3000000",
+    // And at most 50 cents a day, so one day can't use up most of the month ("0": no daily limit).
+    // The free plan has no day of its own: its month is small already.
+    "ASSISTANT_PRO_DAILY_MICROUSD": "500000"
     // Clerk's notice that a user was deleted (src/clerk.ts) is refused until its signing secret is set
     // (`npx wrangler secret put CLERK_WEBHOOK_SECRET`).
   },
@@ -101,6 +108,7 @@
         "APP_ORIGINS": "http://localhost:1420",
         "SYNC_ACCESS": "everyone",
         "SYNC_LIMIT_BYTES": "1073741824",
+        "SYNC_PRO_LIMIT_BYTES": "10737418240",
         // The key for this computer goes in server/.dev.vars (ANTHROPIC_API_KEY=...), which git ignores.
         "ASSISTANT_ACCESS": "everyone",
         "ASSISTANT_MODEL": "claude-haiku-5-5",
@@ -109,8 +117,11 @@
         // Polar's sandbox (fake money): its key goes in server/.dev.vars as POLAR_ACCESS_TOKEN.
         "POLAR_API": "https://sandbox-api.polar.sh",
         "POLAR_PRO_PRODUCTS": "15e2bb72-fdda-4ba5-8938-456e0693bee1",
+        // The sandbox's "Thought Desk Pro (yearly)", $79 a year.
+        "POLAR_PRO_YEARLY": "07602ef3-05ec-4a62-bbcb-658d5458f401",
         "BILLING_RETURN_URL": "https://thoughtdesk.org/pro/welcome",
-        "ASSISTANT_PRO_MONTHLY_MICROUSD": "3000000"
+        "ASSISTANT_PRO_MONTHLY_MICROUSD": "3000000",
+        "ASSISTANT_PRO_DAILY_MICROUSD": "500000"
       }
     }
   }

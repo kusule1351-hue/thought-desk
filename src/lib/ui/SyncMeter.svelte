@@ -1,11 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { syncState } from '../sync/state.svelte';
+  import { PRO_SYNC_BYTES, syncState } from '../sync/state.svelte';
+  import { account } from '../account.svelte';
+  import { assistantAvailable } from '../assistant/flag';
   import { t } from '../i18n';
   import { fmt } from '../i18n/format';
 
+  // While sync is on, the server says how much room there is (more on Pro). While it is off nothing is asked of
+  // it, so the room shown follows the plan, once the plan is known.
+  let billing = $state.raw<typeof import('../assistant/plan.svelte') | null>(null);
   /** The sync storage in use: a thin bar and one line, in Settings → Account. */
-  const usage = $derived(syncState.usage);
+  const usage = $derived(syncState.usage && !syncState.on && billing?.plan.pro ? { ...syncState.usage, limit: Math.max(syncState.usage.limit, PRO_SYNC_BYTES) } : syncState.usage);
   const size = (n: number) => fmt.bytes(n, true);
   const share = $derived(usage && usage.limit > 0 ? Math.min(1, Math.max(0, usage.used / usage.limit)) : 0);
   const full = $derived(!!usage && share >= 1);
@@ -18,7 +23,14 @@
     return used;
   });
 
-  onMount(() => void syncState.refreshUsage());
+  onMount(() => {
+    void syncState.refreshUsage();
+    if (syncState.on || !account.signedIn || !assistantAvailable()) return;
+    void import('../assistant/plan.svelte').then((m) => {
+      billing = m;
+      void m.refreshPlan();
+    });
+  });
 </script>
 
 <div class="meter" role="group" aria-label={t('settings.sync.label')}>

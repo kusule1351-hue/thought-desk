@@ -9,7 +9,7 @@ import { FakeCloud } from './fake-cloud';
 
 type Block = { type: 'text'; text: string } | { type: 'tool_use'; id: string; name: string; input: unknown };
 /** What the model says to a request: its blocks, or a refusal the server would send. */
-type Reply = Block[] | { status: number; reason: string } | { stop: 'max_tokens' | 'refusal'; blocks: Block[] };
+type Reply = Block[] | { status: number; reason: string; headers?: Record<string, string> } | { stop: 'max_tokens' | 'refusal'; blocks: Block[] };
 interface Sent {
   system: string;
   messages: { role: string; content: unknown }[];
@@ -39,7 +39,7 @@ function sse(blocks: Block[], stop: string): string {
 }
 
 /** The Terms and Privacy Policy the stand-in server says are in force. */
-const TERMS = '2026-11-29';
+const TERMS = '2026-12-01';
 /** The sheet shown before paying: what Pro is, and the box to tick. */
 const proSheet = (page: Page) => page.locator('.pro');
 /** Agrees and goes on to pay. */
@@ -58,6 +58,10 @@ interface Billing {
   plan: 'free' | 'pro';
   until: string | null;
   ending: boolean;
+  /** A yearly Pro is sold too. */
+  yearly?: boolean;
+  /** Pro's day: used and limit, in the server's money unit. */
+  today?: { used: number; limit: number };
   /** What was asked of /billing/checkout and /billing/portal. */
   asked: { path: string; body: unknown }[];
 }
@@ -74,12 +78,12 @@ async function setup(page: Page, script: (sent: Sent, n: number) => Reply, { on 
     const reply = script(body, sent.length);
     if (Array.isArray(reply)) return route.fulfill({ status: 200, contentType: 'text/event-stream', body: sse(reply, reply.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn') });
     if ('stop' in reply) return route.fulfill({ status: 200, contentType: 'text/event-stream', body: sse(reply.blocks, reply.stop) });
-    return route.fulfill({ status: reply.status, contentType: 'application/json', headers: { 'x-td-reason': reply.reason }, body: JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'no' } }) });
+    return route.fulfill({ status: reply.status, contentType: 'application/json', headers: { 'x-td-reason': reply.reason, ...reply.headers }, body: JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'no' } }) });
   });
   await page.route('**/__ai/assistant/usage', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ used: 30_000, limit: billing.plan === 'pro' ? 3_000_000 : 300_000, month: '2026-11', on: true, plan: billing.plan }) }),
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ used: 30_000, limit: billing.plan === 'pro' ? 3_000_000 : 300_000, month: '2026-11', on: true, plan: billing.plan, perQuestion: 3000, ...(billing.plan === 'pro' && billing.today ? { today: billing.today } : {}) }) }),
   );
-  await page.route('**/__ai/billing/plan*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ on: billing.on, plan: billing.plan, until: billing.until, ending: billing.ending, terms: TERMS }) }));
+  await page.route('**/__ai/billing/plan*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ on: billing.on, plan: billing.plan, until: billing.until, ending: billing.ending, yearly: billing.yearly === true, terms: TERMS }) }));
   await page.route('**/__ai/billing/{checkout,portal}', (route) => {
     const path = new URL(route.request().url()).pathname.split('/').pop()!;
     billing.asked.push({ path, body: route.request().postDataJSON() });
@@ -89,7 +93,7 @@ async function setup(page: Page, script: (sent: Sent, n: number) => Reply, { on 
     const path = new URL(route.request().url()).pathname.split('/').pop()!;
     billing.asked.push({ path, body: route.request().postDataJSON() });
     billing.ending = path === 'cancel';
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ on: billing.on, plan: billing.plan, until: billing.until, ending: billing.ending, terms: TERMS }) });
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ on: billing.on, plan: billing.plan, until: billing.until, ending: billing.ending, yearly: billing.yearly === true, terms: TERMS }) });
   });
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
@@ -863,7 +867,7 @@ test.describe('the panel', () => {
     const settings = page.getByRole('dialog');
     await openSettings();
     await expect(settings.getByText('Use the assistant')).toBeVisible();
-    await expect(settings.getByText('Free plan')).toHaveCount(0);
+    await expect(settings.getByText('Pro gives the assistant a much larger monthly allowance, and you 10 GB of encrypted sync.')).toHaveCount(0);
     await page.evaluate(async () => {
       const { ui } = await import('/src/lib/ui.svelte.ts' as string);
       ui.settingsOpen = false;
@@ -872,10 +876,11 @@ test.describe('the panel', () => {
 
     billing.on = true;
     await openSettings();
-    await expect(settings.getByText('Free plan')).toBeVisible();
+    await expect(settings.getByText('Pro gives the assistant a much larger monthly allowance, and you 10 GB of encrypted sync.')).toBeVisible();
     await settings.getByRole('button', { name: 'Upgrade to Pro' }).click();
     // First a sheet: what Pro is, that it renews and how to stop it, and the terms. Nothing is asked of Polar yet.
     const sheet = proSheet(page);
+    await expect(sheet).toContainText('10 GB of encrypted sync');
     await expect(sheet).toContainText('Paid every month until you cancel');
     await expect(sheet).toContainText('within 14 days');
     await expect(sheet).toContainText('18 or older');
@@ -899,12 +904,12 @@ test.describe('the panel', () => {
     await agreeAndPay(page);
     // The checkout is Polar's page, opened in the browser, for this account's email, with the terms that were agreed to.
     await expect.poll(() => page.evaluate(() => (window as unknown as { __opened: string[] }).__opened)).toEqual(['https://sandbox.polar.sh/checkout/polar_c_1']);
-    expect(billing.asked).toEqual([{ path: 'checkout', body: { email: 'ana@example.com', accepted: TERMS } }]);
+    expect(billing.asked).toEqual([{ path: 'checkout', body: { email: 'ana@example.com', accepted: TERMS, cadence: 'monthly' } }]);
 
     // Paid: the app looks again by itself while the person is away at Polar.
     billing.plan = 'pro';
     billing.until = '2026-12-24T10:00:00Z';
-    await expect(settings.getByText('Thought Desk Pro')).toBeVisible({ timeout: 15_000 });
+    await expect(settings.getByText('Renews on Dec 24, 2026.')).toBeVisible({ timeout: 15_000 });
     await expect(settings.getByText('Renews on Dec 24, 2026.')).toBeVisible();
     await settings.getByRole('button', { name: 'Card and receipts' }).click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { __opened: string[] }).__opened.length)).toBe(2);
@@ -938,7 +943,7 @@ test.describe('the panel', () => {
     await expect(settings.getByText('Cancelled. Pro lasts until Dec 24, 2026.')).toBeVisible({ timeout: 15_000 });
   });
 
-  test('when the month’s allowance is used up a dialog says so once and offers Pro; after that the notice does, but not to someone already on it', async ({ page, errors }) => {
+  test('when the month’s allowance is used up a card says so, with the way to Pro for someone who can buy it, and it can be dismissed', async ({ page, errors }) => {
     const billing = { on: true, plan: 'free' as 'free' | 'pro', until: null as string | null, ending: false, asked: [] as { path: string; body: unknown }[] };
     await setup(page, () => ({ status: 429, reason: 'spent' }), { billing });
     await openPanel(page);
@@ -946,37 +951,124 @@ test.describe('the panel', () => {
     await page.keyboard.press('Enter');
     const notice = panel(page).locator('.item.notice');
     await expect(notice.first()).toHaveAttribute('data-reason', 'spent');
-    // The first time, it is worth stopping for.
-    const said = page.getByRole('alertdialog');
-    await expect(said).toContainText('This month’s allowance is used up');
-    await expect(said).toContainText(/starts again on \w+ 1\b/);
-    await expect(said).toContainText('Pro gives a much larger one');
-    await said.getByRole('button', { name: 'Not Now' }).click();
-    await expect(said).toHaveCount(0);
-    expect(billing.asked).toHaveLength(0);
-
-    // Asked again: no dialog this time, only the line, which still has the way to Pro.
-    await panel(page).locator('textarea').fill('Hello again');
-    await page.keyboard.press('Enter');
-    await expect(notice).toHaveCount(2);
-    await idle(page);
-    await page.waitForTimeout(400);
-    await expect(said).toHaveCount(0);
-    await notice.last().getByRole('button', { name: 'Upgrade to Pro' }).click();
+    // No dialog: the card in the conversation says it.
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(notice.first()).toContainText(/starts again on \w+ 1\b/);
+    await notice.first().getByRole('button', { name: 'Upgrade to Pro — $9.99/mo' }).click();
+    await expect(proSheet(page)).toBeVisible();
     await agreeAndPay(page);
     await expect.poll(() => billing.asked.map((a) => a.path)).toEqual(['checkout']);
-    billing.plan = 'pro';
-    await expect(notice.last().getByRole('button')).toHaveCount(0, { timeout: 15_000 });
+    await notice.first().getByRole('button', { name: 'Dismiss' }).click();
+    await expect(notice).toHaveCount(0);
 
-    // On Pro and out again: said once more, with nothing to sell.
+    // On Pro and out again: calm words, nothing to sell.
+    billing.plan = 'pro';
+    await page.evaluate(async () => {
+      const { refreshPlan } = await import('/src/lib/assistant/plan.svelte.ts' as string);
+      await refreshPlan(true);
+    });
     await panel(page).locator('textarea').fill('Once more');
     await page.keyboard.press('Enter');
-    await expect(said).toContainText('This month’s allowance is used up');
-    await expect(said).not.toContainText('Pro gives');
-    await expect(said.getByRole('button')).toHaveText(['OK']);
-    await said.getByRole('button', { name: 'OK' }).click();
-    await expect(said).toHaveCount(0);
+    await expect(notice.first()).toContainText('starts again on');
+    await expect(notice.first().getByRole('button')).toHaveText(['Dismiss']);
     errors.splice(0, errors.length, ...errors.filter((e) => !e.includes('Failed to load resource')));
+  });
+
+  test('the free accounts’ shared day used up says so; a Pro account’s own day opens again tomorrow, with nothing to buy', async ({ page, errors }) => {
+    const billing = { on: true, plan: 'free' as 'free' | 'pro', until: null as string | null, ending: false, asked: [] as { path: string; body: unknown }[] };
+    let reply: Reply = { status: 503, reason: 'busy', headers: { 'x-td-limit': 'day' } };
+    await setup(page, () => reply, { billing });
+    await openPanel(page);
+    const notice = panel(page).locator('.item.notice');
+    await panel(page).locator('textarea').fill('Hello');
+    await page.keyboard.press('Enter');
+    await expect(notice.first()).toHaveAttribute('data-reason', 'day');
+    await expect(notice.first()).toContainText('Socrates has answered as much as free accounts can today. It opens again tomorrow.');
+    await expect(notice.first().getByRole('button', { name: 'Upgrade to Pro — $9.99/mo' })).toBeVisible();
+    await notice.first().getByRole('button', { name: 'Dismiss' }).click();
+    await expect(notice).toHaveCount(0);
+    // A plain busy is still only a moment's rush.
+    reply = { status: 503, reason: 'busy' };
+    await panel(page).locator('textarea').fill('Again');
+    await page.keyboard.press('Enter');
+    await expect(notice.first()).toHaveAttribute('data-reason', 'busy');
+    // Pro's own day.
+    billing.plan = 'pro';
+    await page.evaluate(async () => {
+      const { refreshPlan } = await import('/src/lib/assistant/plan.svelte.ts' as string);
+      await refreshPlan(true);
+    });
+    reply = { status: 429, reason: 'today' };
+    await panel(page).locator('textarea').fill('And again');
+    await page.keyboard.press('Enter');
+    const today = panel(page).locator('.item.notice[data-reason="today"]');
+    await expect(today).toContainText('It opens again tomorrow.');
+    await expect(today.getByRole('button')).toHaveText(['Dismiss']);
+    errors.splice(0, errors.length, ...errors.filter((e) => !e.includes('Failed to load resource')));
+  });
+
+  test('Settings says the allowance in questions and a meter, never in money', async ({ page }) => {
+    const billing = { on: true, plan: 'free' as 'free' | 'pro', until: null as string | null, ending: false, today: undefined as { used: number; limit: number } | undefined, asked: [] as { path: string; body: unknown }[] };
+    await setup(page, () => [{ type: 'text', text: 'Hi.' }], { billing });
+    const show = (open: boolean) =>
+      page.evaluate(async (open) => {
+        const { ui } = await import('/src/lib/ui.svelte.ts' as string);
+        if (open) ui.settingsSection = 'assistant';
+        ui.settingsOpen = open;
+      }, open);
+    await show(true);
+    const settings = page.getByRole('dialog');
+    // 300,000 / 3,000 = 100 questions a month; 270,000 left = 90.
+    await expect(settings).toContainText('Roughly 100 questions a month · about 90 left this month');
+    const meter = settings.getByRole('meter');
+    await expect(meter).toHaveAttribute('aria-valuenow', '10');
+    await expect(meter).toHaveAttribute('aria-valuemin', '0');
+    await expect(meter).toHaveAttribute('aria-valuemax', '100');
+    await expect(settings.getByText('Thought Desk Pro')).toBeVisible();
+    await expect(settings.getByText('$9.99 a month', { exact: true })).toBeVisible();
+    const text = await settings.innerText();
+    for (const money of ['$0.10', '$3.00', '$0.50', '0.30']) expect(text).not.toContain(money);
+    // A Pro account also sees its day.
+    billing.plan = 'pro';
+    billing.today = { used: 100_000, limit: 400_000 };
+    await show(false);
+    await expect(settings).toHaveCount(0);
+    await show(true);
+    await expect(settings).toContainText('About 100 left today');
+    expect(await settings.innerText()).not.toContain('$');
+  });
+
+  test('the Pro sheet offers yearly only where it is sold, and checkout says which was chosen', async ({ page }) => {
+    const billing = { on: true, plan: 'free' as 'free' | 'pro', until: null as string | null, ending: false, yearly: false, asked: [] as { path: string; body: unknown }[] };
+    await setup(page, () => [{ type: 'text', text: 'Hi.' }], { billing });
+    const openSheet = () =>
+      page.evaluate(async () => {
+        const { ui } = await import('/src/lib/ui.svelte.ts' as string);
+        ui.proSheet = true;
+      });
+    await openSheet();
+    await expect(proSheet(page)).toBeVisible();
+    await expect(proSheet(page).getByRole('radiogroup')).toHaveCount(0);
+    await agreeAndPay(page);
+    expect((billing.asked.at(-1)!.body as { cadence: string }).cadence).toBe('monthly');
+
+    billing.yearly = true;
+    await openSheet();
+    const group = proSheet(page).getByRole('radiogroup', { name: 'How often you pay' });
+    await expect(group).toBeVisible();
+    await expect(group.getByRole('radio', { name: 'Monthly · $9.99' })).toHaveAttribute('aria-checked', 'true');
+    await group.getByRole('radio', { name: 'Yearly · $79 (save 34%)' }).click();
+    await expect(proSheet(page)).toContainText('Paid every year until you cancel');
+    await agreeAndPay(page);
+    expect((billing.asked.at(-1)!.body as { cadence: string }).cadence).toBe('yearly');
+  });
+
+  test('a link from the website opens the Pro sheet on the plan it named', async ({ page }) => {
+    const billing = { on: true, plan: 'free' as 'free' | 'pro', until: null as string | null, ending: false, yearly: true, asked: [] as { path: string; body: unknown }[] };
+    await page.addInitScript(() => ((window as unknown as { __proLink: string }).__proLink = 'yearly'));
+    await setup(page, () => [{ type: 'text', text: 'Hi.' }], { billing });
+    const group = proSheet(page).getByRole('radiogroup', { name: 'How often you pay' });
+    await expect(group.getByRole('radio', { name: /^Yearly/ })).toHaveAttribute('aria-checked', 'true');
   });
 
   test('its name is changed in Settings, and a note is kept from it from the note’s menu', async ({ page }) => {
@@ -1215,8 +1307,9 @@ test.describe('its page and its face', () => {
     await ask('Hello');
     await expect(pageOf(page).locator('.item.notice')).toHaveAttribute('data-reason', 'spent');
     await expect(face(page)).toHaveClass(/\bbroke\b/);
-    // The dialog that says so: with nothing to buy, it only has OK.
-    await page.getByRole('alertdialog').getByRole('button', { name: 'OK' }).click();
+    // Said in the conversation, in a card; no dialog.
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await pageOf(page).locator('.item.notice').getByRole('button', { name: 'Dismiss' }).click();
     reply = { status: 503, reason: 'busy' };
     await ask('Hello');
     await expect(face(page)).toHaveClass(/\bdizzy\b/);
