@@ -64,6 +64,12 @@ export const api = {
   /** Writes texts, or copies library files, into the export folder. */
   exportWrite: (entries: ExportEntry[]) => invoke<void>('export_write', { entries }),
   exportReveal: () => invoke<void>('export_reveal'),
+  /** Starts an import from a folder: its name, and every file in it (hidden ones left out) as paths from it. */
+  importBegin: (dir: string) => invoke<{ name: string; files: { path: string; size: number }[] }>('import_begin', { dir }),
+  /** The text of files in that folder, in order (null for one that can't be read or is too long to be a note). */
+  importRead: (paths: string[]) => invoke<(string | null)[]>('import_read', { paths }),
+  /** Copies a file of that folder (a picture a note shows) into the library. */
+  importAttach: (path: string) => invoke<FileMeta>('import_attach', { path }),
   exportMarkdown: (title: string, markdown: string) =>
     invoke<string>('export_markdown', { title, markdown }),
   dataInfo: () => invoke<DataInfo>('data_info'),

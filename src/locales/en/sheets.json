@@ -446,5 +446,80 @@
       "text": "Cards come back just before you’d forget them.",
       "action": "Start a deck"
     }
+  },
+  "importNotes": {
+    "title": "Import Notes",
+    "@title": "title of the window that brings notes in from another note app (Obsidian, Notion)",
+    "intro": "Bring your notes from another app. Nothing you have here changes: they arrive under one new page.",
+    "obsidian": "Obsidian",
+    "@obsidian": "the name of a note app (a product name): keep it as it is",
+    "obsidianHint": "A vault, or any folder of Markdown notes",
+    "notion": "Notion",
+    "@notion": "the name of a note app (a product name): keep it as it is",
+    "notionHint": "An export from Notion, as Markdown & CSV",
+    "soon": "Soon",
+    "@soon": "small label beside Notion in the list of apps to import from: importing from it is not ready yet",
+    "chooseFolder": "Choose the folder your notes are in",
+    "folderFallback": "Imported notes",
+    "looking": "Looking through the folder…",
+    "notes": {
+      "one": "{count} note",
+      "other": "{count} notes"
+    },
+    "@notes": "what a chosen folder holds: {count} is how many notes (Markdown files) were found in it",
+    "others": {
+      "one": "{count} other file",
+      "other": "{count} other files"
+    },
+    "@others": "what a chosen folder holds besides notes: {count} is how many other files (pictures, PDFs) are in it",
+    "arrive": "They arrive under a new page named “{name}”. Folders become pages, links stay links, and the pictures and files your notes show come with them.",
+    "@arrive": "explains what importing does, before it starts; {name} is the chosen folder's name",
+    "unsupported": {
+      "one": "{count} file is a board or a drawing, which a page can’t show yet. It stays where it is.",
+      "other": "{count} files are boards or drawings, which a page can’t show yet. They stay where they are."
+    },
+    "@unsupported": "note under a chosen folder's summary; {count} is how many files are another app's canvases or drawings and are left out",
+    "none": "No notes in “{name}”",
+    "@none": "shown when the chosen folder has no Markdown files; {name} is the folder's name",
+    "noneHint": "Choose the folder that holds your notes: an Obsidian vault, or any folder with Markdown (.md) files in it.",
+    "another": "Choose Another…",
+    "run": {
+      "one": "Import {count} Note",
+      "other": "Import {count} Notes"
+    },
+    "@run": "button that starts importing; {count} is how many notes will come in",
+    "reading": "Reading notes… {done} of {total}",
+    "@reading": "progress while importing: {done} notes read so far, {total} in all",
+    "pages": "Making pages… {done} of {total}",
+    "@pages": "progress while importing: {done} pages made so far, {total} in all",
+    "files": "Copying pictures and files… {done} of {total}",
+    "@files": "progress while importing: {done} pictures and files copied so far, {total} in all",
+    "writing": "Writing notes… {done} of {total}",
+    "@writing": "progress while importing: {done} notes written so far, {total} in all",
+    "progress": "Import progress",
+    "stop": "Stop",
+    "@stop": "button that stops an import under way; what has come in so far stays",
+    "stopping": "Stopping…",
+    "@stopping": "shown on the Stop button after it was pressed, until the import has stopped",
+    "done": {
+      "one": "Imported {count} note from {name}",
+      "other": "Imported {count} notes from {name}"
+    },
+    "@done": "message after an import; {count} is how many notes came in, {name} the folder they came from",
+    "stopped": {
+      "one": "Stopped: {count} note came in from {name}",
+      "other": "Stopped: {count} notes came in from {name}"
+    },
+    "@stopped": "message after an import was stopped part way; {count} is how many notes came in before that, {name} the folder they came from",
+    "plain": {
+      "one": "{count} note was kept as plain text: its formatting couldn’t be read",
+      "other": "{count} notes were kept as plain text: their formatting couldn’t be read"
+    },
+    "@plain": "message after an import; {count} notes came in with their Markdown as written, unformatted",
+    "missed": {
+      "one": "{count} file couldn’t be read and was left out",
+      "other": "{count} files couldn’t be read and were left out"
+    },
+    "@missed": "message after an import; {count} notes or attached files could not be read or were too large"
   }
 }

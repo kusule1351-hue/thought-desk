@@ -75,6 +75,8 @@
       "newTabWords": "pestaña abrir otra ventana",
       "exportMarkdown": "Exportar todas las notas como Markdown",
       "exportMarkdownWords": "exportar copia respaldo markdown md obsidian carpeta guardar todas notas csv",
+      "importNotes": "Importar notas desde otra aplicación",
+      "importNotesWords": "obsidian notion bóveda markdown md carpeta migrar mover cambiar traer",
       "newDatabase": "Nueva base de datos",
       "newDatabaseWords": "tabla tablero seguimiento hoja de cálculo plantilla kanban lista",
       "importSpreadsheet": "Importar una hoja de cálculo",
