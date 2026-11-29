@@ -8,6 +8,7 @@
     "dev": "wrangler dev --port 8790",
     "deploy": "wrangler deploy",
     "check": "tsc --noEmit",
+    "test": "playwright test -c ../playwright.site.config.ts",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {

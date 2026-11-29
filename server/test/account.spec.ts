@@ -98,6 +98,8 @@ async function sync(sub: string) {
   const body = JSON.stringify({ items: [item] });
   expect((await send('/sync/push', { method: 'POST', headers: { ...auth, 'X-Vault-Proof': proof, 'content-length': String(body.length) }, body })).status).toBe(200);
   await env.SYNC_BLOBS.put(`v/${sub}/${'0'.repeat(32)}`, 'bytes');
+  // The push asked which plan the account is on (Pro has more room): that is setup, not what is tested.
+  polar.calls = [];
 }
 const synced = async (sub: string) => ((await (await send('/sync/info', { headers: { Authorization: `Bearer ${await token(sub)}` } })).json()) as { wrappedKey: string | null; used: number });
 const objectsOf = async (sub: string) => (await env.SYNC_BLOBS.list({ prefix: `v/${sub}/` })).objects.map((o) => o.key);

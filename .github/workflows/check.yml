@@ -124,3 +124,42 @@ jobs:
           name: interface-test-report
           path: playwright-report
           retention-days: 14
+
+  # The website (site/): its Worker type-checks, and its pages and download
+  # page work against a fake "latest release" (tests/site), never the real GitHub.
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            site/package-lock.json
+
+      - run: npm ci
+
+      - run: npm ci
+        working-directory: site
+
+      - name: Type-check the Worker
+        run: npm run check
+        working-directory: site
+
+      - name: Get Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Website tests
+        run: npm test
+        working-directory: site
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: website-test-report
+          path: playwright-report-site
+          retention-days: 14

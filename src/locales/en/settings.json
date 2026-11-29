@@ -71,7 +71,7 @@
     "@failed": "Settings → Account: shown (muted, not an error) when the sync storage in use can't be read, for instance offline",
     "welcome": {
       "title": "You get 1 GB of free sync storage",
-      "@title": "title of the small pop-up with a present, shown once in the middle of the window when the app opens, signed in or not; the storage is free for good",
+      "@title": "title of the small pop-up with a present, shown once in the middle of the window when the app opens, signed in or not; 1 GB is what the free plan includes",
       "body": "Keep your notes on all your computers, encrypted so only you can read them.",
       "gotIt": "Got It",
       "@gotIt": "button that closes the sync pop-up",

@@ -12,6 +12,7 @@ mod db;
 mod export;
 mod files;
 mod library;
+mod link;
 mod location;
 mod memory;
 mod organize;
@@ -90,18 +91,19 @@ fn main() {
     // view onto the same database. A custom data folder is a separate
     // workspace, so it may run alongside.
     //
-    // This is also all a thoughtdesk:// link does on Windows and Linux: the
-    // system starts the app again with the link as its argument, and that
-    // launch lands here. Any website can open such a link, so the arguments
-    // stay unread: whatever the link says, the window comes forward and
-    // nothing else happens.
+    // This is also where a thoughtdesk:// link arrives on Windows and Linux:
+    // the system starts the app again with the link as its argument, and that
+    // launch lands here. Any website can open such a link, so whatever it
+    // says the window comes forward, and the only other thing a link can do
+    // is open the sheet about Pro (link.rs matches it whole and ignores the rest).
     if custom_data_dir().is_none() {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
             }
+            link::heard(app, args);
         }));
     }
 
@@ -120,11 +122,13 @@ fn main() {
     builder
         // The thoughtdesk:// scheme (tauri.conf.json), which the installers
         // register so the page after signing in can link back to the app
-        // (auth.rs). On macOS the system brings the app forward by itself.
-        // Nothing listens for the link and the interface has no permission to
-        // read it. Keep it so: any website can open one, so a handler for it
-        // would be taking orders from strangers (auth.rs has a test for this).
+        // (auth.rs) and the website's "Get Pro" can open the sheet about Pro
+        // (link.rs). On macOS the system brings the app forward by itself. The
+        // interface has no permission to read a link: any website can open one,
+        // so the only one acted on is matched whole in link.rs, and the
+        // interface is told only "monthly" or "yearly" (auth.rs tests this).
         .plugin(tauri_plugin_deep_link::init())
+        .manage(link::ProLink::default())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
@@ -177,6 +181,15 @@ fn main() {
             app.manage(secrets::Secrets::new(local_dir.join("secrets")));
             app.manage(sync::vault::SyncVault::default());
 
+            // A link that started the app, and the links heard while it runs (how they come on macOS).
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                let started = app.deep_link().get_current().ok().flatten().unwrap_or_default();
+                link::heard(app.handle(), started.iter().map(|u| u.as_str().to_string()));
+                let handle = app.handle().clone();
+                app.deep_link().on_open_url(move |event| link::heard(&handle, event.urls().iter().map(|u| u.as_str().to_string())));
+            }
+
             reminders::start(app.handle().clone());
             backups::start(app.handle().clone());
 
@@ -194,6 +207,7 @@ fn main() {
         })
         .on_window_event(memory::on_window_event)
         .invoke_handler(tauri::generate_handler![
+            link::take_pro_link,
             commands::list_pages,
             commands::get_page,
             commands::create_page,

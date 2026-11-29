@@ -9,10 +9,11 @@ import { clerkKeys, freshPersonOf, isLocal, listOf, personOf, tokenFrom, type Au
 import { HEAVY, LIGHT } from './limits';
 import { vaultsIn } from './region';
 import { mayUseSync, type AccessEnv } from './access';
+import { planOf, type PlanEnv } from './plan';
 import { BadRequest, BLOB_NAME, contentLength, MAX_BLOB, MAX_BODY, numberParam, parseKey, parsePush, readText } from './mailbox';
 import { r2Key, type Check, type Refusal, type Vault, type VaultEnv } from './vault';
 
-export interface SyncEnv extends AuthEnv, VaultEnv, AccessEnv {
+export interface SyncEnv extends AuthEnv, VaultEnv, AccessEnv, PlanEnv {
   VAULT: DurableObjectNamespace<Vault>;
   /** "eu" where deployed: vaults are kept in the EU (region.ts). Unset locally. */
   VAULT_JURISDICTION?: string;
@@ -113,10 +114,14 @@ async function dispatch(request: Request, env: SyncEnv, sub: string, route: stri
     const refused = await vault.admit(weight, check);
     return refused ? refuse(refused) : null;
   };
+  // Pro has more room (vault.ts). Asked only by the calls that report the limit or could add bytes, once they are
+  // let in. plan.ts keeps the answer beside the account's allowance (the Budget object), so this asks Polar only
+  // every few hours, and costs nothing where nothing is sold.
+  const pro = async () => (await planOf(sub, env)).pro;
 
   switch (route) {
     case '/info':
-      return allowed('GET') ?? (await admit(LIGHT)) ?? json(await vault.info());
+      return allowed('GET') ?? (await admit(LIGHT)) ?? json(await vault.info(await pro()));
     case '/key': {
       const refused = allowed('PUT') ?? (await admit(LIGHT));
       if (refused) return refused;
@@ -132,7 +137,8 @@ async function dispatch(request: Request, env: SyncEnv, sub: string, route: stri
       // The size is known before a byte is read: a body that doesn't say, or is too big, is never read.
       const length = contentLength(request);
       if (length === null || length > MAX_BODY) throw new BadRequest('A push needs a Content-Length of at most 6 MiB');
-      const out = await vault.push(sub, parsePush(parseJson(await readText(request, MAX_BODY))), proof);
+      const items = parsePush(parseJson(await readText(request, MAX_BODY)));
+      const out = await vault.push(sub, items, proof, await pro());
       if (out.status === 429) return refuse(out);
       if (out.status === 400) throw new BadRequest('Refused');
       const { status, ...body } = out;
@@ -179,7 +185,7 @@ async function dispatch(request: Request, env: SyncEnv, sub: string, route: stri
 
   const refused = allowed('GET', 'PUT', 'DELETE') ?? (await admit(HEAVY, method === 'GET' ? undefined : { proof }));
   if (refused) return refused;
-  if (method === 'PUT') return putBlob(request, env, vault, sub, name, proof);
+  if (method === 'PUT') return putBlob(request, env, vault, sub, name, proof, await pro());
   if (method === 'GET') {
     const got = await env.SYNC_BLOBS.get(r2Key(sub, name));
     if (!got) return empty(404);
@@ -194,10 +200,10 @@ async function dispatch(request: Request, env: SyncEnv, sub: string, route: stri
  * reservation are one step in the vault), so however the upload ends, R2 holds
  * only what was counted: if anything fails, the object and the reservation go.
  */
-async function putBlob(request: Request, env: SyncEnv, vault: DurableObjectStub<Vault>, sub: string, name: string, proof: string | null): Promise<Response> {
+async function putBlob(request: Request, env: SyncEnv, vault: DurableObjectStub<Vault>, sub: string, name: string, proof: string | null, pro: boolean): Promise<Response> {
   const size = contentLength(request) ?? 0;
   if (size < 1 || size > MAX_BLOB || !request.body) throw new BadRequest('A blob needs a Content-Length of at most 9 MiB');
-  const held = await vault.reserveBlob(sub, name, size, proof);
+  const held = await vault.reserveBlob(sub, name, size, proof, pro);
   if (held.status === 413) return json({ used: held.used, limit: held.limit }, 413);
   if (held.status === 409 && 'exists' in held) return empty(409);
   if (held.status !== 200) return refuse(held);
@@ -213,7 +219,7 @@ async function putBlob(request: Request, env: SyncEnv, vault: DurableObjectStub<
       throw new BadRequest('Upload failed');
     }
     // Counted by what R2 holds, not by what the client said.
-    const noted = await vault.commitBlob(name, held.id, stored.size);
+    const noted = await vault.commitBlob(name, held.id, stored.size, pro);
     done = noted.ok;
     // Not counted any more (the account was deleted meanwhile, say): the object goes in `finally`.
     return json({ used: noted.used, limit: noted.limit }, noted.ok ? 200 : 409);

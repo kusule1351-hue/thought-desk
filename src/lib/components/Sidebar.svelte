@@ -95,7 +95,7 @@
   const nav = $derived.by(() => {
     const rows: { view: AppView; label: string; icon: string; face?: boolean; key?: ShortcutId }[] = [
       { view: 'home', label: t('common.views.home'), icon: 'home', key: 'goHome' },
-      ...(assistantAvailable() ? [{ view: 'assistant' as const, label: assistantName(), icon: 'callout', face: true }] : []),
+      ...(assistantAvailable() && prefs.assistantShown ? [{ view: 'assistant' as const, label: assistantName(), icon: 'callout', face: true }] : []),
       { view: 'assignments', label: t('common.views.assignments'), icon: 'assignment', key: 'goAssignments' },
       { view: 'calendar', label: t('common.views.calendar'), icon: 'calendar', key: 'goCalendar' },
       { view: 'files', label: t('common.views.files'), icon: 'files', key: 'goFiles' },

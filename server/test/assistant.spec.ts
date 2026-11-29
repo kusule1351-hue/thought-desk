@@ -135,6 +135,9 @@ const ask = (as: string, json: unknown = VALID, extra: Call = {}) => call({ as, 
 const usage = async (as: string) => JSON.parse((await call({ method: 'GET', path: '/usage', as })).text) as { used: number; limit: number; month: string; on: boolean };
 const used = async (as: string) => (await usage(as)).used;
 
+/** An account's own budget. */
+const box2 = (sub: string) => env.BUDGET.get(env.BUDGET.idFromName(`account:${sub}`));
+
 const HAIKU_1000_200 = costOf('claude-haiku-5-5', { input: 1000, cacheWrite: 0, cacheRead: 0, output: 200 });
 
 // ------------------------------------------------------------------ sign-in and access
@@ -358,6 +361,85 @@ describe('counting', () => {
     const spent = await ask(paid, VALID, { env: { ...full, ASSISTANT_PRO_MONTHLY_MICROUSD: '0' } });
     expect(spent.res.status).toBe(429);
     expect(spent.reason).toBe('spent');
+  });
+
+  it('says a full day for the free accounts is the day’s limit, in a header the app may read', async () => {
+    const got = await ask(account(), VALID, { env: { ...env, ASSISTANT_DAILY_MICROUSD: '0' }, headers: { Origin: ORIGIN } });
+    expect(got.res.status).toBe(503);
+    expect(got.reason).toBe('busy');
+    expect(got.res.headers.get('x-td-limit')).toBe('day');
+    expect(got.res.headers.get('Access-Control-Expose-Headers')).toContain('x-td-limit');
+    // A model that is busy for a moment is busy without it.
+    anthropic.answer = () => failing(529, 'overloaded_error');
+    const busy = await ask(account());
+    expect(busy.reason).toBe('busy');
+    expect(busy.res.headers.get('x-td-limit')).toBeNull();
+  });
+
+  describe('a day of its own for an account on Pro', () => {
+    const paying = { ...env, POLAR_ACCESS_TOKEN: 'polar_test', POLAR_PRO_PRODUCTS: 'prod_pro' };
+    const box = (sub: string) => env.BUDGET.get(env.BUDGET.idFromName(`account:${sub}`));
+    const pro = async () => {
+      const sub = account();
+      await runInDurableObject(box(sub), (b: Budget) => void b.setPlan(true, Date.now() + 86_400_000, false));
+      return sub;
+    };
+    const { month, day } = { month: new Date().toISOString().slice(0, 7), day: new Date().toISOString().slice(0, 10) };
+
+    it('turns it away for the rest of the day once the day is used, and gives the hold back', async () => {
+      const sub = await pro();
+      const small = { ...paying, ASSISTANT_PRO_DAILY_MICROUSD: '100' };
+      expect((await ask(sub, VALID, { env: small })).res.status).toBe(200);
+      const next = await ask(sub, VALID, { env: small });
+      expect(next.res.status).toBe(429);
+      expect(next.reason).toBe('today');
+      expect(anthropic.calls).toHaveLength(1);
+      // Only what was answered is counted, in the month and in the day: the refused request's hold came back.
+      expect(await runInDurableObject(box(sub), (b: Budget) => b.spent(month))).toBe(HAIKU_1000_200);
+      expect(await runInDurableObject(box(sub), (b: Budget) => b.spent(day))).toBe(HAIKU_1000_200);
+    });
+
+    it('has none when it is set to 0, and the free plan has none at all', async () => {
+      const sub = await pro();
+      for (let i = 0; i < 3; i++) expect((await ask(sub, VALID, { env: { ...paying, ASSISTANT_PRO_DAILY_MICROUSD: '0' } })).res.status).toBe(200);
+      const free = account();
+      expect((await ask(free, VALID, { env: { ...paying, ASSISTANT_PRO_DAILY_MICROUSD: '1' } })).res.status).toBe(200);
+      expect(await runInDurableObject(box(free), (b: Budget) => b.spent(day))).toBe(0);
+    });
+
+    it('reports the day beside the month, and an estimate of a question, on the usage route', async () => {
+      const sub = await pro();
+      await ask(sub, VALID, { env: paying });
+      const got = JSON.parse((await call({ method: 'GET', path: '/usage', as: sub, env: paying })).text);
+      expect(got.plan).toBe('pro');
+      expect(got.used).toBe(HAIKU_1000_200);
+      expect(got.today).toEqual({ used: HAIKU_1000_200, limit: 500_000 });
+      expect(got.perQuestion).toBe(3000);
+      const free = JSON.parse((await call({ method: 'GET', path: '/usage', as: account(), env: { ...paying, ASSISTANT_TYPICAL_QUESTION_MICROUSD: '2500' } })).text);
+      expect(free.today).toBeUndefined();
+      expect(free.perQuestion).toBe(2500);
+    });
+  });
+
+  it('keeps an account’s month when its day is counted beside it (the two are told apart by length)', async () => {
+    const sub = account();
+    await runInDurableObject(box2(sub), (b: Budget) => {
+      b.settle('2026-11', 0, 5000);
+      b.settle('2026-11-29', 0, 700);
+      b.settle('2026-11-30', 0, 300);
+      return null;
+    });
+    await runInDurableObject(box2(sub), (b: Budget) => {
+      // The month survives both days; the day before is history and goes.
+      expect(b.spent('2026-11')).toBe(5000);
+      expect(b.spent('2026-11-29')).toBe(0);
+      expect(b.spent('2026-11-30')).toBe(300);
+      // A new month takes the old one away, and leaves the days to their own kind.
+      b.settle('2026-12', 0, 1);
+      expect(b.spent('2026-11')).toBe(0);
+      expect(b.spent('2026-11-30')).toBe(300);
+      return null;
+    });
   });
 
   it('charges nothing for a request that is not valid', async () => {

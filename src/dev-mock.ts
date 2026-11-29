@@ -3,6 +3,7 @@
  * plain browser during development (`npm run dev`). Never bundled in builds.
  */
 
+import { emit } from '@tauri-apps/api/event';
 import { mockConvertFileSrc, mockIPC, mockWindows } from '@tauri-apps/api/mocks';
 import type { Assignment, CalEvent, CardReview, CellValue, ChatMeta, Course, DatabaseSchema, DbRow, FileMeta, OccurrencePage, PageMeta, Tag } from './lib/types';
 import { TEMPLATES } from './lib/db/templates';
@@ -1644,6 +1645,13 @@ mockIPC((cmd, payload) => {
         return null;
       case 'auth_listen':
         return 0;
+      // The link from the website that opens the Pro sheet: a test sets `window.__proLink` before the app starts, or after, then calls `window.__emit('td-open-pro')`.
+      case 'take_pro_link': {
+        const w = window as unknown as { __proLink?: string | null };
+        const link = w.__proLink ?? null;
+        w.__proLink = null;
+        return link;
+      }
       case 'notify':
         (window as any).__notifications = [...((window as any).__notifications ?? []), { title: a.title, body: a.body }];
         return null;
@@ -1676,7 +1684,10 @@ mockIPC((cmd, payload) => {
       }
     }
   }
-});
+}, { shouldMockEvents: true });
+
+// A test can send the app an event the Rust side would (e.g. `td-open-pro`).
+(window as any).__emit = (event: string, payload?: unknown) => emit(event, payload);
 
 // save_file sends raw bytes with the name in headers, which mockIPC drops.
 {

@@ -5,6 +5,8 @@ src-tauri/gen
 *.log
 test-results
 playwright-report
+test-results-site
+playwright-report-site
 .wrangler
 
 # Keys and secrets kept locally (Clerk, Supabase...): never committed.

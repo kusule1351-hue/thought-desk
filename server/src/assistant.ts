@@ -35,6 +35,10 @@ export interface AssistantEnv extends AuthEnv, PlanEnv {
   ASSISTANT_DAILY_MICROUSD?: string | number;
   /** The same for an account on Pro (plan.ts says who is). */
   ASSISTANT_PRO_MONTHLY_MICROUSD?: string | number;
+  /** The most one account on Pro may cost a day, so one day can't use up the month ("0": no daily limit). The free plan has none: its month is small already. */
+  ASSISTANT_PRO_DAILY_MICROUSD?: string | number;
+  /** What a typical question costs, for the app's "roughly N questions" (it never shows money). */
+  ASSISTANT_TYPICAL_QUESTION_MICROUSD?: string | number;
 }
 
 export const DEFAULT_MODEL = 'claude-haiku-5-5';
@@ -43,6 +47,19 @@ const DEFAULT_MONTHLY = 100_000;
 /** 3 dollars a month for an account on Pro. */
 const DEFAULT_PRO_MONTHLY = 3_000_000;
 const DEFAULT_DAILY = 10_000_000;
+/** 50 cents a day for one account on Pro: about a sixth of its month. */
+const DEFAULT_PRO_DAILY = 500_000;
+/**
+ * What a typical question costs on Haiku (in 0.10 / out 0.50 dollars per million tokens), counted on the
+ * dear side so the app never promises more questions than there are. One request is about 6,800 tokens of
+ * tools and instructions (measured; written to the cache, at 1.25 times, as if no cache were warm), about
+ * 3,000 tokens of notes and conversation, and about 600 tokens of answer:
+ *   (6,800 × 1.25 + 3,000) × 0.1 + 600 × 0.5 = 1,150 + 300 = 1,450 millionths of a dollar.
+ * A typical question is two requests (one step with a tool, then the answer): 2,900, rounded up to 3,000.
+ * That is about 33 questions in the free plan's month and 1,000 in Pro's. Measure it with `wrangler tail`
+ * before relying on it, and set ASSISTANT_TYPICAL_QUESTION_MICROUSD if it differs.
+ */
+const DEFAULT_TYPICAL_QUESTION = 3_000;
 /** The longest answer to one request: a whole note fits. */
 export const MAX_TOKENS = 8000;
 /** The biggest request (bytes of JSON): about what the model's lower price covers. */
@@ -168,8 +185,12 @@ export function parseAsk(body: unknown): Asked {
 
 // ------------------------------------------------------------------ the answers
 
-/** Why a request was turned away, for the app (`x-td-reason`). */
-type Reason = 'signed-out' | 'closed' | 'off' | 'spent' | 'busy' | 'fast' | 'bad' | 'failed';
+/**
+ * Why a request was turned away, for the app (`x-td-reason`). `today`: an account on Pro has used its day.
+ * The free accounts' shared day being used up is `busy`, as apps before 0.10 know it, with `x-td-limit: day`
+ * for the apps that tell it apart from a model that is busy for a moment.
+ */
+type Reason = 'signed-out' | 'closed' | 'off' | 'spent' | 'today' | 'busy' | 'fast' | 'bad' | 'failed';
 
 /** An answer in the shape Anthropic's own errors have, so the app's client reads it like one. */
 function refuse(status: number, kind: string, reason: Reason, message: string, headers: Record<string, string> = {}): Response {
@@ -184,7 +205,7 @@ function corsFor(request: Request, env: AuthEnv): Record<string, string> {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': request.headers.get('Access-Control-Request-Headers') ?? 'Authorization, Content-Type',
-    'Access-Control-Expose-Headers': 'Retry-After, x-td-reason',
+    'Access-Control-Expose-Headers': 'Retry-After, x-td-reason, x-td-limit',
     'Access-Control-Max-Age': '600',
   };
 }
@@ -230,13 +251,24 @@ async function answer(request: Request, env: AssistantEnv, ctx: Pick<ExecutionCo
   const plan = await planOf(sub, env);
   const monthly = plan.pro ? limit(env.ASSISTANT_PRO_MONTHLY_MICROUSD, DEFAULT_PRO_MONTHLY) : limit(env.ASSISTANT_MONTHLY_MICROUSD, DEFAULT_MONTHLY);
   const daily = limit(env.ASSISTANT_DAILY_MICROUSD, DEFAULT_DAILY);
+  // An account's own day: Pro only, and none when it is set to 0.
+  const ownDaily = plan.pro ? limit(env.ASSISTANT_PRO_DAILY_MICROUSD, DEFAULT_PRO_DAILY) : 0;
   const { month, day } = periods(deps.now());
   const mine = env.BUDGET.get(env.BUDGET.idFromName(`account:${sub}`));
   const everyone = env.BUDGET.get(env.BUDGET.idFromName('everyone'));
 
   if (route === '/usage') {
-    const used = await mine.spent(month);
-    return Response.json({ used: Math.min(used, monthly), limit: monthly, month, on: !!env.ANTHROPIC_API_KEY, plan: plan.pro ? 'pro' : 'free' });
+    const [used, today] = await Promise.all([mine.spent(month), ownDaily > 0 ? mine.spent(day) : 0]);
+    return Response.json({
+      used: Math.min(used, monthly),
+      limit: monthly,
+      month,
+      on: !!env.ANTHROPIC_API_KEY,
+      plan: plan.pro ? 'pro' : 'free',
+      // For "roughly N questions": the app shows no money.
+      perQuestion: Math.max(1, limit(env.ASSISTANT_TYPICAL_QUESTION_MICROUSD, DEFAULT_TYPICAL_QUESTION)),
+      ...(ownDaily > 0 ? { today: { used: Math.min(today, ownDaily), limit: ownDaily } } : {}),
+    });
   }
 
   if (!env.ANTHROPIC_API_KEY) return refuse(503, 'api_error', 'off', 'The assistant is not set up on this server.');
@@ -249,21 +281,28 @@ async function answer(request: Request, env: AssistantEnv, ctx: Pick<ExecutionCo
     if (own.reason === 'fast') return refuse(429, 'rate_limit_error', 'fast', 'That was a lot at once. Try again in a moment.', { 'Retry-After': String(own.retryAfter) });
     return refuse(429, 'rate_limit_error', 'spent', 'This month’s assistant allowance is used up.');
   }
+  // An account on Pro also has a day of its own, so one day can't use up the month. Counted beside the month
+  // in the same place (budget.ts keeps the two apart).
+  const ownDay: Admitted = ownDaily > 0 ? await mine.admit(day, ownDaily, hold) : { ok: true, spent: 0 };
+  if (!ownDay.ok) {
+    await mine.settle(month, hold, 0);
+    return refuse(429, 'rate_limit_error', 'today', 'Today’s assistant allowance is used up. It opens again tomorrow.');
+  }
   // The day's limit is the free plan's: it keeps what the accounts that pay nothing cost, together, in bounds.
-  // An account on Pro has paid for its own allowance, and that is its only limit: a busy day among the free
-  // accounts never closes it out, and what it spends is not taken from theirs.
+  // An account on Pro has paid for its own allowance (its month, and its own day above), and those are its only
+  // limits: a busy day among the free accounts never closes it out, and what it spends is not taken from theirs.
   const shared = !plan.pro;
   const all: Admitted = shared ? await everyone.admit(day, daily, hold) : { ok: true, spent: 0 };
   let settled = false;
-  /** Counts what the request cost (once): in the account's own budget, and in the day's if it draws on that. */
+  /** Counts what the request cost (once): in the account's month (and day, on Pro), and in everyone's day if it draws on that. */
   const settle = async (cost: number) => {
     if (settled) return;
     settled = true;
-    await Promise.all([mine.settle(month, hold, cost), shared && all.ok ? everyone.settle(day, hold, cost) : null]);
+    await Promise.all([mine.settle(month, hold, cost), ownDaily > 0 ? mine.settle(day, hold, cost) : null, shared && all.ok ? everyone.settle(day, hold, cost) : null]);
   };
   if (!all.ok) {
     await settle(0);
-    return refuse(503, 'overloaded_error', 'busy', 'The assistant has answered as much as it can today. Try again tomorrow.');
+    return refuse(503, 'overloaded_error', 'busy', 'The assistant has answered as much as it can today. Try again tomorrow.', { 'x-td-limit': 'day' });
   }
 
   let asked: Asked;

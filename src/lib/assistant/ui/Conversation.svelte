@@ -8,6 +8,7 @@
   import { onMount, tick, type Snippet } from 'svelte';
   import Icon from '../../components/Icon.svelte';
   import { t } from '../../i18n';
+  import { fmt } from '../../i18n/format';
   import { prefs } from '../../prefs.svelte';
   import { ui } from '../../ui.svelte';
   import { assistant, type AskItem, type Item, type Notice } from '../assistant.svelte';
@@ -18,6 +19,7 @@
   import Spinner from './Spinner.svelte';
   import { keepFace } from './keep-face.svelte';
   import { plan, refreshPlan, upgrade } from '../plan.svelte';
+  import { renewal } from '../allowance';
 
   let {
     roomy = false,
@@ -159,7 +161,11 @@
       case 'off':
         return t('assistant.notice.off');
       case 'spent':
-        return t('assistant.notice.spent');
+        return t('assistant.notice.spent', { date: fmt.date(renewal(), { month: 'long', day: 'numeric', timeZone: 'UTC' }) });
+      case 'today':
+        return t('assistant.notice.today');
+      case 'day':
+        return t('assistant.notice.day', { name: assistant.name });
       case 'busy':
         return t('assistant.notice.busy');
       case 'fast':
@@ -178,6 +184,9 @@
         return t('assistant.notice.steps');
     }
   }
+  /** A limit reached: said in a card, with the way to Pro for someone who can buy it, and a way to put it away. */
+  const LIMITS: Notice[] = ['spent', 'day', 'today'];
+  const dismiss = (id: number) => (assistant.items = assistant.items.filter((i) => i.id !== id));
   const RETRY: Notice[] = ['busy', 'fast', 'offline', 'bad', 'failed'];
 </script>
 
@@ -242,16 +251,26 @@
                     <ChangeCard {item} />
                   </div>
                 {:else if item.type === 'notice'}
+                  {#if LIMITS.includes(item.reason)}
+                    <div class="item notice limit" data-reason={item.reason}>
+                      <p>{noticeText(item.reason)}</p>
+                      <div class="limit-actions">
+                        {#if plan.on && !plan.pro}
+                          <button class="btn primary small" disabled={plan.busy} onclick={() => void goPro()}>{t('assistant.notice.upgrade')}</button>
+                        {/if}
+                        <button class="btn small quiet" onclick={() => dismiss(item.id)}>{t('assistant.notice.dismiss')}</button>
+                      </div>
+                    </div>
+                  {:else}
                   <div class="item notice" data-reason={item.reason}>
                     <span>{noticeText(item.reason)}</span>
                     {#if item.reason === 'signed-out'}
                       <button class="link" onclick={() => (ui.accountSheet = true)}>{t('assistant.signIn')}</button>
-                    {:else if item.reason === 'spent' && plan.on && !plan.pro}
-                      <button class="link" disabled={plan.busy} onclick={() => void goPro()}>{t('assistant.plan.upgrade')}</button>
                     {:else if RETRY.includes(item.reason)}
                       <button class="link" disabled={assistant.busy} onclick={() => void assistant.retry()}>{t('assistant.tryAgain')}</button>
                     {/if}
                   </div>
+                  {/if}
                 {/if}
                 {/each}
               </div>
@@ -479,6 +498,38 @@
     font-size: var(--fs-footnote);
     line-height: 1.45;
     color: var(--text-2);
+  }
+  .item.notice.limit {
+    display: block;
+    padding: 12px 14px;
+    border-radius: var(--r-md);
+    background: var(--bg-grouped);
+    box-shadow: none;
+    border: 1px solid var(--hairline);
+    font-size: var(--fs-ui);
+    color: var(--text-2);
+  }
+  .limit p {
+    margin: 0;
+  }
+  .limit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .limit-actions .btn.primary {
+    border-radius: 999px;
+  }
+  .limit-actions .btn.quiet {
+    background: none;
+    box-shadow: none;
+    color: var(--text-2);
+  }
+  .limit-actions .btn.quiet:hover:not(:disabled) {
+    background: var(--fill-2);
+    color: var(--text);
   }
   .link {
     padding: 0 2px;

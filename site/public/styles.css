@@ -790,7 +790,7 @@ code {
   border-radius: 999px;
   background: var(--fill-2);
 }
-/* Out of the larger figure: 4 of 200 MB, 115 of 600 MB. */
+/* Out of the larger figure: under 5 of 200 MB, 115 of 600 MB. */
 .w-download {
   --w: 2%;
 }
@@ -834,6 +834,7 @@ code {
   border-radius: var(--r-xl);
   background: var(--bg-2);
 }
+.plan h2,
 .plan h3 {
   font-size: 17px;
   font-weight: 650;
@@ -892,7 +893,8 @@ code {
   min-height: 48px;
   font-size: 15px;
 }
-#pricing .fine {
+#pricing .fine,
+.pricing-page .fine {
   margin-top: 28px;
   text-align: center;
 }
@@ -1260,6 +1262,193 @@ code {
   }
   .footer-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The monthly or annual choice, above the plans: a quiet well with the chosen one raised in it. */
+.cadence-row {
+  display: flex;
+  justify-content: center;
+  margin: -24px 0 40px;
+}
+.cadence {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg-2);
+}
+.cadence button {
+  height: 36px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font: 600 14px/1 var(--font);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    box-shadow 150ms var(--ease),
+    color 150ms var(--ease);
+}
+.cadence button span {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.cadence button[aria-pressed='true'] {
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+}
+
+/* The foot of a plan: its button, and a quiet line under it. */
+.plan-foot {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+.plan-foot .how {
+  display: block;
+  justify-content: center;
+  min-height: 0;
+  margin-top: 14px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--text-2);
+}
+.plan.pro .plan-foot .how {
+  color: color-mix(in srgb, var(--on-ink) 62%, transparent);
+}
+.plan.pro .plan-foot .how a {
+  color: var(--on-ink);
+  text-underline-offset: 3px;
+}
+.plan.pro .button {
+  background: var(--on-ink);
+  color: var(--ink);
+}
+.plan.pro [data-cadence] {
+  min-height: 98px;
+}
+.price-sub {
+  margin-top: 8px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--on-ink) 62%, transparent);
+}
+
+/* ---------------------------------------------------------------- install */
+
+.installers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+.installer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 32px;
+  border-radius: var(--r-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+.installer h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.installer .what {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--text-2);
+}
+.installer .file {
+  margin-top: 24px;
+  font: 500 13px/1.4 var(--mono);
+  overflow-wrap: anywhere;
+}
+.installer .size {
+  margin: 2px 0 20px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+.installer .hint {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.installer code,
+.verify code {
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.callout {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.callout p + p {
+  margin-top: 8px;
+}
+.callout strong {
+  color: var(--text);
+}
+.callout a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+.sha {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.sha summary {
+  cursor: pointer;
+}
+.sha p {
+  margin-top: 8px;
+}
+.deb {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--separator);
+}
+.deb .what {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.deb .file {
+  margin-top: 8px;
+}
+.deb .size {
+  margin-bottom: 14px;
+}
+.verify {
+  max-width: 720px;
+  margin: 72px auto 0;
+}
+.verify h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.verify p {
+  margin-top: 12px;
+  color: var(--text-2);
+}
+.verify a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .installers {
+    grid-template-columns: 1fr;
+    max-width: 520px;
   }
 }
 

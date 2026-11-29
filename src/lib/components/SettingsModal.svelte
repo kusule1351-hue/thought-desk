@@ -2,7 +2,7 @@
   import type { SettingsPane } from '../ui.svelte';
 
   /** The panes: those ui.svelte.ts names, and the assistant's (shown only while the assistant exists). */
-  type Pane = SettingsPane | 'assistant';
+  type Pane = SettingsPane;
 
   /** The pane Settings opens on, within this run: the one it was last on. */
   let lastPane: Pane = 'general';
@@ -36,6 +36,9 @@
   import SyncSettings from '../ui/SyncSettings.svelte';
   import { syncAvailable } from '../sync/flag';
   import { assistantAvailable } from '../assistant/flag';
+  import { assistantName } from '../assistant/face.svelte';
+  import { leftToday, monthly, percentUsed } from '../assistant/allowance';
+  import type { Allowance } from '../assistant/client';
   import Face from '../assistant/ui/Face.svelte';
   import Avatar from './Avatar.svelte';
   import { chooseDataFolder, useDefaultDataFolder } from '../data-folder';
@@ -68,7 +71,12 @@
       billing = m;
       void m.refreshPlan(true);
     });
+    void import('../assistant/client').then((m) => m.allowance()).then((a) => (allowance = a));
   });
+  /** What is left of the allowance, said in questions (the server's money figures are never shown). */
+  let allowance = $state.raw<Allowance | null>(null);
+  const counted = $derived(allowance ? monthly(allowance) : null);
+  const today = $derived(allowance ? leftToday(allowance) : null);
   // ---- deleting the account
   let deleting = $state(false);
   /** Asks once in plain words, proves the sign-in with a code from the person's email if it must, then deletes. */
@@ -819,6 +827,13 @@
               </div>
               <div class="group-row">
                 <div class="row-label">
+                  {t('assistant.settings.shown', { name: assistantName() })}
+                  <small>{t('assistant.settings.shownHint')}</small>
+                </div>
+                <Switch on={prefs.assistantShown} label={t('assistant.settings.shown', { name: assistantName() })} onchange={() => (prefs.assistantShown = !prefs.assistantShown)} />
+              </div>
+              <div class="group-row">
+                <div class="row-label">
                   {t('assistant.settings.name')}
                   <small>{t('assistant.settings.nameHint')}</small>
                 </div>
@@ -843,32 +858,50 @@
                 </div>
                 <Switch on={prefs.assistantShared} label={t('assistant.settings.shared')} onchange={() => (prefs.assistantShared = !prefs.assistantShared)} />
               </div>
+              <div class="group-row">
+                <div class="row-label">
+                  {t('assistant.settings.keptCount', { count: Object.keys(prefs.assistantHidden).length, name: assistantName() })}
+                  <small>{t('assistant.settings.kept')}</small>
+                </div>
+              </div>
             </div>
-            <p class="group-note">{t('assistant.settings.kept')}</p>
-            {#if billing?.plan.on}
-              {@const plan = billing.plan}
+            {#if billing?.plan.on || allowance}
+              {@const plan = billing?.plan}
               <h3 class="group-title">{t('assistant.plan.title')}</h3>
               <div class="group plan">
-                <div class="group-row">
-                  <div class="row-label">
-                    {plan.pro ? t('assistant.plan.pro') : t('assistant.plan.free')}
-                    <small>
-                      {#if plan.pro && plan.until}
-                        {plan.ending ? t('assistant.plan.ends', { date: fmt.date(plan.until) }) : t('assistant.plan.renews', { date: fmt.date(plan.until) })}
-                      {:else if plan.pro}
-                        {t('assistant.plan.proHint')}
-                      {:else}
-                        {t('assistant.plan.freeHint')}
-                      {/if}
-                    </small>
+                {#if plan?.on}
+                  <div class="group-row">
+                    <div class="row-label">
+                      {plan.pro ? t('assistant.plan.rowPro') : t('assistant.plan.rowFree')}
+                      <small>
+                        {#if plan.pro && plan.until}
+                          {plan.ending ? t('assistant.plan.ends', { date: fmt.date(plan.until) }) : t('assistant.plan.renews', { date: fmt.date(plan.until) })}
+                        {:else if plan.pro}
+                          {t('assistant.plan.proHint')}
+                        {:else}
+                          {t('assistant.plan.freeHint')}
+                        {/if}
+                      </small>
+                    </div>
+                    {#if plan.pro}
+                      <button class="btn small raised" disabled={plan.busy} onclick={() => void toPolar('manage')}>{t('assistant.plan.manage')}</button>
+                    {/if}
                   </div>
-                  {#if plan.pro}
-                    <button class="btn small raised" disabled={plan.busy} onclick={() => void toPolar('manage')}>{t('assistant.plan.manage')}</button>
-                  {:else}
-                    <button class="btn small primary" disabled={plan.busy} onclick={() => void toPolar('upgrade')}>{t('assistant.plan.upgrade')}</button>
-                  {/if}
-                </div>
-                {#if plan.pro}
+                {/if}
+                {#if allowance && counted}
+                  <div class="group-row allowance">
+                    <div class="row-label">
+                      {counted.left > 0 ? t('assistant.plan.estimate', { total: fmt.number(counted.total), left: fmt.number(counted.left) }) : t('assistant.plan.estimateNone', { total: fmt.number(counted.total) })}
+                      {#if today !== null}
+                        <small>{today > 0 ? t('assistant.plan.left', { left: fmt.number(today) }) : t('assistant.plan.leftNone')}</small>
+                      {/if}
+                      <div class="meter" role="meter" aria-label={t('assistant.plan.meter')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percentUsed(allowance)}>
+                        <span style:width="{percentUsed(allowance)}%"></span>
+                      </div>
+                    </div>
+                  </div>
+                {/if}
+                {#if plan?.pro}
                   <!-- Leaving is as easy as joining: one button, here, and it can be taken back. -->
                   <div class="group-row">
                     {#if plan.ending}
@@ -887,7 +920,17 @@
                   </div>
                 {/if}
               </div>
-              <p class="group-note">{t('assistant.plan.note')}</p>
+              {#if plan?.on && !plan.pro}
+                <div class="pro-card">
+                  <div class="pro-card-text">
+                    <strong>{t('assistant.plan.pro')}</strong>
+                    <span class="price">{plan.yearly ? t('assistant.plan.priceBoth') : t('assistant.plan.priceMonthly')}</span>
+                    <span class="benefit">{t('assistant.plan.benefit')}</span>
+                  </div>
+                  <button class="btn primary go" disabled={plan.busy} onclick={() => void toPolar('upgrade')}>{t('assistant.plan.upgrade')}</button>
+                </div>
+              {/if}
+              {#if plan?.on}<p class="group-note">{t('assistant.plan.note')}</p>{/if}
             {/if}
           {:else if pane === 'keyboard'}
             <ShortcutsEditor />
@@ -1587,6 +1630,58 @@
     user-select: text;
   }
 
+  /* The estimate's meter runs the row's whole width. */
+  .allowance .row-label {
+    flex: 1;
+  }
+  .meter {
+    align-self: stretch;
+    height: 4px;
+    margin-top: 10px;
+    border-radius: 999px;
+    background: var(--fill-2);
+    overflow: hidden;
+  }
+  .meter span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--text);
+    transition: width var(--dur) var(--ease);
+  }
+  .pro-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--bg-grouped);
+  }
+  .pro-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: var(--fs-ui);
+  }
+  .pro-card-text strong {
+    font-weight: var(--fw-650);
+    color: var(--text);
+  }
+  .pro-card-text .price {
+    color: var(--text);
+  }
+  .pro-card-text .benefit {
+    font-size: var(--fs-footnote);
+    color: var(--text-2);
+  }
+  .pro-card .go {
+    flex: none;
+    border-radius: 999px;
+  }
   .name-field {
     width: 220px;
   }

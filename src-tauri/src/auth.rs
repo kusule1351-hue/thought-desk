@@ -186,8 +186,9 @@ fn failed(query: &str) -> bool {
 /// come forward by itself (Linux on Wayland, a browser someone is typing in):
 /// a click on a link is something the system does hand the front over for.
 /// The installers register the scheme (tauri.conf.json). The link is this
-/// fixed text, and the app reads none of it: any website can open a
-/// thoughtdesk:// link, and all one ever does is show the window (main.rs).
+/// fixed text: any website can open a thoughtdesk:// link, and all one does
+/// is show the window (main.rs), or, for `thoughtdesk://pro` alone, the sheet
+/// about Pro too (link.rs).
 const OPEN_LINK: &str = "thoughtdesk://open";
 
 /// The page the browser is left on. No scripts, and nothing from the request
@@ -330,11 +331,12 @@ mod tests {
         found
     }
 
-    /// Any website can open a thoughtdesk:// link, so the link may only ever
-    /// bring the window forward. This fails when something starts reading
-    /// it: read the notes in main.rs before changing what it checks.
+    /// Any website can open a thoughtdesk:// link, so a link may only ever
+    /// bring the window forward, or (link.rs, and only there) open the sheet
+    /// about Pro. This fails when something else starts reading links: read
+    /// the notes in main.rs and link.rs before changing what it checks.
     #[test]
-    fn the_link_only_brings_the_window_forward() {
+    fn the_link_only_brings_the_window_forward_or_shows_pro() {
         let tauri = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         let read = |name: &str| std::fs::read_to_string(tauri.join(name)).unwrap();
 
@@ -356,8 +358,9 @@ mod tests {
             }
         }
 
-        // Nor does the app: no handler for the link, no look at how it was
-        // started. (The names are in pieces so this file doesn't find itself.)
+        // Nor does the app, except in main.rs, which hands every link it hears to
+        // link.rs and nothing else, and link.rs itself. Nothing looks at how the app
+        // was started otherwise. (The names are in pieces so this file doesn't find itself.)
         let reads = [
             concat!("on_open", "_url"),
             concat!("DeepLink", "Ext"),
@@ -366,15 +369,31 @@ mod tests {
             concat!("env::", "args"),
         ];
         for (path, text) in sources(&tauri.join("src"), &[".rs"]) {
+            let name = path.file_name().unwrap().to_string_lossy().to_string();
+            if name == "link.rs" {
+                continue;
+            }
             for reads in reads {
-                assert!(!text.contains(reads), "{} reads the link ({reads})", path.display());
+                // main.rs may hear the plugin's links, to pass them to link.rs; it never reads the arguments itself.
+                let passes = name == "main.rs" && reads != concat!("env::", "args") && reads != concat!("handle_cli", "_arguments");
+                assert!(passes || !text.contains(reads), "{} reads the link ({reads})", path.display());
             }
         }
+        // Every link main.rs hears goes to link.rs, as it came, and to nothing else.
+        let main = read("src/main.rs");
+        for line in main.lines().filter(|l| l.contains(concat!("on_open", "_url")) || l.contains(concat!("get_", "current"))) {
+            assert!(line.contains("link::heard(") || line.trim_start().starts_with("let started"), "{line}");
+        }
+        assert!(main.contains("link::heard(app, args);"));
         // Single-instance would hand the link to the plugin with this feature on…
         let single = read("Cargo.toml").lines().find(|l| l.starts_with("tauri-plugin-single-instance")).unwrap().to_string();
         assert!(!single.contains("deep-link"), "{single}");
-        // …and its own callback takes the arguments without looking at them.
-        assert!(read("src/main.rs").contains("tauri_plugin_single_instance::init(|app, _args, _cwd| {"));
+        // …and its own callback passes the arguments to link.rs and nothing else.
+        assert!(main.contains("tauri_plugin_single_instance::init(|app, args, _cwd| {"));
+        // The interface is told only "monthly" or "yearly", never the link.
+        let link = read("src/link.rs");
+        assert!(link.contains("pub fn take_pro_link(kept: State<'_, ProLink>) -> Option<&'static str>"));
+        assert!(link.contains(r#"let _ = app.emit("td-open-pro", ());"#));
     }
 
     /// One request to `listener`: what the app heard (None: it keeps

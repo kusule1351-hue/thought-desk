@@ -24,7 +24,7 @@
 import { mayUseAssistant, type AssistantEnv } from './assistant';
 import { listOf } from './auth';
 import { BadRequest, readText } from './mailbox';
-import { billingOn, forgetPlan, keepPlan, planOf, polar, PolarError, proProducts, proSubscriptions, type Plan, type PlanEnv } from './plan';
+import { billingOn, forgetPlan, keepPlan, planOf, polar, PolarError, productsFor, proSubscriptions, yearlyOn, type Plan, type PlanEnv } from './plan';
 import { accountOf } from './sync';
 import { signedWebhook } from './webhook';
 
@@ -42,7 +42,7 @@ export interface BillingEnv extends PlanEnv, AssistantEnv {
  * updated" date on those pages (site/public/terms.html, privacy.html). Change
  * it when either page changes in a way people must agree to again.
  */
-export const TERMS_VERSION = '2026-11-29';
+export const TERMS_VERSION = '2026-12-01';
 const termsOf = (env: BillingEnv) => env.TERMS_VERSION || TERMS_VERSION;
 
 const RETURN_URL = 'https://thoughtdesk.org/pro/welcome';
@@ -71,7 +71,15 @@ function corsFor(request: Request, env: BillingEnv): Record<string, string> {
   };
 }
 
-const said = (plan: Plan, env: BillingEnv) => ({ on: billingOn(env), plan: plan.pro ? 'pro' : 'free', until: plan.until === null ? null : new Date(plan.until).toISOString(), ending: plan.ending, terms: termsOf(env) });
+/** The plan as the app reads it. `yearly`: Pro can be bought by the year here (the app offers it only then). */
+const said = (plan: Plan, env: BillingEnv) => ({
+  on: billingOn(env),
+  plan: plan.pro ? 'pro' : 'free',
+  until: plan.until === null ? null : new Date(plan.until).toISOString(),
+  ending: plan.ending,
+  terms: termsOf(env),
+  yearly: yearlyOn(env),
+});
 
 export async function handleBilling(request: Request, env: BillingEnv, ctx: Pick<ExecutionContext, 'waitUntil'>): Promise<Response> {
   const route = new URL(request.url).pathname.slice('/billing'.length);
@@ -111,6 +119,7 @@ async function answer(request: Request, env: BillingEnv, route: string): Promise
   if (route === '/checkout') {
     let email: string | undefined;
     let accepted: unknown;
+    let cadence: unknown;
     const text = await readText(request, 2048).catch(() => '');
     if (text) {
       let body: unknown;
@@ -121,7 +130,7 @@ async function answer(request: Request, env: BillingEnv, route: string): Promise
       }
       // Only a start for the form at Polar: the payment belongs to the account either way.
       if (isObject(body) && typeof body.email === 'string' && EMAIL.test(body.email)) email = body.email;
-      if (isObject(body)) accepted = body.accepted;
+      if (isObject(body)) ({ accepted, cadence } = body);
     }
     // Nobody is sent to pay who hasn't agreed to the terms as they stand today (the app asks, and says which it showed).
     const terms = termsOf(env);
@@ -133,7 +142,8 @@ async function answer(request: Request, env: BillingEnv, route: string): Promise
       polar<{ url?: unknown }>(env, '/v1/checkouts/', {
         method: 'POST',
         body: {
-          products: proProducts(env),
+          // Monthly or yearly, as chosen in the app: Polar starts on the first and lets the other be picked.
+          products: productsFor(env, cadence),
           external_customer_id: sub,
           success_url: env.BILLING_RETURN_URL || RETURN_URL,
           // Kept by Polar with the order and the subscription: what was agreed to, and when.

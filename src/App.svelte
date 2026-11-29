@@ -20,6 +20,7 @@
   import { library } from './lib/library.svelte';
   import { tags } from './lib/tags.svelte';
   import './lib/reminders.svelte';
+  import { invoke } from '@tauri-apps/api/core';
   import { listen } from '@tauri-apps/api/event';
   import { ui } from './lib/ui.svelte';
   import type { Page } from './lib/types';
@@ -80,7 +81,7 @@
   // The assistant's panel is loaded the first time it is shown: none of it is in the start-up bundle.
   let winWidth = $state(window.innerWidth);
   // While its own page is showing there is one conversation on screen, so the panel stays away (the setting is left as it is).
-  const assistantShown = $derived(assistantAvailable() && prefs.assistantOpen && store.view !== 'assistant');
+  const assistantShown = $derived(assistantAvailable() && prefs.assistantShown && prefs.assistantOpen && store.view !== 'assistant');
   /** A narrow window gives the panel the page's place on top, not beside it. */
   const assistantOverlay = $derived(winWidth < 900);
   let AssistantPanel = $state.raw<Component | null>(null);
@@ -263,7 +264,28 @@
     };
   });
 
+  /**
+   * The website's "Open the Pro sheet" link: the Rust side keeps what was asked for (monthly or yearly), and says so;
+   * the sheet opens for someone who can buy Pro, and the assistant's page of Settings for anyone else.
+   */
+  async function takeProLink() {
+    const asked = await invoke<string | null>('take_pro_link').catch(() => null);
+    if (asked !== 'monthly' && asked !== 'yearly') return;
+    if (!assistantAvailable()) return;
+    // Who is signed in is settled a moment after start-up; the plan is that account's.
+    for (let i = 0; i < 50 && !account.ready; i++) await new Promise((resolve) => setTimeout(resolve, 100));
+    const billing = await import('./lib/assistant/plan.svelte');
+    await billing.refreshPlan(true);
+    ui.proCadence = asked === 'yearly' && billing.plan.yearly ? 'yearly' : 'monthly';
+    if (billing.plan.on && !billing.plan.pro) billing.upgrade();
+    else {
+      ui.settingsSection = 'assistant';
+      ui.settingsOpen = true;
+    }
+  }
+
   onMount(() => {
+    let unlistenProLink: (() => void) | undefined;
     let unlistenClose: (() => void) | undefined;
     let unlistenCapture: (() => void) | undefined;
     let unlistenBackup: (() => void) | undefined;
@@ -302,6 +324,8 @@
       }).catch(() => undefined);
       // The database failed its check before a backup (backups.rs).
       unlistenBackup = await listen('td-backup-damaged', warnDamaged).catch(() => undefined);
+      unlistenProLink = await listen('td-open-pro', () => void takeProLink()).catch(() => undefined);
+      void takeProLink();
       unlistenClose = await win.onCloseRequested(async () => {
         window.dispatchEvent(new Event('td:flush'));
         await flushAll();
@@ -311,6 +335,7 @@
       unlistenClose?.();
       unlistenCapture?.();
       unlistenBackup?.();
+      unlistenProLink?.();
     };
   });
 

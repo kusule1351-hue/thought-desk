@@ -225,10 +225,7 @@ class Assistant {
         /* the person stopped it: nothing to say */
       } else if (e instanceof AssistantError) {
         this.#add<NoticeItem>({ type: 'notice', reason: e.reason });
-        // Out of allowance is worth stopping for, once (spent.ts).
-        if (e.reason === 'spent') void import('./spent').then((m) => m.saySpent());
-      }
-      else {
+      } else {
         console.error('Assistant failed', e);
         this.#add<NoticeItem>({ type: 'notice', reason: 'failed' });
       }

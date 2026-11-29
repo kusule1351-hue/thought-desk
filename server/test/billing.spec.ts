@@ -162,7 +162,7 @@ describe('which plan an account is on', () => {
     const sub = account();
     const first = await plan(sub);
     expect(first.res.status).toBe(200);
-    expect(first.json).toEqual({ on: true, plan: 'free', until: null, ending: false, terms: TERMS });
+    expect(first.json).toEqual({ on: true, plan: 'free', until: null, ending: false, terms: TERMS, yearly: false });
     expect(asked('/state')).toHaveLength(1);
     expect(asked('/state')[0].url).toBe(`${POLAR}/v1/customers/external/${sub}/state`);
     expect(asked('/state')[0].headers.get('authorization')).toBe('Bearer polar_test');
@@ -175,7 +175,7 @@ describe('which plan an account is on', () => {
     const sub = account();
     pro(sub, [subscription({ current_period_end: '2031-03-04T05:06:07.000Z', cancel_at_period_end: true })]);
     const got = await plan(sub);
-    expect(got.json).toEqual({ on: true, plan: 'pro', until: '2031-03-04T05:06:07.000Z', ending: true, terms: TERMS });
+    expect(got.json).toEqual({ on: true, plan: 'pro', until: '2031-03-04T05:06:07.000Z', ending: true, terms: TERMS, yearly: false });
 
     const renewing = account();
     pro(renewing);
@@ -290,6 +290,54 @@ describe('checkout', () => {
     expect((await call({ as: sub, env: later })).json).toMatchObject({ terms: '2030-01-01' });
     expect((await call({ method: 'POST', path: '/checkout', as: sub, json: { accepted: TERMS }, env: later })).json).toEqual({ error: 'terms' });
     expect((await call({ method: 'POST', path: '/checkout', as: sub, json: { accepted: '2030-01-01' }, env: later })).res.status).toBe(200);
+  });
+
+  it('asks for agreement again after the terms of 1 December 2026 (yearly Pro): what was agreed before no longer counts', async () => {
+    polar.answer = (url) => (url.includes('/v1/checkouts/') ? Response.json({ url: 'https://polar.test/checkout/abc' }) : new Response('{}', { status: 404 }));
+    expect(TERMS).toBe('2026-12-01');
+    const sub = account();
+    const old = await call({ method: 'POST', path: '/checkout', as: sub, json: { accepted: '2026-11-29' } });
+    expect(old.res.status).toBe(400);
+    expect(old.json).toEqual({ error: 'terms' });
+    expect(asked('/v1/checkouts/')).toHaveLength(0);
+  });
+
+  describe('monthly or yearly', () => {
+    const YEARLY = 'prod_pro_yearly';
+    const both = { ...billing, POLAR_PRO_YEARLY: YEARLY };
+    const checkout = async (json: object, using: object = both) => {
+      polar.answer = (url) => (url.includes('/v1/checkouts/') ? Response.json({ url: 'https://polar.test/checkout/abc' }) : new Response('{}', { status: 404 }));
+      const got = await call({ method: 'POST', path: '/checkout', as: account(), json: { accepted: TERMS, ...json }, env: using });
+      expect(got.res.status).toBe(200);
+      return asked('/v1/checkouts/').at(-1)!.body!.products as string[];
+    };
+
+    it('says whether Pro can be bought by the year', async () => {
+      expect((await plan(account())).json.yearly).toBe(false);
+      expect((await plan(account(), '', both)).json.yearly).toBe(true);
+      // Not without billing, whatever is set.
+      expect((await plan(account(), '', { ...both, POLAR_ACCESS_TOKEN: undefined })).json).toMatchObject({ on: false, yearly: false });
+    });
+
+    it('starts the checkout on the cadence chosen, and anything else on the monthly one', async () => {
+      expect(await checkout({ cadence: 'yearly' })).toEqual([YEARLY, PRO]);
+      expect(await checkout({ cadence: 'monthly' })).toEqual([PRO, YEARLY]);
+      expect(await checkout({})).toEqual([PRO, YEARLY]);
+      expect(await checkout({ cadence: 'YEARLY' })).toEqual([PRO, YEARLY]);
+      expect(await checkout({ cadence: ['yearly'] })).toEqual([PRO, YEARLY]);
+      // With no yearly product, yearly is the monthly one, and nothing else is offered.
+      expect(await checkout({ cadence: 'yearly' }, billing)).toEqual([PRO]);
+    });
+
+    it('counts a yearly subscription as Pro', async () => {
+      const sub = account();
+      pro(sub, [subscription({ product_id: YEARLY, current_period_end: '2031-12-01T00:00:00.000Z' })]);
+      expect((await plan(sub, '', both)).json).toMatchObject({ plan: 'pro', until: '2031-12-01T00:00:00.000Z' });
+      // A server that doesn't know the yearly product doesn't take it for Pro.
+      const unknown = account();
+      pro(unknown, [subscription({ product_id: YEARLY })]);
+      expect((await plan(unknown)).json.plan).toBe('free');
+    });
   });
 
   it('starts the checkout without the email when Polar turns the address away', async () => {
@@ -442,7 +490,7 @@ describe('cancelling from the app', () => {
     changing(sub);
     const got = await call({ method: 'POST', path: '/cancel', as: sub });
     expect(got.res.status).toBe(200);
-    expect(got.json).toEqual({ on: true, plan: 'pro', until: '2030-01-01T00:00:00.000Z', ending: true, terms: TERMS });
+    expect(got.json).toEqual({ on: true, plan: 'pro', until: '2030-01-01T00:00:00.000Z', ending: true, terms: TERMS, yearly: false });
     const patched = polar.calls.filter((c) => c.method === 'PATCH');
     expect(patched).toHaveLength(1);
     expect(patched[0].url).toBe(`${POLAR}/v1/customer-portal/subscriptions/${S1}`);
@@ -461,7 +509,7 @@ describe('cancelling from the app', () => {
     pro(sub, [subscription({ id: S1, cancel_at_period_end: true, ends_at: '2030-01-01T00:00:00.000Z' })]);
     changing(sub);
     const back = await call({ method: 'POST', path: '/resume', as: sub });
-    expect(back.json).toEqual({ on: true, plan: 'pro', until: '2030-01-01T00:00:00.000Z', ending: false, terms: TERMS });
+    expect(back.json).toEqual({ on: true, plan: 'pro', until: '2030-01-01T00:00:00.000Z', ending: false, terms: TERMS, yearly: false });
     expect(polar.calls.filter((c) => c.method === 'PATCH').map((c) => c.body)).toEqual([{ cancel_at_period_end: false }]);
     polar.calls = [];
     const again = await call({ method: 'POST', path: '/resume', as: sub });
@@ -475,7 +523,7 @@ describe('cancelling from the app', () => {
     pro(sub, [subscription({ id: S1 }), subscription({ id: S2, current_period_end: '2031-01-01T00:00:00.000Z' }), subscription({ id: '33333333-3333-4333-8333-333333333333', product_id: 'prod_other' })]);
     changing(sub);
     const got = await call({ method: 'POST', path: '/cancel', as: sub });
-    expect(got.json).toEqual({ on: true, plan: 'pro', until: '2031-01-01T00:00:00.000Z', ending: true, terms: TERMS });
+    expect(got.json).toEqual({ on: true, plan: 'pro', until: '2031-01-01T00:00:00.000Z', ending: true, terms: TERMS, yearly: false });
     expect(polar.calls.filter((c) => c.method === 'PATCH').map((c) => c.url.split('/').pop())).toEqual([S1, S2]);
   });
 
