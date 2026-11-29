@@ -34,7 +34,12 @@
   "done": {
     "title": "Todo listo.",
     "titleNamed": "Todo listo, {name}.",
-    "lead": "Inicio te ayudará a añadir tus cursos y tu horario de clases a continuación. Empieza cuando quieras."
+    "lead": "Inicio te ayudará a añadir tus cursos y tu horario de clases a continuación. Empieza cuando quieras.",
+    "importTitle": "¿Vienes de otra aplicación?",
+    "obsidian": "Obsidian",
+    "notion": "Notion",
+    "markdown": "Markdown",
+    "importNote": "Tus notas llegan dentro de una página nueva. Importar también está en Configuración, cuando quieras."
   },
   "back": "Atrás",
   "skip": "Omitir",
@@ -76,7 +81,7 @@
       "exportMarkdown": "Exportar todas las notas como Markdown",
       "exportMarkdownWords": "exportar copia respaldo markdown md obsidian carpeta guardar todas notas csv",
       "importNotes": "Importar notas desde otra aplicación",
-      "importNotesWords": "obsidian notion bóveda markdown md carpeta migrar mover cambiar traer",
+      "importNotesWords": "obsidian notion bóveda markdown md carpeta zip exportación csv migrar mover cambiar traer",
       "newDatabase": "Nueva base de datos",
       "newDatabaseWords": "tabla tablero seguimiento hoja de cálculo plantilla kanban lista",
       "importSpreadsheet": "Importar una hoja de cálculo",

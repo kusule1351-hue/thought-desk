@@ -1,29 +1,49 @@
 <script lang="ts">
-  // Bringing notes in from another app: choose where they come from, see what
-  // the folder holds, then watch them arrive (import/run.ts does the work).
+  // Bringing notes in from another app: choose where they come from (an
+  // Obsidian vault, a Notion export, any folder of Markdown), see what it
+  // holds and what won't come in, then watch them arrive (import/run.ts does
+  // the work). What was left out, or changed, is listed with why.
+  import { onDestroy, onMount } from 'svelte';
   import Icon from '../components/Icon.svelte';
   import Modal from '../components/Modal.svelte';
   import { t } from '../i18n';
-  import { chooseFolder, runImport, type Found, type Progress } from '../import/run';
-  import obsidianLogo from '../import/obsidian.png';
+  import ImportMark from '../import/ImportMark.svelte';
+  import { choose, finish, runImport, type Found, type Outcome, type Progress, type Skip, type SourceKind } from '../import/run';
+  import { baseOf, folderOf } from '../import/vault';
+  import { prefs } from '../prefs.svelte';
   import { store } from '../store.svelte';
   import { ui } from '../ui.svelte';
 
   let found = $state.raw<Found | null>(null);
-  /** The folder chooser is open, or the chosen folder is being looked through. */
-  let busy = $state(false);
+  /** The picker is open, or what was chosen is being looked through (a zip unpacked). */
+  let busy = $state<false | 'folder' | 'zip'>(false);
+  /** How the last choice was made, for "Choose Another…". */
+  let how = $state<'folder' | 'zip'>('folder');
   let progress = $state.raw<Progress | null>(null);
   let stopping = $state(false);
+  /** After an import that left something out: what came in, and the list. */
+  let outcome = $state.raw<Outcome | null>(null);
+  let showAll = $state(false);
+  let gone = false;
 
-  const working = $derived(progress !== null);
+  const working = $derived(progress !== null && !outcome);
   const name = $derived(found?.vault.name ?? '');
   const notes = $derived(found?.vault.notes.length ?? 0);
-  const unsupported = $derived(found?.vault.unsupported.length ?? 0);
+  const kind = $derived<SourceKind>(found?.kind ?? 'markdown');
   const summary = $derived(
     !found
       ? ''
-      : [t('sheets.importNotes.notes', { count: notes }), ...(found.others ? [t('sheets.importNotes.others', { count: found.others })] : [])].join(' · '),
+      : [
+          t('sheets.importNotes.notes', { count: notes }),
+          ...(found.databases ? [t('sheets.importNotes.databases', { count: found.databases })] : []),
+          ...(found.others ? [t('sheets.importNotes.others', { count: found.others })] : []),
+        ].join(' · '),
   );
+  const KIND = { obsidian: 'sheets.importNotes.kindObsidian', notion: 'sheets.importNotes.kindNotion', markdown: 'sheets.importNotes.kindMarkdown' } as const;
+  /** What the list shows: before the import, what won't come in; after it, everything. */
+  const skipped = $derived(outcome?.skipped ?? found?.skipped ?? []);
+  /** Rows of the list shown before "Show More". */
+  const SHOWN = 5;
 
   // The steps as parts of one bar: writing the notes is the long one.
   const START = { reading: 0, pages: 0.15, files: 0.3, writing: 0.5 } as const;
@@ -31,18 +51,36 @@
   const STEP = { reading: 'sheets.importNotes.reading', pages: 'sheets.importNotes.pages', files: 'sheets.importNotes.files', writing: 'sheets.importNotes.writing' } as const;
   const fraction = $derived(progress ? START[progress.step] + SHARE[progress.step] * (progress.total ? progress.done / progress.total : 1) : 0);
 
+  const WHY = {
+    app: 'sheets.importNotes.why.app',
+    tooLarge: 'sheets.importNotes.why.tooLarge',
+    unreadable: 'sheets.importNotes.why.unreadable',
+    plain: 'sheets.importNotes.why.plain',
+    missing: 'sheets.importNotes.why.missing',
+    database: 'sheets.importNotes.why.database',
+    unsafe: 'sheets.importNotes.why.unsafe',
+    tooDeep: 'sheets.importNotes.why.tooDeep',
+  } as const;
+  const why = (s: Skip) => t(WHY[s.reason], { name: s.detail ?? '' });
+
   // While notes are arriving the sheet stays: Stop ends it.
   const close = () => {
     if (!working) ui.importNotes = false;
   };
 
-  async function pick() {
+  async function pick(by: 'folder' | 'zip') {
     if (busy) return;
-    busy = true;
+    busy = by;
     try {
-      found = (await chooseFolder()) ?? found;
+      const chosen = await choose(by);
+      if (gone) return;
+      if (chosen) {
+        found = chosen;
+        how = by;
+        showAll = false;
+      }
     } catch (e) {
-      ui.error(e);
+      if (!gone) ui.error(e);
     } finally {
       busy = false;
     }
@@ -51,21 +89,24 @@
   async function run() {
     if (!found || !notes || working) return;
     progress = { step: 'reading', done: 0, total: notes };
+    const known = new Set(found.skipped.map((s) => `${s.reason}\n${s.path}`));
     try {
-      const outcome = await runImport(
+      const done = await runImport(
         found,
         (p) => (progress = p),
         () => stopping,
       );
-      ui.importNotes = false;
-      if (outcome.rootId) store.open(outcome.rootId);
+      if (done.rootId) store.open(done.rootId);
       ui.toast(
-        t(outcome.stopped ? 'sheets.importNotes.stopped' : 'sheets.importNotes.done', { count: outcome.notes, name }),
-        outcome.rootId ? { label: t('common.actions.undo'), run: () => void store.trashPage(outcome.rootId) } : undefined,
+        t(done.stopped ? 'sheets.importNotes.stopped' : 'sheets.importNotes.done', { count: done.notes, name }),
+        done.rootId ? { label: t('common.actions.undo'), run: () => void store.trashPage(done.rootId) } : undefined,
         10_000,
       );
-      if (outcome.plain) ui.toast(t('sheets.importNotes.plain', { count: outcome.plain }), undefined, 10_000);
-      if (outcome.missed) ui.toast(t('sheets.importNotes.missed', { count: outcome.missed }), undefined, 10_000);
+      // Something only the import itself found (a note it couldn't read, a picture that isn't there): the sheet stays to say what.
+      if (!done.stopped && done.skipped.some((s) => !known.has(`${s.reason}\n${s.path}`))) {
+        outcome = done;
+        showAll = false;
+      } else ui.importNotes = false;
     } catch (e) {
       // What arrived before it failed is there, under the folder's page.
       await store.refresh().catch(() => {});
@@ -73,7 +114,44 @@
       ui.error(e);
     }
   }
+
+  onMount(() => {
+    // Opening the importer is using it: the one-time note about it needn't come.
+    prefs.importIntroduced = true;
+    // Chosen on the welcome screen: straight to choosing from that app.
+    const from = ui.importNotes;
+    if (from === 'notion') void pick('zip');
+    else if (from === 'obsidian' || from === 'markdown') void pick('folder');
+  });
+
+  // An export unpacked for this import goes with the sheet (closed, done, or failed).
+  onDestroy(() => {
+    gone = true;
+    void finish();
+  });
 </script>
+
+{#snippet list(items: Skip[])}
+  <section class="left-out" aria-label={t('sheets.importNotes.leftOutLabel')}>
+    <h3>{t('sheets.importNotes.leftOut', { count: items.length })}</h3>
+    <ul class="group skips" class:scroll={showAll && items.length > 8}>
+      {#each showAll ? items : items.slice(0, SHOWN) as s, i (i)}
+        <!-- A name that leads out of the folder is shown whole: its "folder" would be "..". -->
+        {@const whole = s.reason === 'unsafe' || s.reason === 'tooDeep'}
+        {@const where = whole ? '' : folderOf(s.path)}
+        <li class="group-row skip">
+          <span class="row-label">
+            <span class="file" title={s.path}>{whole ? s.path : baseOf(s.path)}</span>
+            <small>{#if where}<span class="where">{where}</span>{' · '}{/if}{why(s)}</small>
+          </span>
+        </li>
+      {/each}
+    </ul>
+    {#if !showAll && items.length > SHOWN}
+      <button class="more" onclick={() => (showAll = true)}>{t('sheets.importNotes.more', { count: items.length - SHOWN })}</button>
+    {/if}
+  </section>
+{/snippet}
 
 <Modal onclose={close} width={520} label={t('sheets.importNotes.title')}>
   <header class="modal-head">
@@ -82,38 +160,53 @@
   </header>
 
   <div class="modal-body">
-    {#if !found}
+    {#if outcome}
+      <div class="from">
+        <ImportMark {kind} />
+        <div class="row-label">
+          <span class="name">{t('sheets.importNotes.done', { count: outcome.notes, name })}</span>
+          <small>{t('sheets.importNotes.finishedHint')}</small>
+        </div>
+      </div>
+      {@render list(skipped)}
+    {:else if !found}
       <p class="lead">{t('sheets.importNotes.intro')}</p>
       <div class="group sources">
-        <button class="group-row source" onclick={pick} disabled={busy}>
-          <img class="logo" src={obsidianLogo} alt="" />
+        <button class="group-row source" onclick={() => pick('folder')} disabled={!!busy}>
+          <ImportMark kind="obsidian" />
           <span class="row-label">
             {t('sheets.importNotes.obsidian')}
-            <small>{busy ? t('sheets.importNotes.looking') : t('sheets.importNotes.obsidianHint')}</small>
+            <small>{busy === 'folder' ? t('sheets.importNotes.looking') : t('sheets.importNotes.obsidianHint')}</small>
           </span>
           <Icon name="chevron-right" size={16} />
         </button>
-        <div class="group-row source later">
-          <span class="logo notion" aria-hidden="true">
-            <svg viewBox="0 0 24 24"
-              ><path
-                d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.866V2.667c0-.839.374-1.54 1.447-1.632z"
-              /></svg
-            >
-          </span>
+        <button class="group-row source" onclick={() => pick('zip')} disabled={!!busy}>
+          <ImportMark kind="notion" />
           <span class="row-label">
             {t('sheets.importNotes.notion')}
-            <small>{t('sheets.importNotes.notionHint')}</small>
+            <small>{busy === 'zip' ? t('sheets.importNotes.unpacking') : t('sheets.importNotes.notionHint')}</small>
           </span>
-          <span class="tag">{t('sheets.importNotes.soon')}</span>
-        </div>
+          <Icon name="chevron-right" size={16} />
+        </button>
+        <button class="group-row source" onclick={() => pick('folder')} disabled={!!busy}>
+          <ImportMark kind="markdown" />
+          <span class="row-label">
+            {t('sheets.importNotes.markdown')}
+            <small>{t('sheets.importNotes.markdownHint')}</small>
+          </span>
+          <Icon name="chevron-right" size={16} />
+        </button>
       </div>
+      <p class="aside">
+        {t('sheets.importNotes.unzipped')}
+        <button class="link" onclick={() => pick('folder')} disabled={!!busy}>{t('sheets.importNotes.unzippedAction')}</button>
+      </p>
     {:else}
       <div class="from">
-        <img class="logo" src={obsidianLogo} alt="" />
+        <ImportMark {kind} />
         <div class="row-label">
           <span class="name">{notes ? name : t('sheets.importNotes.none', { name })}</span>
-          {#if notes}<small>{summary}</small>{/if}
+          {#if notes}<small><span class="kind">{t(KIND[kind])}</span> · {summary}</small>{/if}
         </div>
       </div>
       {#if progress}
@@ -122,22 +215,24 @@
         </div>
         <p class="note" aria-live="polite">{t(STEP[progress.step], { done: progress.done, total: progress.total })}</p>
       {:else if notes}
-        <p class="note">{t('sheets.importNotes.arrive', { name })}</p>
-        {#if unsupported}<p class="note">{t('sheets.importNotes.unsupported', { count: unsupported })}</p>{/if}
+        <p class="note">{t(found.databases ? 'sheets.importNotes.arriveDatabases' : 'sheets.importNotes.arrive', { name })}</p>
+        {#if skipped.length}{@render list(skipped)}{/if}
       {:else}
         <p class="note">{t('sheets.importNotes.noneHint')}</p>
       {/if}
     {/if}
   </div>
 
-  {#if found}
+  {#if found || outcome}
     <footer class="modal-foot">
       <div class="actions">
-        {#if working}
+        {#if outcome}
+          <button class="btn small primary" onclick={close}>{t('sheets.importNotes.finished')}</button>
+        {:else if working}
           <button class="btn small" onclick={() => (stopping = true)} disabled={stopping}>{stopping ? t('sheets.importNotes.stopping') : t('sheets.importNotes.stop')}</button>
         {:else}
-          <button class="btn small" onclick={pick} disabled={busy}>{t('sheets.importNotes.another')}</button>
-          <button class="btn small primary" onclick={run} disabled={!notes || busy}>{t('sheets.importNotes.run', { count: notes })}</button>
+          <button class="btn small" onclick={() => pick(how)} disabled={!!busy}>{busy ? t(how === 'zip' ? 'sheets.importNotes.unpacking' : 'sheets.importNotes.looking') : t('sheets.importNotes.another')}</button>
+          <button class="btn small primary" onclick={run} disabled={!notes || !!busy}>{t('sheets.importNotes.run', { count: notes })}</button>
         {/if}
       </div>
     </footer>
@@ -158,7 +253,7 @@
     width: 100%;
     justify-content: flex-start;
     gap: 14px;
-    min-height: 68px;
+    min-height: 64px;
     text-align: left;
   }
   button.source {
@@ -177,40 +272,33 @@
   .source .row-label {
     flex: 1;
   }
-  .logo {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
-  }
-  .logo.notion {
-    display: grid;
-    place-items: center;
-    color: var(--text);
-  }
-  .logo.notion svg {
-    width: 30px;
-    height: 30px;
-    fill: currentColor;
-  }
-  .later .logo,
-  .later .row-label {
-    opacity: 0.5;
-  }
-  .tag {
-    flex: none;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--fill);
+  .aside {
+    margin: 12px 4px 0;
     font-size: var(--fs-footnote);
-    font-weight: var(--fw-500);
+    line-height: 1.45;
     color: var(--text-3);
+  }
+  .link {
+    padding: 0;
+    background: none;
+    font: inherit;
+    color: var(--text-2);
+    text-decoration: underline;
+    text-decoration-color: var(--separator);
+    text-underline-offset: 2px;
+  }
+  .link:hover:not(:disabled) {
+    color: var(--text);
+    text-decoration-color: currentColor;
   }
   .from {
     display: flex;
     align-items: center;
     gap: 14px;
     padding: 4px 4px 16px;
+  }
+  .from .row-label {
+    min-width: 0;
   }
   .name {
     font-size: 15px;
@@ -228,6 +316,55 @@
   .note:last-child {
     margin-bottom: 0;
   }
+  .left-out {
+    margin-top: 14px;
+  }
+  .left-out h3 {
+    margin: 0 4px 6px;
+    font-size: var(--fs-footnote);
+    font-weight: var(--fw-600);
+    color: var(--text-2);
+  }
+  .skips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .skips.scroll {
+    max-height: 264px;
+    overflow-y: auto;
+  }
+  .skip {
+    min-height: 0;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .skip .row-label {
+    min-width: 0;
+  }
+  .file {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .skip small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .where {
+    color: var(--text-2);
+  }
+  .more {
+    margin: 6px 4px 0;
+    padding: 2px 0;
+    background: none;
+    font-size: var(--fs-footnote);
+    font-weight: var(--fw-500);
+    color: var(--text-2);
+  }
+  .more:hover {
+    color: var(--text);
+  }
   .bar {
     height: 4px;
     margin: 0 4px 10px;
@@ -239,7 +376,13 @@
     display: block;
     height: 100%;
     border-radius: 2px;
-    background: var(--accent);
+    background: var(--text);
     transition: width 200ms var(--ease);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button.source,
+    .bar span {
+      transition: none;
+    }
   }
 </style>

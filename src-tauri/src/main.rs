@@ -291,6 +291,8 @@ fn main() {
             commands::export_write,
             commands::export_reveal,
             commands::import_begin,
+            commands::import_begin_zip,
+            commands::import_end,
             commands::import_read,
             commands::import_attach,
             commands::data_info,

@@ -32,6 +32,7 @@
   import ShortcutsHelp from './lib/components/ShortcutsHelp.svelte';
   import Welcome from './lib/components/Welcome.svelte';
   import SyncWelcome from './lib/ui/SyncWelcome.svelte';
+  import ImportIntro from './lib/ui/ImportIntro.svelte';
   import { initSync } from './lib/sync/entry.svelte';
   import SplitPane from './lib/components/SplitPane.svelte';
   import { split } from './lib/split.svelte';
@@ -98,7 +99,7 @@
   // The sheet that brings notes in from another app is read the first time it opens.
   let ImportNotesSheet = $state.raw<Component | null>(null);
   $effect(() => {
-    if (!ui.importNotes || ImportNotesSheet) return;
+    if (ui.importNotes === false || ImportNotesSheet) return;
     void import('./lib/sheets/ImportNotesSheet.svelte').then((m) => (ImportNotesSheet = m.default)).catch(ui.error);
   });
   // Its page the same way: loaded the first time it is shown.
@@ -526,6 +527,7 @@
 
 {#if !prefs.welcomed}<Welcome />{/if}
 <SyncWelcome />
+<ImportIntro />
 {#if ui.searchOpen}<SearchPalette />{/if}
 {#if ui.settingsOpen}<SettingsModal />{/if}
 {#if ui.shortcutsHelp}<ShortcutsHelp />{/if}
@@ -552,7 +554,7 @@
 {#if ui.inviteSheet}<InviteSheet pageId={ui.inviteSheet} />{/if}
 {#if ui.accountSheet}<AccountSheet />{/if}
 {#if ui.proSheet && ProSheet}<ProSheet />{/if}
-{#if ui.importNotes && ImportNotesSheet}<ImportNotesSheet />{/if}
+{#if ui.importNotes !== false && ImportNotesSheet}<ImportNotesSheet />{/if}
 {#if ui.newDatabase}<NewDatabaseSheet parentId={ui.newDatabase.parentId} onCreated={ui.newDatabase.onCreated} />{/if}
 {#if ui.formula}
   {@const f = ui.formula}

@@ -38,6 +38,16 @@ import type {
 export type { Chat, ChatMeta };
 import type { FilesTodo, IngestItem, OutRecord, OutText, SyncStatus, TextCommit, TextRead, TextTodo } from './sync/types';
 
+/** What an import found in the folder or zip chosen (import.rs). */
+export interface ImportFolder {
+  name: string;
+  files: { path: string; size: number }[];
+  /** The folder is an Obsidian vault (it has `.obsidian` in it). */
+  obsidian: boolean;
+  /** What a zip held that stayed in it: `unsafe`, `tooLarge`, `tooDeep` or `unreadable`. */
+  skipped: { path: string; reason: string }[];
+}
+
 export const api = {
   listPages: () => invoke<PageMeta[]>('list_pages'),
   getPage: (id: string) => invoke<Page>('get_page', { id }),
@@ -65,7 +75,11 @@ export const api = {
   exportWrite: (entries: ExportEntry[]) => invoke<void>('export_write', { entries }),
   exportReveal: () => invoke<void>('export_reveal'),
   /** Starts an import from a folder: its name, and every file in it (hidden ones left out) as paths from it. */
-  importBegin: (dir: string) => invoke<{ name: string; files: { path: string; size: number }[] }>('import_begin', { dir }),
+  importBegin: (dir: string) => invoke<ImportFolder>('import_begin', { dir }),
+  /** Starts an import from a Notion export's zip: unpacks it (zips inside it too, once) and lists what it held. */
+  importBeginZip: (path: string) => invoke<ImportFolder>('import_begin_zip', { path }),
+  /** Ends the import under way: an export being unpacked stops, and what was unpacked is removed. */
+  importEnd: () => invoke<void>('import_end'),
   /** The text of files in that folder, in order (null for one that can't be read or is too long to be a note). */
   importRead: (paths: string[]) => invoke<(string | null)[]>('import_read', { paths }),
   /** Copies a file of that folder (a picture a note shows) into the library. */

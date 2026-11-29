@@ -94,6 +94,13 @@ interface Stored {
   name: string;
   /** The welcome screen has been gone through (or this install predates it). */
   welcomed: boolean;
+  /**
+   * The one-time note about importing from Obsidian and Notion has been
+   * handled: closed, used, or never needed (the welcome screen offers import
+   * itself). Missing in saved preferences: someone who used the app before
+   * it existed, who sees it once.
+   */
+  importIntroduced: boolean;
   /** Split view: whether the side pane is open, what it shows, and its share of the width. */
   splitOpen: boolean;
   splitPageId: string | null;
@@ -167,6 +174,7 @@ const defaults: Stored = {
   syncWelcomed: {},
   name: '',
   welcomed: false,
+  importIntroduced: false,
   splitOpen: false,
   splitPageId: null,
   splitRatio: 0.5,
@@ -191,6 +199,8 @@ function read(): Stored {
       const stored = { ...defaults, ...parsed } as Stored;
       // Someone who used the app before the welcome screen existed doesn't get it now.
       if (!('welcomed' in parsed)) stored.welcomed = true;
+      // Saved before import from other apps existed: the note about it shows once (only once welcomed, see ImportIntro).
+      if (typeof stored.importIntroduced !== 'boolean') stored.importIntroduced = false;
       if (!ACCENTS.some((a) => a.key === stored.accent) && stored.accent !== 'custom') stored.accent = 'graphite';
       if (!PALETTES.some((p) => p.key === stored.palette) && stored.palette !== 'custom') stored.palette = 'default';
       if (!Array.isArray(stored.recentDbs)) stored.recentDbs = [];
@@ -258,6 +268,7 @@ class Prefs {
   syncWelcomed = $state.raw<Record<string, boolean>>(this.#initial.syncWelcomed);
   name = $state(this.#initial.name);
   welcomed = $state(this.#initial.welcomed);
+  importIntroduced = $state(this.#initial.importIntroduced);
   splitOpen = $state(this.#initial.splitOpen);
   splitPageId = $state<string | null>(this.#initial.splitPageId);
   splitRatio = $state(this.#initial.splitRatio);
@@ -312,6 +323,7 @@ class Prefs {
       syncWelcomed: this.syncWelcomed,
       name: this.name,
       welcomed: this.welcomed,
+      importIntroduced: this.importIntroduced,
       splitOpen: this.splitOpen,
       splitPageId: this.splitPageId,
       splitRatio: this.splitRatio,

@@ -2050,10 +2050,11 @@ class Databases {
    * names the columns, the first column becomes the title, and each other
    * column gets the type its values look like.
    */
-  async importText(name: string, text: string, opts: { parentId?: string | null; open?: boolean } = {}): Promise<PageMeta | null> {
+  async importText(name: string, text: string, opts: { parentId?: string | null; open?: boolean; quiet?: boolean } = {}): Promise<PageMeta | null> {
     const table = parseCsv(text);
     if (table.length < 1) {
-      ui.toast(t('database.import.noRows'));
+      // Quiet: the caller says what came in (an import of notes lists what it couldn't).
+      if (!opts.quiet) ui.toast(t('database.import.noRows'));
       return null;
     }
     const [header, ...body] = table;
@@ -2084,7 +2085,7 @@ class Databases {
       views: [{ id: 'table', name: VIEW_NAMES.table, type: 'table', config: {}, sortKey: 'a0' }],
     };
     const page = await this.create({ template, title: name, parentId: opts.parentId, open: opts.open, rows });
-    if (page) ui.toast(t('database.import.imported', { count: rows.length, name }));
+    if (page && !opts.quiet) ui.toast(t('database.import.imported', { count: rows.length, name }));
     return page;
   }
 

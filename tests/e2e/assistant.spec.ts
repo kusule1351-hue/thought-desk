@@ -882,7 +882,8 @@ test.describe('the panel', () => {
     const sheet = proSheet(page);
     await expect(sheet).toContainText('10 GB of encrypted sync');
     await expect(sheet).toContainText('Paid every month until you cancel');
-    await expect(sheet).toContainText('within 14 days');
+    await expect(sheet).toContainText('Cancel anytime in the app.');
+    await expect(sheet).toContainText('within 7 days for a full refund, subject to fair use');
     await expect(sheet).toContainText('18 or older');
     const go = sheet.getByRole('button', { name: 'Continue to Payment' });
     // The box starts empty, and the way on waits for it.

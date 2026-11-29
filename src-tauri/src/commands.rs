@@ -455,6 +455,19 @@ pub fn import_begin(import: State<Import>, dir: String) -> Result<ImportFolder> 
     import.begin(Path::new(&dir))
 }
 
+/// Starts an import from a Notion export still in its zip: unpacks it into a
+/// folder of its own (zips inside it too, once) and lists what it held.
+#[tauri::command(async)]
+pub fn import_begin_zip(import: State<Import>, path: String) -> Result<ImportFolder> {
+    import.begin_zip(Path::new(&path))
+}
+
+/// Ends the import under way: stops unpacking an export, and removes what was unpacked.
+#[tauri::command(async)]
+pub fn import_end(import: State<Import>) {
+    import.end();
+}
+
 /// The text of files in that folder (nothing for one that can't be read).
 #[tauri::command(async)]
 pub fn import_read(import: State<Import>, paths: Vec<String>) -> Result<Vec<Option<String>>> {

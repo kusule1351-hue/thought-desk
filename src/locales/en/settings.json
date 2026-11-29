@@ -450,7 +450,7 @@
     "exportButton": "Export…",
     "@exportButton": "Settings → Storage: button that exports every note to a folder",
     "import": "Import Notes",
-    "importHint": "From Obsidian, or any folder of Markdown notes. They arrive under one new page.",
+    "importHint": "From Obsidian, Notion, or a Markdown folder. They arrive under one new page.",
     "importButton": "Import…",
     "@importButton": "Settings → Storage: button that opens the window for importing notes from another app",
     "noteBackups": "Everything is stored in one SQLite file plus a files folder, in the folder above. About once a day Thought Desk copies the database to the backups folder, and keeps the last seven days and four older weeks. Files you've added aren't in the backups."
