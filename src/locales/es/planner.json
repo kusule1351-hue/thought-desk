@@ -138,22 +138,55 @@
       "one": "{count} tarjeta para estudiar",
       "other": "{count} tarjetas para estudiar"
     },
-    "freeDay": "Un día libre",
-    "freeDayText": "No hay clases ni eventos hoy.",
-    "dueSoon": "Próximas entregas",
-    "nothingDue": "Nada que entregar esta semana",
-    "nothingDueText": "Las tareas que vencen en los próximos 7 días aparecen aquí.",
-    "todosTitle": "Por hacer",
-    "openTodos": {
-      "one": "{count} abierta",
-      "other": "{count} abiertas"
+    "workload": "Carga de trabajo",
+    "workloadDue": {
+      "one": "tarea vence en los próximos 14 días",
+      "other": "tareas vencen en los próximos 14 días"
     },
-    "noTodos": "No hay pendientes abiertos",
-    "noTodosText": "Las casillas que escribas en cualquier página se reúnen aquí.",
-    "recentPages": "Páginas recientes",
-    "noPages": "Aún no hay páginas",
-    "noPagesText": "Las páginas que edites aparecen aquí.",
-    "recentFiles": "Archivos recientes"
+    "events": "Eventos",
+    "nAssignments": {
+      "one": "{count} tarea",
+      "other": "{count} tareas"
+    },
+    "nEvents": {
+      "one": "{count} evento",
+      "other": "{count} eventos"
+    },
+    "nothingThatDay": "Nada programado",
+    "graphTip": "{label}: {items}",
+    "finished": "Terminadas por semana",
+    "finishedThisWeek": {
+      "one": "tarea terminada esta semana",
+      "other": "tareas terminadas esta semana"
+    },
+    "nFinished": {
+      "=0": "ninguna terminada",
+      "one": "{count} terminada",
+      "other": "{count} terminadas"
+    },
+    "weekOf": "Semana del {date}",
+    "thisWeek": "Esta semana",
+    "cardsAhead": "Próximas tarjetas",
+    "cardsToday": {
+      "one": "tarjeta para estudiar hoy",
+      "other": "tarjetas para estudiar hoy"
+    },
+    "nCards": {
+      "=0": "ninguna tarjeta",
+      "one": "{count} tarjeta",
+      "other": "{count} tarjetas"
+    },
+    "nextUp": "Lo próximo",
+    "nothingNext": "Nada que entregar",
+    "nothingNextText": "Las tareas con fecha de entrega aparecen aquí, primero las más próximas.",
+    "workloadEmpty": "Dos semanas despejadas",
+    "workloadEmptyText": "Las tareas y los eventos de los próximos 14 días aparecen aquí.",
+    "finishedEmpty": "Aún no hay nada terminado",
+    "finishedEmptyText": "Las tareas que termines se cuentan aquí, semana a semana.",
+    "cardsClear": "Nada que estudiar esta semana",
+    "cardsClearText": "Ninguna tarjeta vence en los próximos 7 días.",
+    "cardsEmpty": "Aún no hay tarjetas",
+    "cardsEmptyText": "Las tarjetas que escribas en las páginas aparecen aquí cuando toque repasarlas."
   },
   "assignments": {
     "scopeLabel": "Mostrar",

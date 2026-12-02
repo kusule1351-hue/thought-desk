@@ -133,6 +133,30 @@ impl Db {
         Ok(out)
     }
 
+    /// How many studied cards in live pages come due on each of `days`
+    /// ("YYYY-MM-DD"), in the order given: Home's week-ahead graph. Only ids
+    /// and due dates are read.
+    pub fn card_schedule(&self, days: &[String]) -> Result<Vec<usize>> {
+        if days.len() > 31 {
+            return fail("Too many days");
+        }
+        for day in days {
+            check_date(&Some(day.clone()))?;
+        }
+        let (pages, reviews) = self.card_rows("card_ids")?;
+        let mut out = vec![0; days.len()];
+        for (page_id, raw) in pages {
+            let Ok(ids) = serde_json::from_str::<Vec<String>>(&raw) else { continue };
+            for id in ids {
+                let Some(review) = reviews.get(&(page_id.clone(), id)) else { continue };
+                if let Some(i) = days.iter().position(|d| *d == review.due) {
+                    out[i] += 1;
+                }
+            }
+        }
+        Ok(out)
+    }
+
     /// Every card in live pages that has something on its front.
     pub fn list_cards(&self) -> Result<Vec<Card>> {
         let titles = self.titles()?;
@@ -256,6 +280,11 @@ mod tests {
         assert_eq!(deck("2026-10-14"), Deck { page_id: page.id.clone(), count: 2, due: 0, fresh: 1, mastered: 0 });
         assert_eq!(deck("2026-10-15").due, 1);
         assert!(db.list_decks("soon").is_err());
+
+        // The week ahead: how many come due on each day asked about.
+        let days = ["2026-10-14", "2026-10-15", "2026-10-16"].map(String::from);
+        assert_eq!(db.card_schedule(&days).unwrap(), [0, 1, 0]);
+        assert!(db.card_schedule(&["soon".to_string()]).is_err());
 
         assert!(db.save_review(&page.id, "c1", &Review { ease: 9.0, ..review.clone() }).is_err());
         assert!(db.save_review(&page.id, "c1", &Review { due: "soon".into(), ..review.clone() }).is_err());

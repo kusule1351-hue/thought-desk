@@ -5,17 +5,31 @@ test('Home, capture, tags and backlinks', async ({ page }) => {
   const wait = (ms = 300) => page.waitForTimeout(ms);
   await open(page);
 
-  await test.step('starts on Home with to-dos rolled up from Study plan', async () => {
+  const home = page.locator('.home');
+
+  await test.step('starts on Home: three graphs and the three things due next', async () => {
     await expect(page.locator('h1.view-title')).toHaveText(/Good|Working/);
-    await expect(page.locator('.todo-text', { hasText: 'Redo practice exam' })).toBeVisible();
+    // To-dos written in pages (Study plan) are counted under the greeting.
+    await expect(home.locator('.view-sub')).toContainText('2 to-dos');
+    // A bar per day for two weeks, with what's late set apart before them.
+    const days = home.getByRole('list', { name: 'Workload Ahead' }).getByRole('listitem');
+    await expect(days).toHaveCount(15);
+    await expect(days.first()).toHaveAccessibleName('Overdue: 1 assignment');
+    await expect(days.nth(1)).toHaveAccessibleName('Today: 1 assignment');
+    // A bar per week for eight weeks; the sample's finished work is this week's.
+    const weeks = home.getByRole('list', { name: 'Finished per Week' }).getByRole('listitem');
+    await expect(weeks).toHaveCount(8);
+    await expect(weeks.last()).toHaveAccessibleName('This week: 3 finished');
+    // Today and the six days after.
+    await expect(home.getByRole('list', { name: 'Flashcards Ahead' }).getByRole('listitem')).toHaveCount(7);
+    await expect(home.locator('.a-row')).toHaveText([/Essay outline/, /Read chapter 4/, /Lab report: osmosis/]);
   });
 
-  await test.step('checking a to-do on Home checks it in its page', async () => {
-    const row = page.locator('.todo', { hasText: 'Redo practice exam' });
-    await row.locator('.box').click();
-    await expect(row).toHaveClass(/done/);
-    await page.click('.sidebar >> text=Study plan');
-    await expect(page.locator('.prose li[data-checked="true"]', { hasText: 'Redo practice exam' })).toBeVisible();
+  await test.step('finishing what is next brings up the one after, and counts it', async () => {
+    await home.locator('.a-row', { hasText: 'Essay outline' }).getByRole('checkbox').click();
+    await expect(home.locator('.a-row')).toHaveText([/Read chapter 4/, /Lab report: osmosis/, /Problem set 3/]);
+    await expect(home.getByRole('list', { name: 'Workload Ahead' }).getByRole('listitem')).toHaveCount(14);
+    await expect(home.getByRole('list', { name: 'Finished per Week' }).getByRole('listitem').last()).toHaveAccessibleName('This week: 4 finished');
   });
 
   await test.step('capturing a to-do creates Inbox', async () => {
@@ -23,7 +37,7 @@ test('Home, capture, tags and backlinks', async ({ page }) => {
     await page.fill('.capture-card textarea', 'Email the TA about lab');
     await page.keyboard.press('Enter');
     await expect(page.locator('.sidebar .row', { hasText: 'Inbox' })).toBeVisible();
-    await expect(page.locator('.todo-text', { hasText: 'Email the TA about lab' })).toBeVisible();
+    await expect(home.locator('.view-sub')).toContainText('3 to-dos');
   });
 
   await test.step('Ctrl+Shift+Space captures a note under Inbox', async () => {

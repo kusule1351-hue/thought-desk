@@ -768,6 +768,12 @@ pub fn list_cards(db: State<Db>) -> Result<Vec<Card>> {
     db.list_cards()
 }
 
+/// How many studied cards come due on each of `days` ("YYYY-MM-DD").
+#[tauri::command(async)]
+pub fn card_schedule(db: State<Db>, days: Vec<String>) -> Result<Vec<usize>> {
+    db.card_schedule(&days)
+}
+
 /// Each page's cards, counted for `today` ("YYYY-MM-DD").
 #[tauri::command(async)]
 pub fn list_decks(db: State<Db>, today: String) -> Result<Vec<Deck>> {

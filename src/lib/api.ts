@@ -160,6 +160,8 @@ export const api = {
   setReminders: (list: Reminder[]) => invoke<void>('set_reminders', { list }),
   listCards: () => invoke<Card[]>('list_cards'),
   listDecks: (today: string) => invoke<Deck[]>('list_decks', { today }),
+  /** How many studied cards come due on each of `days` ("YYYY-MM-DD"), in that order. */
+  cardSchedule: (days: string[]) => invoke<number[]>('card_schedule', { days }),
   saveReview: (pageId: string, cardId: string, review: CardReview) => invoke<void>('save_review', { pageId, cardId, review }),
   /** Undoes a card's only review (it's new again). */
   forgetReview: (pageId: string, cardId: string) => invoke<void>('forget_review', { pageId, cardId }),

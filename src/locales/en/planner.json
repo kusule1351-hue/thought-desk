@@ -232,28 +232,76 @@
       "other": "{count} flashcards to study"
     },
     "@flashcardsToStudy": "in the summary under Home's title; {count} is how many flashcards are due for review",
-    "freeDay": "A free day",
-    "@freeDay": "title of the empty Today section on Home",
-    "freeDayText": "No classes or events today.",
-    "dueSoon": "Due Soon",
-    "@dueSoon": "heading of Home's list of assignments due within a week",
-    "nothingDue": "Nothing due this week",
-    "nothingDueText": "Assignments due in the next 7 days show up here.",
-    "todosTitle": "To-dos",
-    "@todosTitle": "heading of Home's list of to-dos (checkbox items written in pages)",
-    "openTodos": {
-      "one": "{count} open",
-      "other": "{count} open"
+    "workload": "Workload Ahead",
+    "@workload": "heading of Home's graph of the next 14 days: one bar per day, for the assignments due that day and the events on it",
+    "workloadDue": {
+      "one": "assignment due in the next 14 days",
+      "other": "assignments due in the next 14 days"
     },
-    "@openTodos": "beside the To-dos heading on Home; {count} is how many to-dos aren't done",
-    "noTodos": "No open to-dos",
-    "noTodosText": "Checkboxes you write in any page collect here.",
-    "recentPages": "Recent Pages",
-    "@recentPages": "heading of Home's list of the pages edited last",
-    "noPages": "No pages yet",
-    "noPagesText": "Pages you edit show up here.",
-    "recentFiles": "Recent Files",
-    "@recentFiles": "heading of Home's list of the files added last"
+    "@workloadDue": "under the big number on Home's Workload graph; the number itself is shown above and not repeated here. It counts open assignments due today or in the 13 days after",
+    "events": "Events",
+    "@events": "legend of Home's Workload graph: the lighter part of a bar is calendar events",
+    "nAssignments": {
+      "one": "{count} assignment",
+      "other": "{count} assignments"
+    },
+    "@nAssignments": "in a bar's tooltip on Home's Workload graph; {count} is how many assignments are due that day, or are overdue (1 or more)",
+    "nEvents": {
+      "one": "{count} event",
+      "other": "{count} events"
+    },
+    "@nEvents": "in a bar's tooltip on Home's Workload graph; {count} is how many calendar events are on that day (1 or more)",
+    "nothingThatDay": "Nothing scheduled",
+    "@nothingThatDay": "in a bar's tooltip on Home's Workload graph, for a day with no assignments due and no events",
+    "graphTip": "{label}: {items}",
+    "@graphTip": "tooltip of a bar in Home's graphs; {label} names the day or week (“Today”, “Friday, December 4”, “Week of Nov 23”), {items} says what is counted there (“2 assignments · 1 event”)",
+    "finished": "Finished per Week",
+    "@finished": "heading of Home's graph of the last 8 weeks: one bar per week, for the assignments marked done in it",
+    "finishedThisWeek": {
+      "one": "assignment finished this week",
+      "other": "assignments finished this week"
+    },
+    "@finishedThisWeek": "under the big number on Home's Finished graph; the number itself is shown above and not repeated here",
+    "nFinished": {
+      "=0": "nothing finished",
+      "one": "{count} finished",
+      "other": "{count} finished"
+    },
+    "@nFinished": "in a bar's tooltip on Home's Finished graph, after the week's name; {count} is how many assignments were marked done that week",
+    "weekOf": "Week of {date}",
+    "@weekOf": "names a past week in a bar's tooltip on Home's Finished graph; {date} is the week's first day, like “Nov 23”",
+    "thisWeek": "This week",
+    "@thisWeek": "under the last bar of Home's Finished graph, and in its tooltip: the week that is going on now",
+    "cardsAhead": "Flashcards Ahead",
+    "@cardsAhead": "heading of Home's graph of the next 7 days: one bar per day, for the flashcards that come due on it",
+    "cardsToday": {
+      "one": "card to study today",
+      "other": "cards to study today"
+    },
+    "@cardsToday": "under the big number on Home's Flashcards graph; the number itself is shown above and not repeated here",
+    "nCards": {
+      "=0": "no cards",
+      "one": "{count} card",
+      "other": "{count} cards"
+    },
+    "@nCards": "in a bar's tooltip on Home's Flashcards graph, after the day's name; {count} is how many flashcards come due that day",
+    "nextUp": "Next Up",
+    "@nextUp": "heading of Home's short list of the three assignments due soonest",
+    "nothingNext": "Nothing due",
+    "@nothingNext": "title of Home's empty Next Up list",
+    "nothingNextText": "Assignments with a due date show up here, soonest first.",
+    "workloadEmpty": "Two clear weeks",
+    "@workloadEmpty": "shown in place of Home's Workload graph when nothing is due or scheduled in the next 14 days",
+    "workloadEmptyText": "Assignments and events in the next 14 days show up here.",
+    "finishedEmpty": "Nothing finished yet",
+    "@finishedEmpty": "shown in place of Home's Finished graph when no assignment was marked done in the last 8 weeks",
+    "finishedEmptyText": "Assignments you finish are counted here, week by week.",
+    "cardsClear": "Nothing to study this week",
+    "@cardsClear": "shown in place of Home's Flashcards graph when there are flashcards but none come due in the next 7 days",
+    "cardsClearText": "No cards come due in the next 7 days.",
+    "cardsEmpty": "No flashcards yet",
+    "@cardsEmpty": "shown in place of Home's Flashcards graph before any flashcard was written",
+    "cardsEmptyText": "Cards you write in pages show up here when they're due."
   },
   "assignments": {
     "scopeLabel": "Show",

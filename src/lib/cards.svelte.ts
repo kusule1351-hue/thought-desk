@@ -3,6 +3,7 @@
 import { untrack } from 'svelte';
 import { api } from './api';
 import { clock } from './clock.svelte';
+import { addDays } from './dates';
 import { t } from './i18n';
 import { isDue, schedule, type Grade } from './srs';
 import { store } from './store.svelte';
@@ -13,12 +14,16 @@ export type { Deck };
 
 /** New cards per study session, so a big new deck isn't one long sitting. */
 const NEW_PER_SESSION = 30;
+/** How many days after today Home's graph looks ahead. */
+const DAYS_AHEAD = 6;
 
 class Cards {
   // Only counts are kept: the cards themselves (their text) are read when a
   // study session starts, so thousands of cards cost nothing until then.
   #all = $state.raw<Deck[]>([]);
   loaded = $state(false);
+  /** Studied cards coming due on each of the days after today (tomorrow first). */
+  ahead = $state.raw<number[]>(Array(DAYS_AHEAD).fill(0));
 
   /** Pages with cards, most recently edited first (trashed ones drop out). */
   decks = $derived(
@@ -39,7 +44,8 @@ class Cards {
     try {
       window.dispatchEvent(new Event('td:flush'));
       await store.flush();
-      this.#all = await api.listDecks(clock.today);
+      const days = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(clock.today, i + 1));
+      [this.#all, this.ahead] = await Promise.all([api.listDecks(clock.today), api.cardSchedule(days)]);
       this.loaded = true;
     } catch (e) {
       ui.error(e);
