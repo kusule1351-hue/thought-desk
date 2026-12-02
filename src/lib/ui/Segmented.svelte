@@ -37,7 +37,11 @@
   .segmented {
     display: flex;
     flex: none;
-    padding: 2px;
+    /* A 32px control, like buttons and fields. The segments fill it less the
+       same whole number of real pixels on every side (app.css: --inset-2),
+       so the chosen one sits dead centre at any display scaling or zoom. */
+    height: var(--h-md);
+    padding: var(--inset-2);
     border-radius: var(--r-sm);
     background: var(--fill-2);
   }
@@ -46,10 +50,8 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    /* 28px segments + 2px padding = a 32px control, like buttons and fields;
-       concentric: the track's radius less its 2px padding. */
-    height: var(--h-sm);
     padding: 0 12px;
+    /* Concentric: the track's radius less its padding. */
     border-radius: var(--r-segment);
     font-size: var(--fs-ui);
     font-weight: var(--fw-500);

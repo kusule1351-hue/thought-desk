@@ -174,7 +174,15 @@
   /* The two nestings used everywhere: rows in a popover or menu with 4px
      padding, and segments in a segmented control with 2px padding. */
   --r-pop-item: max(0px, calc(var(--r-lg) - 4px));
-  --r-segment: max(0px, calc(var(--r-sm) - 2px));
+  --r-segment: max(0px, calc(var(--r-sm) - var(--inset-2)));
+  /* One real screen pixel, in CSS pixels (zoom.svelte.ts keeps it right for
+     the display's scaling and the zoom level), and the 2px gap between a
+     control and the knob or segment inside it, as whole real pixels. At 125%
+     scaling 2px is 2.5 real pixels, which the engine draws as 2 on one side
+     and 3 on the other, so the inner shape sits off centre. A shape inset by
+     --inset-2 from every edge of its parent sits dead centre at any scale. */
+  --dpx: 1px;
+  --inset-2: 2px;
   --corner: round;
   /* The window's own corners, for a sheet that stands in for a window
      (Settings). Windows 11 rounds every window 8px, in plain arcs. */
@@ -507,6 +515,12 @@
 @property --corner-shape {
   syntax: '*';
   inherits: false;
+}
+/* 2px in whole real pixels, a half rounding down (1.6px at 125%, never less than one pixel). */
+@supports (width: round(1px, 1px)) {
+  :root {
+    --inset-2: max(var(--dpx), round(nearest, 1.95px, var(--dpx)));
+  }
 }
 @supports (corner-shape: squircle) {
   :root {

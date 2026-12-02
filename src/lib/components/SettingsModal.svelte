@@ -1460,7 +1460,9 @@
   .stepper {
     display: flex;
     flex: none;
-    padding: 2px;
+    /* The buttons fill the track less --inset-2 on every side, as in Segmented. */
+    height: var(--h-md);
+    padding: var(--inset-2);
     border-radius: var(--r-sm);
     background: var(--fill-2);
   }
@@ -1468,7 +1470,6 @@
     display: inline-grid;
     place-items: center;
     width: 32px;
-    height: var(--h-sm);
     border-radius: var(--r-segment);
     color: var(--text-2);
     transition:

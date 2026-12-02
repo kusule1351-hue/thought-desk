@@ -53,7 +53,7 @@
       aria-label={t('library.controls.custom')}
       data-tip={t('library.controls.customColor')}
       onclick={() => onchange('custom')}
-    ><span class="dot round"></span></button>
+    ></button>
   {/if}
 </div>
 
@@ -101,25 +101,29 @@
     color: var(--text-2);
     box-shadow: none;
   }
-  /* A rainbow ring around the custom colour. */
+  /* A rainbow ring around the custom colour. The 12px dot and the 2px gap
+     around it are painted in the swatch's own background, so dot, gap and
+     ring share a centre at any zoom or display scale (a separate element
+     snaps to the pixel grid by itself and drifts). Each edge fades over one
+     real pixel, which is what smooths it. */
   .custom {
-    background: conic-gradient(
-      oklch(0.72 0.17 0),
-      oklch(0.72 0.17 60),
-      oklch(0.72 0.17 120),
-      oklch(0.72 0.17 180),
-      oklch(0.72 0.17 240),
-      oklch(0.72 0.17 300),
-      oklch(0.72 0.17 360)
-    );
-  }
-  .custom .dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    --corner-shape: round;
-    background: var(--sw);
-    box-shadow: 0 0 0 2px var(--bg-grouped);
+    --e: calc(var(--dpx) / 2);
+    background:
+      radial-gradient(
+        circle closest-side,
+        var(--sw) calc(6px - var(--e)),
+        var(--bg-grouped) calc(6px + var(--e)) calc(8px - var(--e)),
+        transparent calc(8px + var(--e))
+      ),
+      conic-gradient(
+        oklch(0.72 0.17 0),
+        oklch(0.72 0.17 60),
+        oklch(0.72 0.17 120),
+        oklch(0.72 0.17 180),
+        oklch(0.72 0.17 240),
+        oklch(0.72 0.17 300),
+        oklch(0.72 0.17 360)
+      );
   }
   .auto.on {
     outline-color: var(--text-3);

@@ -7,22 +7,34 @@
 </button>
 
 <style>
+  /* The track is a whole number of real pixels each way and the knob is inset
+     by the same whole number on every side (app.css: --dpx, --inset-2), so
+     the two share a centre at any display scaling or zoom. The knob moves by
+     its left edge, not a transform, so it ends that far from the right edge too. */
   .switch {
+    --w: 40px;
+    --h: var(--h-xs);
     position: relative;
     flex: none;
-    width: 40px;
-    height: var(--h-xs);
+    width: var(--w);
+    height: var(--h);
     border-radius: var(--r-full);
     --corner-shape: round;
     background: var(--fill-3);
     transition: background-color var(--dur) var(--ease);
   }
+  @supports (width: round(1px, 1px)) {
+    .switch {
+      --w: round(nearest, 40px, var(--dpx));
+      --h: round(nearest, var(--h-xs), var(--dpx));
+    }
+  }
   .knob {
     position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 20px;
-    height: 20px;
+    top: var(--inset-2);
+    bottom: var(--inset-2);
+    left: var(--inset-2);
+    aspect-ratio: 1;
     border-radius: 50%;
     --corner-shape: round;
     background: #ffffff;
@@ -31,14 +43,14 @@
       0 2px 4px rgba(0, 0, 0, 0.15),
       0 1px 1px rgba(0, 0, 0, 0.06);
     transition:
-      transform var(--dur-slow) var(--spring),
+      left var(--dur-slow) var(--spring),
       background-color var(--dur) var(--ease);
   }
   .switch.on {
     background: var(--accent);
   }
   .switch.on .knob {
-    transform: translateX(16px);
+    left: calc(var(--inset-2) + var(--w) - var(--h));
     background: var(--on-accent);
   }
 </style>
