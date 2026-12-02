@@ -85,27 +85,28 @@
   --fw-650: 650;
   --fw-700: 700;
 
-  /* Grayscale, on a warm off-white page. Text follows Apple's label
-     hierarchy; the grays lean a touch warm so they sit on the page instead of
-     looking blue against it. The fills, hairline and shadows below are black
-     at low alpha, so over these surfaces they come out warm too.
-     Contrast on --bg: text 15.6:1, text-2 5.2:1 (4.9:1 on the sidebar),
-     text-3 4.1:1 (hints and captions, as before). */
-  --bg: #f8f6f0;
-  --bg-sidebar: #f1eee7;
-  --bg-elevated: #fdfcf9;
-  --bg-grouped: #f0ede6;
+  /* Grayscale, on Apple's neutral off-white page (#f5f5f7). Text follows
+     Apple's label hierarchy; the grays carry the page's own faint cool cast
+     (blue two steps above red and green), so nothing reads warm or yellow
+     against it. The fills, hairline and shadows below are black at low alpha.
+     Contrast on --bg: text 15.5:1, text-2 6.5:1, text-3 4.9:1, text-4 3.3:1.
+     text-3 keeps WCAG AA for text (4.5:1) and text-4 the 3:1 for large text
+     and marks on every surface below, the darkest (--bg-grouped) included. */
+  --bg: #f5f5f7;
+  --bg-sidebar: #eeeef1;
+  --bg-elevated: #ffffff;
+  --bg-grouped: #ececef;
   --material: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
   --material-strong: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
 
   --text: #1d1d1f;
-  --text-2: #6a675f;
-  --text-3: #7c786f;
-  --text-4: #c4bfb5;
-  --text-sidebar: #2c2b28;
+  --text-2: #58585d;
+  --text-3: #6a6a6f;
+  --text-4: #87878c;
+  --text-sidebar: #2c2c2e;
 
-  --separator: #e3dfd6;
-  --separator-strong: #cfcac0;
+  --separator: #e2e2e6;
+  --separator-strong: #cdcdd2;
   --hairline: rgba(0, 0, 0, 0.08);
 
   --fill: rgba(0, 0, 0, 0.04);
@@ -219,7 +220,9 @@
      lift above it in Apple's elevated dark gray (#2c2c2e), and raised
      controls a step lighter again (the mix below). Text steps are lifted to
      keep the contrast they had on black. On --bg: text 15.6:1, text-2 7.2:1,
-     text-3 4.5:1 (5.9:1 and 3.7:1 on --bg-elevated). */
+     text-3 5.5:1, text-4 3.8:1. text-3 keeps WCAG AA for text (4.5:1) and
+     text-4 the 3:1 for large text and marks on every surface below, the
+     lightest (--bg-elevated) included. */
   --bg: #1c1c1e;
   --bg-sidebar: #232325;
   --bg-elevated: #2c2c2e;
@@ -229,8 +232,8 @@
 
   --text: #f5f5f7;
   --text-2: #a8a8ad;
-  --text-3: #838388;
-  --text-4: #5a5a5e;
+  --text-3: #929298;
+  --text-4: #76767d;
   --text-sidebar: #e5e5ea;
 
   --separator: #333336;

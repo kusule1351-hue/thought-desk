@@ -125,8 +125,8 @@
     // Read the theme's background once the new attributes are applied (the
     // body's resolved colour, which works for hex and oklch() themes alike).
     requestAnimationFrame(() => {
-      // Falls back to the default theme's page (#1c1c1e dark, #f8f6f0 light).
-      const rgb = cssToRgb(getComputedStyle(document.body).backgroundColor) ?? (dark ? [28 / 255, 28 / 255, 30 / 255] : [248 / 255, 246 / 255, 240 / 255]);
+      // Falls back to the default theme's page (#1c1c1e dark, #f5f5f7 light).
+      const rgb = cssToRgb(getComputedStyle(document.body).backgroundColor) ?? (dark ? [28 / 255, 28 / 255, 30 / 255] : [245 / 255, 245 / 255, 247 / 255]);
       const [r, g, b] = rgb.map((v) => Math.round(v * 255));
       void webviewWin.setBackgroundColor([r, g, b, 255]).catch(() => {});
     });

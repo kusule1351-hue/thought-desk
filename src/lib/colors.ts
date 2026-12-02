@@ -40,7 +40,7 @@ export function nextColor(taken: string[]): ColorKey {
 /** Colour themes: surfaces and text for the whole app (see app.css). The
  * preview colours here only draw the little pictures in Settings. */
 export const PALETTES = [
-  { key: 'default', label: t('settings.palettes.default'), light: ['#f8f6f0', '#f1eee7', '#1d1d1f'], dark: ['#1c1c1e', '#232325', '#f5f5f7'] },
+  { key: 'default', label: t('settings.palettes.default'), light: ['#f5f5f7', '#eeeef1', '#1d1d1f'], dark: ['#1c1c1e', '#232325', '#f5f5f7'] },
   { key: 'paper', label: t('settings.palettes.paper'), light: ['#fbf8f3', '#f3eee5', '#2b2620'], dark: ['#1a1814', '#211e19', '#f2ece2'] },
   { key: 'slate', label: t('settings.palettes.slate'), light: ['#f8fafc', '#eef2f7', '#1b2333'], dark: ['#0e131b', '#121923', '#e7ecf4'] },
   { key: 'sage', label: t('settings.palettes.sage'), light: ['#f8faf6', '#edf2e9', '#1e291d'], dark: ['#101510', '#141a14', '#e8efe5'] },

@@ -465,9 +465,9 @@
   }
   /* The default theme's own colours (app.css), a step stronger so they read this small. */
   .half.light {
-    background: #f8f6f0;
-    --ink: #d5d0c6;
-    --side: #edeae2;
+    background: #f5f5f7;
+    --ink: #d0d0d5;
+    --side: #e9e9ed;
   }
   .half.dark {
     background: #1c1c1e;
