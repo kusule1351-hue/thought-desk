@@ -64,6 +64,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--text-4);
     color: var(--bg);
   }

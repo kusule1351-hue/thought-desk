@@ -161,7 +161,8 @@
     width: 100%;
     min-height: 40px;
     padding: 6px 8px;
-    border-radius: var(--r-sm);
+    /* Concentric: the popover's radius less the list's 4px padding. */
+    border-radius: var(--r-pop-item);
     text-align: left;
   }
   .row.selected {

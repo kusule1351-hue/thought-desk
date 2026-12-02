@@ -74,6 +74,7 @@
     width: var(--h-xs);
     height: var(--h-xs);
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--sw);
     box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
     transition: transform var(--dur-fast) var(--ease);
@@ -116,6 +117,7 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--sw);
     box-shadow: 0 0 0 2px var(--bg-grouped);
   }

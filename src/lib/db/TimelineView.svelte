@@ -684,7 +684,7 @@
     display: flex;
     align-items: center;
     min-width: 6px;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     background: color-mix(in srgb, var(--tint, var(--accent)) 18%, var(--bg));
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--tint, var(--accent)) 45%, transparent),
@@ -774,7 +774,7 @@
     position: absolute;
     top: 6px;
     height: calc(var(--row-h) - 12px);
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent);
     background: color-mix(in srgb, var(--accent) 6%, transparent);
     pointer-events: none;

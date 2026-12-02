@@ -308,7 +308,8 @@
     place-items: center;
     height: 124px;
     margin: 6px 6px 0;
-    border-radius: calc(var(--r-lg) - 4px);
+    /* Concentric: the card's radius less the thumbnail's 6px inset. */
+    border-radius: max(0px, calc(var(--r-lg) - 6px));
     overflow: hidden;
   }
   .thumb.image :global(.tile) {

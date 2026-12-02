@@ -63,7 +63,7 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    /* 36px bar − 4px padding = 28px buttons; 10px − 4px = 6px corners. */
+    /* Buttons are concentric: the bar's radius less its 4px padding. */
     height: 36px;
     padding: 0 4px;
     border-radius: var(--r-md);
@@ -80,7 +80,7 @@
     place-items: center;
     width: var(--h-sm);
     height: var(--h-sm);
-    border-radius: var(--r-xs);
+    border-radius: max(0px, calc(var(--r-md) - 4px));
     color: var(--text-2);
     transition:
       background-color var(--dur-fast) var(--ease),

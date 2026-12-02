@@ -402,6 +402,7 @@
     height: 12px;
     margin: 0 4px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--c);
   }
   .title {

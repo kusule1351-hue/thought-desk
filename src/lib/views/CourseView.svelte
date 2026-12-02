@@ -345,6 +345,7 @@
     height: 14px;
     margin: 0 12px 4px 2px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--c);
     vertical-align: middle;
   }

@@ -291,7 +291,8 @@
   .opt-row {
     display: flex;
     align-items: center;
-    border-radius: var(--r-sm);
+    /* Concentric: the popover's radius less its 4px padding. */
+    border-radius: var(--r-pop-item);
   }
   .opt-row.active {
     background: var(--fill-2);
@@ -314,7 +315,8 @@
     width: 24px;
     height: 24px;
     margin-right: 2px;
-    border-radius: var(--r-xs);
+    /* Concentric: the row's radius less its 2px gap. */
+    border-radius: max(0px, calc(var(--r-pop-item) - 2px));
     color: var(--text-3);
     opacity: 0;
   }

@@ -1093,7 +1093,8 @@
     border: 3px solid transparent;
     background-color: color-mix(in srgb, var(--text-3) 45%, transparent);
     background-clip: content-box;
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
   }
   .rail:hover::-webkit-scrollbar-thumb {
     background-color: var(--text-3);
@@ -1241,7 +1242,7 @@
     flex: none;
     width: 14px;
     height: 14px;
-    border-radius: 4px;
+    border-radius: var(--r-2xs);
     box-shadow: inset 0 0 0 1.5px var(--text-4);
     background: center / 11px no-repeat;
     opacity: 0;

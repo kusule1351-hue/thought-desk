@@ -50,7 +50,8 @@
     align-items: center;
     height: var(--h-xs);
     padding: 0 2px 0 10px;
-    border-radius: 12px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: color-mix(in srgb, var(--c) 14%, transparent);
     color: color-mix(in srgb, var(--c) 72%, var(--text));
     font-size: var(--fs-ui);
@@ -64,13 +65,14 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-  /* 24px pill − 2px inset = a 20px button with 10px corners. */
+  /* A 20px round button inset in the pill. */
   .tag-x {
     display: grid;
     place-items: center;
     width: 20px;
     height: 20px;
-    border-radius: 10px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     opacity: 0.55;
     transition:
       opacity var(--dur-fast) var(--ease),
@@ -86,7 +88,8 @@
     gap: 6px;
     height: var(--h-xs);
     padding: 0 10px;
-    border-radius: 12px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     box-shadow: inset 0 0 0 1px var(--separator-strong);
     font-size: var(--fs-ui);
     color: var(--text-3);

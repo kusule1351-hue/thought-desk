@@ -153,6 +153,7 @@
     height: 96px;
     margin: 0 auto 18px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--fill);
     color: var(--text);
   }

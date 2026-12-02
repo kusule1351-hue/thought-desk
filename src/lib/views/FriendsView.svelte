@@ -227,6 +227,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--c-green);
     box-shadow: 0 0 0 2px var(--bg-grouped);
   }

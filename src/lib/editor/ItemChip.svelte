@@ -122,7 +122,7 @@
     gap: 0.28em;
     padding: 0 0.15em;
     margin: 0 -0.05em;
-    border-radius: 4px;
+    border-radius: var(--r-2xs);
     color: var(--text);
     white-space: nowrap;
     cursor: default;
@@ -183,7 +183,7 @@
   .file {
     padding: 0.08em 0.4em;
     line-height: 1.35;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     background: var(--fill);
   }
   .assignment:hover,

@@ -363,7 +363,8 @@
     width: 100%;
     min-height: 30px;
     padding: 2px 8px;
-    border-radius: var(--r-xs);
+    /* Concentric: the list's radius less its 2px padding. */
+    border-radius: max(0px, calc(var(--r-sm) - 2px));
     text-align: left;
   }
   .suggest button.on {

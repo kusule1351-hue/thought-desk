@@ -85,22 +85,27 @@
   --fw-650: 650;
   --fw-700: 700;
 
-  /* Grayscale. Text follows Apple's label hierarchy. */
-  --bg: #ffffff;
-  --bg-sidebar: #f6f6f7;
-  --bg-elevated: #ffffff;
-  --bg-grouped: #f5f5f7;
+  /* Grayscale, on a warm off-white page. Text follows Apple's label
+     hierarchy; the grays lean a touch warm so they sit on the page instead of
+     looking blue against it. The fills, hairline and shadows below are black
+     at low alpha, so over these surfaces they come out warm too.
+     Contrast on --bg: text 15.6:1, text-2 5.2:1 (4.9:1 on the sidebar),
+     text-3 4.1:1 (hints and captions, as before). */
+  --bg: #f8f6f0;
+  --bg-sidebar: #f1eee7;
+  --bg-elevated: #fdfcf9;
+  --bg-grouped: #f0ede6;
   --material: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
   --material-strong: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
 
   --text: #1d1d1f;
-  --text-2: #6e6e73;
-  --text-3: #808085;
-  --text-4: #c7c7cc;
-  --text-sidebar: #2c2c2e;
+  --text-2: #6a675f;
+  --text-3: #7c786f;
+  --text-4: #c4bfb5;
+  --text-sidebar: #2c2b28;
 
-  --separator: #e8e8ed;
-  --separator-strong: #d2d2d7;
+  --separator: #e3dfd6;
+  --separator-strong: #cfcac0;
   --hairline: rgba(0, 0, 0, 0.08);
 
   --fill: rgba(0, 0, 0, 0.04);
@@ -150,16 +155,27 @@
   --check: var(--check-white);
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E");
 
-  /* Shape, on a 2px scale. Nested corners are concentric: an inner radius
-     is the outer one minus the padding between them (a 12px popover with
-     4px padding holds 8px rows; an 8px segmented control with 2px padding
-     holds 6px segments). */
+  /* Shape. One radius scale for every rounded surface; components use these
+     tokens rather than their own numbers. These are plain round arcs; where
+     the engine can draw continuous (G2, squircle) corners, the @supports
+     block below turns them on and tunes the scale (see "Continuous corners").
+     Nested corners are concentric: an inner radius is the outer one minus
+     the gap between them, never below 0, e.g. max(0px, calc(var(--r-lg) - 4px)).
+     Pills and circles (--r-full, 50%) stay true arcs: they set
+     --corner-shape: round beside the radius (or carry class="round"). */
+  --r-2xs: 4px;
   --r-xs: 6px;
   --r-sm: 8px;
   --r-md: 10px;
   --r-lg: 12px;
   --r-xl: 16px;
-  --corner: superellipse(1.6);
+  --r-2xl: 20px;
+  --r-full: 9999px;
+  /* The two nestings used everywhere: rows in a popover or menu with 4px
+     padding, and segments in a segmented control with 2px padding. */
+  --r-pop-item: max(0px, calc(var(--r-lg) - 4px));
+  --r-segment: max(0px, calc(var(--r-sm) - 2px));
+  --corner: round;
   /* The window's own corners, for a sheet that stands in for a window
      (Settings). Windows 11 rounds every window 8px, in plain arcs. */
   --r-window: 8px;
@@ -191,21 +207,26 @@
   --fw-650: 615;
   --fw-700: 670;
 
-  --bg: #000000;
-  --bg-sidebar: #0f0f10;
-  --bg-elevated: #1c1c1e;
-  --bg-grouped: #161618;
+  /* A soft charcoal page rather than pure black; sheets, menus and cards
+     lift above it in Apple's elevated dark gray (#2c2c2e), and raised
+     controls a step lighter again (the mix below). Text steps are lifted to
+     keep the contrast they had on black. On --bg: text 15.6:1, text-2 7.2:1,
+     text-3 4.5:1 (5.9:1 and 3.7:1 on --bg-elevated). */
+  --bg: #1c1c1e;
+  --bg-sidebar: #232325;
+  --bg-elevated: #2c2c2e;
+  --bg-grouped: #262628;
   --material: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
   --material-strong: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
 
   --text: #f5f5f7;
-  --text-2: #a1a1a6;
-  --text-3: #6e6e73;
-  --text-4: #48484a;
+  --text-2: #a8a8ad;
+  --text-3: #838388;
+  --text-4: #5a5a5e;
   --text-sidebar: #e5e5ea;
 
-  --separator: #1f1f22;
-  --separator-strong: #38383a;
+  --separator: #333336;
+  --separator-strong: #464649;
   --hairline: rgba(255, 255, 255, 0.1);
 
   --fill: rgba(255, 255, 255, 0.06);
@@ -470,17 +491,48 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  /* Continuous (squircle) corners everywhere, like Apple's; opt out with .round. */
-  corner-shape: var(--corner);
+}
+
+/* Continuous corners. Every rounded box gets continuous (G2) corners, the
+   squircle Apple draws, where the engine has corner-shape (Chromium 139+,
+   so WebView2 on Windows); elsewhere the same tokens stay plain arcs. A
+   squircle hugs its corner more tightly than an arc of the same radius, so
+   the scale grows by about a quarter here to keep the same visual weight;
+   concentric nestings follow, being calc()s of these tokens. Background,
+   border, box-shadow, outline (focus rings) and overflow clipping all follow
+   the shape.
+   An element opts back into plain arcs with --corner-shape: round (pills and
+   circles, whose ends must stay semicircles) or class="round". The property
+   doesn't inherit, so the children of a pill keep their squircles. */
+@property --corner-shape {
+  syntax: '*';
+  inherits: false;
+}
+@supports (corner-shape: squircle) {
+  :root {
+    --corner: squircle;
+    --r-2xs: 5px;
+    --r-xs: 8px;
+    --r-sm: 10px;
+    --r-md: 12px;
+    --r-lg: 15px;
+    --r-xl: 20px;
+    --r-2xl: 25px;
+  }
+  *,
+  *::before,
+  *::after {
+    corner-shape: var(--corner-shape, var(--corner));
+  }
 }
 .round,
 .round::before,
 .round::after {
-  corner-shape: round;
+  --corner-shape: round;
 }
-/* A sheet that stands in for a window (Modal: windowCorners) has the window's own corner shape. */
+/* A sheet that stands in for a window (Modal: windowCorners) has the window's own corners. */
 .window-corners {
-  corner-shape: var(--window-corner);
+  --corner-shape: var(--window-corner);
 }
 
 html,
@@ -514,7 +566,6 @@ button {
   cursor: default;
   -webkit-user-select: none;
   user-select: none;
-  corner-shape: var(--corner);
 }
 
 input,
@@ -554,7 +605,6 @@ kbd {
   height: 20px;
   padding: 0 6px;
   border-radius: var(--r-xs);
-  corner-shape: var(--corner);
   background: var(--fill);
   font-family: var(--font-ui);
   font-size: var(--fs-caption);
@@ -598,7 +648,6 @@ kbd {
   -webkit-backdrop-filter: blur(28px) saturate(0.2);
   backdrop-filter: blur(28px) saturate(0.2);
   border-radius: var(--r-lg);
-  corner-shape: var(--corner);
   box-shadow: var(--shadow-pop);
 }
 
@@ -937,7 +986,7 @@ input[type='time']::-webkit-calendar-picker-indicator {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  corner-shape: round;
+  --corner-shape: round;
   background: var(--dot, var(--c-gray));
 }
 
@@ -948,8 +997,8 @@ input[type='time']::-webkit-calendar-picker-indicator {
   gap: 6px;
   height: var(--h-sm);
   padding: 0 12px;
-  border-radius: 14px;
-  corner-shape: round;
+  border-radius: var(--r-full);
+  --corner-shape: round;
   background: var(--fill);
   font-size: var(--fs-ui);
   font-weight: var(--fw-500);
@@ -1181,7 +1230,7 @@ html.printing .prose > :is(ul, ol) > li {
 .prose mark {
   background: var(--mark);
   color: inherit;
-  border-radius: 4px;
+  border-radius: var(--r-2xs);
   padding: 0.1em 0.2em;
   margin: 0 -0.05em;
   box-decoration-break: clone;
@@ -1202,7 +1251,7 @@ html.printing .prose > :is(ul, ol) > li {
   top: -1.35em;
   left: -1px;
   padding: 0.1em 0.4em;
-  border-radius: 4px 4px 4px 0;
+  border-radius: var(--r-2xs) var(--r-2xs) var(--r-2xs) 0;
   font-family: var(--font-ui, inherit);
   font-size: 11px;
   font-style: normal;
@@ -1286,8 +1335,7 @@ html.printing .prose > :is(ul, ol) > li {
   font-size: 0.85em;
   letter-spacing: 0;
   background: var(--fill-2);
-  border-radius: 5px;
-  corner-shape: var(--corner);
+  border-radius: var(--r-2xs);
   padding: 0.18em 0.38em;
   box-decoration-break: clone;
 }
@@ -1297,7 +1345,6 @@ html.printing .prose > :is(ul, ol) > li {
   padding: 16px 20px;
   background: var(--code-bg);
   border-radius: var(--r-md);
-  corner-shape: var(--corner);
   font-family: var(--font-mono);
   font-size: 0.875em;
   line-height: 1.6;
@@ -1371,7 +1418,7 @@ html.printing .prose > :is(ul, ol) > li {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  corner-shape: round;
+  --corner-shape: round;
   background: currentColor;
 }
 .prose ul:not([data-type='taskList']) ul > li::before {
@@ -1456,8 +1503,7 @@ html.printing .prose > :is(ul, ol) > li {
   width: 16px;
   height: 16px;
   margin: 0;
-  border-radius: 4px;
-  corner-shape: var(--corner);
+  border-radius: var(--r-2xs);
   box-shadow: inset 0 0 0 1.5px var(--text-3);
   background: transparent;
   cursor: default;
@@ -1543,7 +1589,6 @@ html.printing .prose > :is(ul, ol) > li {
   margin: 6px 0;
   border: 1px solid var(--hairline);
   border-radius: var(--r-md);
-  corner-shape: var(--corner);
   overflow: hidden;
   background: var(--bg);
 }
@@ -1597,7 +1642,6 @@ html.printing .prose > :is(ul, ol) > li {
   padding: 14px 18px 14px 14px;
   background: var(--callout-bg);
   border-radius: var(--r-md);
-  corner-shape: var(--corner);
 }
  /* Math: inline formulas and display blocks (KaTeX). */
 .prose .math-inline {
@@ -1689,7 +1733,8 @@ html.printing .prose > :is(ul, ol) > li {
   max-width: 260px;
   height: 32px;
   padding: 0 14px 0 10px;
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  --corner-shape: round;
   background: var(--bg-elevated);
   color: var(--text);
   font: var(--fw-500) 13px/1 var(--font-ui);
@@ -1740,7 +1785,6 @@ html.printing .prose > :is(ul, ol) > li {
   max-width: 100%;
   height: auto;
   border-radius: var(--r-sm);
-  corner-shape: var(--corner);
 }
 .prose [data-resize-container] {
   margin: 10px 0;
@@ -1775,7 +1819,6 @@ html.printing .prose > :is(ul, ol) > li {
   margin: 10px 0;
   padding: 10px 12px 10px 16px;
   border-radius: var(--r-md);
-  corner-shape: var(--corner);
   background: var(--fill);
   color: var(--text-2);
   font-family: var(--font-ui);
@@ -1806,7 +1849,6 @@ html.printing .prose > :is(ul, ol) > li {
   margin: 0;
   border: 1px solid var(--separator-strong);
   border-radius: var(--r-sm);
-  corner-shape: var(--corner);
 }
 .prose td,
 .prose th {
@@ -1831,11 +1873,12 @@ html.printing .prose > :is(ul, ol) > li {
   background: var(--fill);
   border-bottom-color: var(--separator-strong);
 }
+/* Concentric with the table's frame: its radius less the 1px border. */
 .prose tr:first-child > :first-child {
-  border-top-left-radius: calc(var(--r-sm) - 1px);
+  border-top-left-radius: max(0px, calc(var(--r-sm) - 1px));
 }
 .prose tr:first-child > :last-child {
-  border-top-right-radius: calc(var(--r-sm) - 1px);
+  border-top-right-radius: max(0px, calc(var(--r-sm) - 1px));
 }
 .prose td > p,
 .prose th > p {
@@ -1969,7 +2012,7 @@ html.printing .prose > :is(ul, ol) > li {
 /* The "/" or "@" being typed while a suggestion menu is open. */
 .prose .suggestion {
   background: var(--fill-2);
-  border-radius: 4px;
+  border-radius: var(--r-2xs);
   padding: 0 1px;
 }
 
@@ -2049,7 +2092,7 @@ html.printing .prose > :is(ul, ol) > li {
   max-width: 100%;
   height: 20px;
   padding: 0 7px;
-  border-radius: 5px;
+  border-radius: var(--r-2xs);
   font-size: var(--fs-footnote);
   font-weight: var(--fw-500);
   line-height: 20px;
@@ -2065,8 +2108,8 @@ html.printing .prose > :is(ul, ol) > li {
 }
 /* Status: a rounded pill led by a dot. */
 .pill.status {
-  border-radius: 10px;
-  corner-shape: round;
+  border-radius: var(--r-full);
+  --corner-shape: round;
   padding-left: 6px;
 }
 .pill.status::before {
@@ -2075,7 +2118,7 @@ html.printing .prose > :is(ul, ol) > li {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  corner-shape: round;
+  --corner-shape: round;
   background: var(--pill, var(--c-gray));
 }
 .pill > span {
@@ -2090,7 +2133,7 @@ html.printing .prose > :is(ul, ol) > li {
   width: 100%;
   min-height: var(--h-sm);
   padding: 0 8px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-pop-item);
   font-size: var(--fs-body-ui);
   color: var(--text);
   text-align: left;

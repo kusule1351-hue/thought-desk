@@ -37,9 +37,17 @@
   --mono: 'Cascadia Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
   --wrap: 1120px;
   --gutter: 24px;
-  --r-md: 12px;
-  --r-lg: 18px;
-  --r-xl: 28px;
+  /* Corners, as in the app: continuous (squircle) where the browser draws
+     them, plain arcs elsewhere. Every radius is a length times --corner-k,
+     which grows by a quarter for squircles (they hug the corner more tightly
+     than an arc of the same radius). Pills stay true arcs (corner-shape: round). */
+  --corner-k: 1;
+  --r-xs: calc(5px * var(--corner-k));
+  --r-sm: calc(6px * var(--corner-k));
+  --r-md: calc(12px * var(--corner-k));
+  --r-lg: calc(18px * var(--corner-k));
+  --r-xl: calc(28px * var(--corner-k));
+  --r-full: 9999px;
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
   color-scheme: light dark;
@@ -72,6 +80,18 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+/* Continuous (G2) corners where the browser has corner-shape (Chromium 139+);
+   elsewhere the same radii are plain arcs. */
+@supports (corner-shape: squircle) {
+  :root {
+    --corner-k: 1.25;
+  }
+  *,
+  *::before,
+  *::after {
+    corner-shape: squircle;
+  }
 }
 html {
   -webkit-text-size-adjust: 100%;
@@ -120,14 +140,14 @@ kbd,
 code {
   font: 500 0.86em var(--mono);
   padding: 1px 6px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   background: var(--fill-2);
   white-space: nowrap;
 }
 :focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
 }
 .wrap {
   max-width: var(--wrap);
@@ -140,7 +160,8 @@ code {
   top: -64px;
   z-index: 20;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  corner-shape: round;
   background: var(--ink);
   color: var(--on-ink);
   font-weight: 600;
@@ -193,7 +214,8 @@ code {
   gap: 8px;
   height: 48px;
   padding: 0 24px;
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  corner-shape: round;
   background: var(--ink);
   color: var(--on-ink);
   font: 600 16px/1 var(--font);
@@ -274,7 +296,8 @@ code {
   display: inline-flex;
   align-items: center;
   padding: 7px 11px;
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  corner-shape: round;
   font-size: 14px;
   font-weight: 500;
   color: var(--text-2);
@@ -316,7 +339,8 @@ code {
   align-items: center;
   gap: 10px;
   padding: 5px 10px 5px 5px;
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  corner-shape: round;
   background: var(--fill);
   font-size: 14px;
   font-weight: 550;
@@ -332,7 +356,8 @@ code {
 }
 .eyebrow .new {
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  corner-shape: round;
   background: var(--ink);
   color: var(--on-ink);
   font-size: 12px;
@@ -382,7 +407,7 @@ code {
 /* A window: a picture of the app with the shadow of one. */
 .window {
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   overflow: hidden;
   background: var(--bg-2);
   box-shadow: var(--shadow-window);
@@ -398,12 +423,12 @@ code {
 }
 .stage-panel {
   padding: clamp(14px, 4.6vw, 64px) clamp(14px, 4.6vw, 64px) 0;
-  border-radius: clamp(20px, 3.2vw, 40px);
+  border-radius: calc(clamp(20px, 3.2vw, 40px) * var(--corner-k));
   background: linear-gradient(180deg, var(--bg-2), var(--bg-3));
   overflow: hidden;
 }
 .stage .window {
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--r-md) var(--r-md) 0 0;
 }
 
 /* ----------------------------------------------------------------- facts */
@@ -482,7 +507,7 @@ code {
 .band {
   margin: 0 clamp(8px, 1.8vw, 24px);
   padding: 120px 0;
-  border-radius: clamp(24px, 3.4vw, 44px);
+  border-radius: calc(clamp(24px, 3.4vw, 44px) * var(--corner-k));
 }
 .band.soft {
   background: var(--bg-2);
@@ -540,7 +565,7 @@ code {
 .peek {
   height: 300px;
   margin: 32px 0 0 36px;
-  border-radius: 12px 0 0 0;
+  border-radius: var(--r-md) 0 0 0;
   background: var(--bg);
   box-shadow: var(--shadow-window);
   overflow: hidden;
@@ -560,7 +585,7 @@ code {
 }
 /* The card being studied sits in the middle of the window, over everything else: its corner becomes the tile's. */
 .peek.flashcards {
-  border-radius: 18px 0 0 0;
+  border-radius: var(--r-lg) 0 0 0;
 }
 .peek.flashcards img {
   width: 1060px;
@@ -683,7 +708,7 @@ code {
   left: -1px;
   bottom: 100%;
   padding: 2px 6px;
-  border-radius: 5px 5px 5px 0;
+  border-radius: var(--r-xs) var(--r-xs) var(--r-xs) 0;
   background: var(--tone);
   color: var(--on-tone);
   font-size: 11px;
@@ -732,7 +757,7 @@ code {
 }
 .promise {
   padding: 32px;
-  border-radius: 22px;
+  border-radius: calc(22px * var(--corner-k));
   background: var(--card);
   box-shadow: var(--shadow-card);
 }
@@ -787,7 +812,8 @@ code {
   height: 12px;
   min-width: 8px;
   width: var(--w);
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  corner-shape: round;
   background: var(--fill-2);
 }
 /* Out of the larger figure: under 5 of 200 MB, 115 of 600 MB. */
@@ -1180,7 +1206,7 @@ code {
     width: 100%;
   }
   .window {
-    border-radius: 8px;
+    border-radius: calc(8px * var(--corner-k));
   }
   /* The whole window would be too small to read on a phone. The hero shows the page itself, past the sidebar,
      running off the panel's right and lower edges; --vis is the width there is for it. */
@@ -1193,7 +1219,7 @@ code {
   }
   .stage .window {
     aspect-ratio: 1 / 1.02;
-    border-radius: 10px 0 0 0;
+    border-radius: calc(10px * var(--corner-k)) 0 0 0;
   }
   .stage .window img {
     width: calc(var(--vis) * 1.9);
@@ -1226,7 +1252,7 @@ code {
   .socrates .window {
     --vis: calc(100vw - 16px - 2 * var(--gutter));
     aspect-ratio: 1 / 1.86;
-    border-radius: 14px;
+    border-radius: calc(14px * var(--corner-k));
   }
   .socrates .window img {
     width: calc(var(--vis) * 3.2);
@@ -1281,14 +1307,17 @@ code {
 .cadence {
   display: inline-flex;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  corner-shape: round;
   background: var(--bg-2);
 }
+/* Pills inside a pill: concentric by construction. */
 .cadence button {
   height: 36px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-full);
+  corner-shape: round;
   background: transparent;
   color: var(--text-2);
   font: 600 14px/1 var(--font);

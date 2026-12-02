@@ -306,7 +306,7 @@
     display: block;
     height: 100%;
     min-width: 2px;
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 var(--r-2xs) var(--r-2xs) 0;
     background: var(--accent);
     transition: width var(--dur-slow) var(--ease-out);
   }

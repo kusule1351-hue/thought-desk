@@ -159,7 +159,8 @@
     width: 100%;
     height: var(--h-sm);
     padding: 0 8px 0 12px;
-    border-radius: var(--r-sm);
+    /* Concentric: the popover's radius less the list's 4px padding. */
+    border-radius: var(--r-pop-item);
     font-size: var(--fs-body-ui);
     text-align: left;
   }

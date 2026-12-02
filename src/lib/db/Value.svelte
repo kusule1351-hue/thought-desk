@@ -257,7 +257,7 @@
     display: inline-block;
     width: 16px;
     height: 16px;
-    border-radius: 4.5px;
+    border-radius: var(--r-2xs);
     box-shadow: inset 0 0 0 1.5px var(--text-4);
     background: transparent center / 12px no-repeat;
     transition:
@@ -296,7 +296,7 @@
     max-width: 100%;
     height: 20px;
     padding: 0 6px;
-    border-radius: 5px;
+    border-radius: var(--r-2xs);
     background: var(--fill);
     font-size: var(--fs-footnote);
     font-weight: var(--fw-500);

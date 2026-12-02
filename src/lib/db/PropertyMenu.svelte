@@ -488,7 +488,8 @@
     gap: 4px;
     height: 30px;
     padding: 0 4px 0 8px;
-    border-radius: var(--r-sm);
+    /* Concentric: the popover's radius less its 4px padding. */
+    border-radius: var(--r-pop-item);
   }
   .choice:hover {
     background: var(--fill);
@@ -503,6 +504,7 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--dot);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
   }
@@ -531,7 +533,8 @@
     flex: none;
     width: 22px;
     height: 22px;
-    border-radius: var(--r-xs);
+    /* Concentric: the row's radius less its 4px padding. */
+    border-radius: max(0px, calc(var(--r-pop-item) - 4px));
     color: var(--text-3);
     opacity: 0;
   }

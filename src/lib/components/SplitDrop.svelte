@@ -156,7 +156,8 @@
     max-width: calc(100% - 32px);
     height: 30px;
     padding: 0 13px 0 10px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--bg-elevated);
     box-shadow:
       0 0 0 0.5px var(--hairline),

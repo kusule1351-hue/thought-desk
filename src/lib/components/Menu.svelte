@@ -120,7 +120,7 @@
     max-width: 320px;
     max-height: calc(100vh - 16px);
     overflow-y: auto;
-    /* 12px popover − 4px padding = 8px rows: concentric corners. */
+    /* Rows are concentric: the popover's radius less this padding. */
     padding: 4px;
   }
   .item {
@@ -130,7 +130,7 @@
     width: 100%;
     height: var(--h-sm);
     padding: 0 12px 0 8px;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-pop-item);
     font-size: var(--fs-body-ui);
     color: var(--text);
     text-align: left;

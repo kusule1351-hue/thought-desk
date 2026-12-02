@@ -100,7 +100,7 @@
     width: 100%;
     min-height: 44px;
     padding: 6px 12px 6px 6px;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-pop-item);
     text-align: left;
   }
   .row.selected {

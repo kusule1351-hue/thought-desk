@@ -47,10 +47,10 @@
     justify-content: center;
     gap: 6px;
     /* 28px segments + 2px padding = a 32px control, like buttons and fields;
-       8px − 2px = 6px corners, concentric with the track. */
+       concentric: the track's radius less its 2px padding. */
     height: var(--h-sm);
     padding: 0 12px;
-    border-radius: var(--r-xs);
+    border-radius: var(--r-segment);
     font-size: var(--fs-ui);
     font-weight: var(--fw-500);
     color: var(--text-2);

@@ -335,7 +335,7 @@
     width: 16px;
     height: 16px;
     margin: 0 4px;
-    border-radius: 4px;
+    border-radius: var(--r-2xs);
     box-shadow: inset 0 0 0 1.5px var(--text-3);
     transition:
       background-color var(--dur) var(--ease),
@@ -374,7 +374,8 @@
     gap: 6px;
     height: var(--h-sm);
     padding: 0 12px;
-    border-radius: 14px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: color-mix(in srgb, var(--c) 14%, transparent);
     color: color-mix(in srgb, var(--c) 72%, var(--text));
     font-size: var(--fs-ui);

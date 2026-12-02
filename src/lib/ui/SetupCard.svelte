@@ -147,6 +147,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
+    --corner-shape: round;
     box-shadow: inset 0 0 0 1.5px var(--text-4);
     color: var(--on-accent, #fff);
   }

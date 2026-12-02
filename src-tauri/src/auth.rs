@@ -203,13 +203,13 @@ fn page(ok: bool) -> String {
         "<!doctype html><html><head><meta charset=\"utf-8\"><title>{title} · Thought Desk</title>\
          <meta name=\"viewport\" content=\"width=device-width\"><style>\
          body{{margin:0;height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;\
-         background:#f6f6f7;color:#1d1d1f}}\
+         background:#f8f6f0;color:#1d1d1f}}\
          main{{text-align:center;padding:24px}}h1{{font-size:22px;font-weight:600;margin:0 0 8px}}p{{margin:0;opacity:.7}}\
-         a{{display:inline-block;margin-top:20px;padding:9px 18px;border-radius:8px;background:#1d1d1f;color:#f6f6f7;\
+         a{{display:inline-block;margin-top:20px;padding:9px 18px;border-radius:8px;background:#1d1d1f;color:#f8f6f0;\
          font-size:14px;font-weight:500;text-decoration:none}}a:hover{{opacity:.85}}\
          a:focus-visible{{outline:2px solid #1d1d1f;outline-offset:2px}}\
-         @media(prefers-color-scheme:dark){{body{{background:#0f0f10;color:#f5f5f7}}\
-         a{{background:#f5f5f7;color:#0f0f10;outline-color:#f5f5f7}}}}\
+         @media(prefers-color-scheme:dark){{body{{background:#1c1c1e;color:#f5f5f7}}\
+         a{{background:#f5f5f7;color:#1c1c1e;outline-color:#f5f5f7}}}}\
          </style></head><body><main><h1>{title}</h1><p>{text}</p>\
          <a href=\"{OPEN_LINK}\">Open Thought Desk</a></main></body></html>"
     );

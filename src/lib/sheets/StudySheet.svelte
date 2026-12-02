@@ -478,6 +478,7 @@
     width: 56px;
     height: 56px;
     border-radius: 50%;
+    --corner-shape: round;
     background: color-mix(in srgb, var(--c-green) 14%, transparent);
     color: var(--c-green);
   }

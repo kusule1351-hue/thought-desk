@@ -374,7 +374,8 @@
     gap: 6px;
     margin-top: 14px;
     padding: 4px 4px 4px 12px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: rgba(18, 18, 18, 0.66);
     border: 1px solid var(--hairline);
     backdrop-filter: blur(14px);
@@ -391,7 +392,8 @@
   .chip-btn {
     height: 24px;
     padding: 0 10px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--fill-2);
     font-size: var(--fs-sm, 12px);
     font-weight: var(--fw-550);
@@ -405,6 +407,7 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
+    --corner-shape: round;
     color: var(--text-2);
   }
   .chip-x:hover {
@@ -445,7 +448,7 @@
     transform: translate(16px, -50%);
     max-width: 260px;
     padding: 8px 12px 9px;
-    border-radius: 12px;
+    border-radius: var(--r-lg);
     background: rgba(12, 12, 12, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.09);
     box-shadow:
@@ -502,7 +505,7 @@
     display: flex;
     gap: 2px;
     padding: 3px;
-    border-radius: 12px;
+    border-radius: var(--r-lg);
     background: rgba(18, 18, 18, 0.6);
     border: 1px solid var(--hairline);
     backdrop-filter: blur(14px);
@@ -512,7 +515,8 @@
     place-items: center;
     width: 30px;
     height: 30px;
-    border-radius: 9px;
+    /* Concentric: the controls' radius less their 3px padding and 1px border. */
+    border-radius: max(0px, calc(var(--r-lg) - 4px));
     color: var(--text-2);
   }
   .ctl:hover {

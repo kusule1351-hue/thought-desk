@@ -90,7 +90,7 @@
     background: var(--bg-sidebar);
     box-shadow: 0 0 0 1px var(--hairline);
     color: var(--text);
-    --r-card: 18px;
+    --r-card: var(--r-xl);
     --face-ground: var(--bg-sidebar);
   }
   .assistant.resizing {

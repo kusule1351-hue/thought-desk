@@ -156,6 +156,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--c-green);
   }
   .tab-close {
@@ -164,7 +165,7 @@
     flex: none;
     width: 20px;
     height: 20px;
-    border-radius: 5px;
+    border-radius: var(--r-2xs);
     color: var(--text-3);
     opacity: 0;
     transition: opacity var(--dur-fast) var(--ease);

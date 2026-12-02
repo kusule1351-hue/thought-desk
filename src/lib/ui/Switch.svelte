@@ -12,7 +12,8 @@
     flex: none;
     width: 40px;
     height: var(--h-xs);
-    border-radius: 12px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--fill-3);
     transition: background-color var(--dur) var(--ease);
   }
@@ -23,6 +24,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
+    --corner-shape: round;
     background: #ffffff;
     box-shadow:
       0 0 0 0.5px rgba(0, 0, 0, 0.04),

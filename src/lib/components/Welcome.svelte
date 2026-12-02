@@ -463,10 +463,11 @@
     gap: 5px;
     padding: 9px 8px 0 30%;
   }
+  /* The default theme's own colours (app.css), a step stronger so they read this small. */
   .half.light {
-    background: #ffffff;
-    --ink: #d4d4d8;
-    --side: #f2f2f4;
+    background: #f8f6f0;
+    --ink: #d5d0c6;
+    --side: #edeae2;
   }
   .half.dark {
     background: #1c1c1e;
@@ -629,6 +630,7 @@
     width: 72px;
     height: 72px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--accent);
     color: var(--on-accent);
     animation: spring 640ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -652,6 +654,7 @@
     height: var(--s);
     margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--accent);
     opacity: 0;
     animation: burst 760ms 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -709,6 +712,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--fill-3, var(--separator));
     transition:
       background-color var(--dur) var(--ease),
@@ -719,7 +723,8 @@
   }
   .dot.on {
     width: 20px;
-    border-radius: 4px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--text);
   }
 </style>

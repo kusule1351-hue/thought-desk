@@ -45,7 +45,8 @@
     height: 40px;
     max-width: min(560px, calc(100vw - 32px));
     padding: 0 6px 0 16px;
-    border-radius: 20px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: color-mix(in srgb, var(--ink) 92%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(0.2);
     backdrop-filter: blur(20px) saturate(0.2);
@@ -63,7 +64,8 @@
   .act {
     height: 28px;
     padding: 0 12px;
-    border-radius: 14px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     font-weight: var(--fw-650);
     color: var(--on-ink);
     background: color-mix(in srgb, var(--on-ink) 14%, transparent);
@@ -77,7 +79,8 @@
     place-items: center;
     width: 28px;
     height: 28px;
-    border-radius: 14px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     color: color-mix(in srgb, var(--on-ink) 60%, transparent);
     transition:
       background-color var(--dur-fast) var(--ease),

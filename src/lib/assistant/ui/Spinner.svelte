@@ -11,6 +11,7 @@
     flex: none;
     box-sizing: border-box;
     border-radius: 50%;
+    --corner-shape: round;
     border: 1.5px solid var(--text-4);
     border-top-color: var(--text-2);
     animation: spin 0.9s linear infinite;

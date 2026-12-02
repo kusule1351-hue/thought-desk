@@ -350,7 +350,8 @@
     place-items: center;
     width: var(--h-xs);
     height: var(--h-xs);
-    border-radius: var(--r-xs);
+    /* Concentric: the row's radius less its 4px right padding. */
+    border-radius: max(0px, calc(var(--r-sm) - 4px));
     color: var(--text-3);
     transition:
       background-color var(--dur-fast) var(--ease),
