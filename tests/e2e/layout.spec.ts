@@ -25,8 +25,9 @@ const VIEWS: [string, (page: Page) => Promise<unknown>][] = [
 const CASES = [
   // Half of a wide window: Home and courses drop to one column.
   { name: 'beside a split view', width: 1360, prefs: { splitOpen: true, splitRatio: 0.5 }, below: 'data-below-720', homeColumns: 1 },
-  // A smaller window: still room for two columns on Home.
-  { name: 'in a narrow window', width: 1000, prefs: {}, below: 'data-below-820', homeColumns: 2 },
+  // A smaller window: still room for two columns on Home (the pane keeps a
+  // scrollbar's width free on both sides, so its content is 24px narrower than it).
+  { name: 'in a narrow window', width: 1020, prefs: {}, below: 'data-below-820', homeColumns: 2 },
 ];
 
 /** How many columns a grid lays out. */

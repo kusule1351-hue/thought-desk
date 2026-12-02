@@ -222,6 +222,8 @@
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
+    /* As the main pane: the same margin on both sides, scrolling or not. */
+    scrollbar-gutter: stable both-edges;
   }
   .picker {
     display: flex;

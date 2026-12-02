@@ -75,7 +75,14 @@
     max-height: min(384px, 52vh);
     overflow-y: auto;
     padding: 4px;
+    /* No scrollbar: it took 12px on the right only, so the rows sat off
+       centre. The list still scrolls with the wheel and follows the arrow
+       keys, and a row cut off at the bottom shows there is more. */
+    scrollbar-width: none;
     animation: suggest-in var(--dur) var(--ease-out);
+  }
+  .suggest::-webkit-scrollbar {
+    display: none;
   }
   @keyframes suggest-in {
     from {
@@ -84,6 +91,9 @@
     }
   }
   .group {
+    /* A plain label: the app's own .group (a grouped list's card) would give it a bar. */
+    background: none;
+    border-radius: 0;
     padding: 8px 8px 4px;
     font-size: var(--fs-caption);
     font-weight: var(--fw-600);

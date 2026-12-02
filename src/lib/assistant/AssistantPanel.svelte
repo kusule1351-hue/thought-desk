@@ -85,7 +85,8 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    margin: 2px 10px 10px 0;
+    /* The same gap above as beside and below. */
+    margin: 10px 10px 10px 0;
     border-radius: var(--r-card);
     background: var(--bg-sidebar);
     box-shadow: 0 0 0 1px var(--hairline);

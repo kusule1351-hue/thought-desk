@@ -690,7 +690,9 @@
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-gutter: stable;
+    /* Room for the scrollbar is kept on both sides, so a page's left and
+       right margins are the same whether or not it scrolls. */
+    scrollbar-gutter: stable both-edges;
   }
   /* A view that fills the pane edge to edge (the Galaxy's sky) has nothing to scroll. */
   .scroller.fill {
