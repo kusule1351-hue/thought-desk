@@ -147,7 +147,7 @@
     gap: 3px;
     height: 18px;
     padding: 0 6px;
-    border-radius: 4px;
+    border-radius: var(--r-2xs);
     background: var(--fill);
     font-size: var(--fs-caption);
     color: var(--text-2);

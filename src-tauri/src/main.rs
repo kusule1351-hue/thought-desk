@@ -258,6 +258,7 @@ fn main() {
             commands::trim_memory,
             commands::list_cards,
             commands::list_decks,
+            commands::card_schedule,
             commands::save_review,
             commands::forget_review,
             commands::reset_reviews,

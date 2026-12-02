@@ -1100,7 +1100,8 @@
     outline: none;
     box-shadow: inset 0 0 0 1.5px var(--focus);
   }
-  /* The tile: a small raised square, 8px row corners − 2px = 6px. */
+  /* The tile: a small raised icon tile, with corners of its own (it sits
+     6px in from the row's, too far for concentric corners). */
   .lead {
     flex: none;
     display: grid;
@@ -1184,6 +1185,7 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--fill-2);
     color: var(--text-2);
   }
@@ -1264,13 +1266,13 @@
   .palette.on {
     color: var(--text);
   }
-  /* 10px tile − 4px padding = 6px picture corners. */
+  /* Concentric: the tile's radius less its 4px padding. */
   .mini {
     position: relative;
     display: flex;
     width: 100%;
     aspect-ratio: 4 / 3;
-    border-radius: var(--r-xs);
+    border-radius: max(0px, calc(var(--r-md) - 4px));
     background: var(--bg);
     box-shadow: 0 0 0 1px var(--hairline);
     overflow: hidden;
@@ -1324,6 +1326,7 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
+    --corner-shape: round;
     background: conic-gradient(
       oklch(0.75 0.15 0),
       oklch(0.75 0.15 90),
@@ -1420,6 +1423,7 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
+    --corner-shape: round;
     box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
   }
   .accent-preview {
@@ -1442,6 +1446,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--accent) var(--check) center / 72% no-repeat;
   }
   .pv-sel {
@@ -1455,7 +1460,9 @@
   .stepper {
     display: flex;
     flex: none;
-    padding: 2px;
+    /* The buttons fill the track less --inset-2 on every side, as in Segmented. */
+    height: var(--h-md);
+    padding: var(--inset-2);
     border-radius: var(--r-sm);
     background: var(--fill-2);
   }
@@ -1463,8 +1470,7 @@
     display: inline-grid;
     place-items: center;
     width: 32px;
-    height: var(--h-sm);
-    border-radius: var(--r-xs);
+    border-radius: var(--r-segment);
     color: var(--text-2);
     transition:
       background-color var(--dur-fast) var(--ease),
@@ -1650,14 +1656,16 @@
     align-self: stretch;
     height: 4px;
     margin-top: 10px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--fill-2);
     overflow: hidden;
   }
   .meter span {
     display: block;
     height: 100%;
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--text);
     transition: width var(--dur) var(--ease);
   }
@@ -1692,7 +1700,8 @@
   }
   .pro-card .go {
     flex: none;
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
   }
   .name-field {
     width: 220px;

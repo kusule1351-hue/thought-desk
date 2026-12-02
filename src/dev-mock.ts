@@ -1563,6 +1563,10 @@ mockIPC((cmd, payload) => {
         return null;
       case 'list_cards':
         return mockCards();
+      case 'card_schedule': {
+        const all = mockCards();
+        return (a.days as string[]).map((day) => all.filter((c) => c.review?.due === day).length);
+      }
       case 'list_decks': {
         const decks = new Map<string, any>();
         for (const c of mockCards()) {

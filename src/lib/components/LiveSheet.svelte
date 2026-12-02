@@ -100,6 +100,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
+    --corner-shape: round;
   }
   .state {
     margin: 10px 0 0;

@@ -395,7 +395,8 @@
   .example {
     max-width: 100%;
     padding: 7px 14px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--fill);
     font-size: var(--fs-ui);
     line-height: 1.4;
@@ -417,7 +418,9 @@
     align-self: flex-end;
     max-width: 88%;
     padding: 7px 13px;
+    /* A capsule at one line that can grow taller, so the radius stays fixed. */
     border-radius: 17px;
+    --corner-shape: round;
     background: var(--fill-2);
   }
 
@@ -520,7 +523,8 @@
     margin-top: 10px;
   }
   .limit-actions .btn.primary {
-    border-radius: 999px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
   }
   .limit-actions .btn.quiet {
     background: none;
@@ -575,7 +579,9 @@
     align-items: flex-end;
     gap: 8px;
     padding: 5px 5px 5px 16px;
+    /* Fixed radius so it reads as a capsule at one line while it can still grow. */
     border-radius: 19px;
+    --corner-shape: round;
     background: var(--fill);
     box-shadow: inset 0 0 0 0.5px var(--hairline);
     transition:
@@ -609,6 +615,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--accent);
     color: var(--on-accent);
     transition:
@@ -671,6 +678,7 @@
     max-width: 78%;
     padding: 9px 16px;
     border-radius: 20px;
+    --corner-shape: round;
   }
   .roomy .turn {
     gap: 14px;
@@ -719,6 +727,7 @@
   .roomy .box {
     padding: 7px 7px 7px 20px;
     border-radius: 24px;
+    --corner-shape: round;
   }
   .roomy .send,
   .roomy .stop {

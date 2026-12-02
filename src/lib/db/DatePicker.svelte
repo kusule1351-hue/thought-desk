@@ -257,6 +257,7 @@
     place-items: center;
     height: 28px;
     border-radius: 50%;
+    --corner-shape: round;
     font-size: var(--fs-ui);
     font-variant-numeric: tabular-nums;
     color: var(--text);
@@ -273,7 +274,9 @@
     font-weight: var(--fw-650);
   }
   .day.range {
-    border-radius: 4px;
+    border-radius: var(--r-2xs);
+    /* Back to the app's corners: the .day circle above sets round. */
+    --corner-shape: var(--corner);
     background: var(--fill-2);
   }
   .day.sel {

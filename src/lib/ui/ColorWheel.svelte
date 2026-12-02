@@ -103,6 +103,7 @@
     position: relative;
     flex: none;
     border-radius: 50%;
+    --corner-shape: round;
     box-shadow: inset 0 0 0 1px var(--hairline);
     cursor: crosshair;
     touch-action: none;
@@ -119,6 +120,7 @@
     height: 20px;
     margin: -10px 0 0 -10px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--k);
     box-shadow:
       0 0 0 3px #fff,

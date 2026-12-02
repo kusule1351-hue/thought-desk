@@ -125,7 +125,8 @@
     // Read the theme's background once the new attributes are applied (the
     // body's resolved colour, which works for hex and oklch() themes alike).
     requestAnimationFrame(() => {
-      const rgb = cssToRgb(getComputedStyle(document.body).backgroundColor) ?? (dark ? [0, 0, 0] : [1, 1, 1]);
+      // Falls back to the default theme's page (#1c1c1e dark, #f5f5f7 light).
+      const rgb = cssToRgb(getComputedStyle(document.body).backgroundColor) ?? (dark ? [28 / 255, 28 / 255, 30 / 255] : [245 / 255, 245 / 255, 247 / 255]);
       const [r, g, b] = rgb.map((v) => Math.round(v * 255));
       void webviewWin.setBackgroundColor([r, g, b, 255]).catch(() => {});
     });
@@ -689,7 +690,9 @@
     min-width: 0;
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-gutter: stable;
+    /* Room for the scrollbar is kept on both sides, so a page's left and
+       right margins are the same whether or not it scrolls. */
+    scrollbar-gutter: stable both-edges;
   }
   /* A view that fills the pane edge to edge (the Galaxy's sky) has nothing to scroll. */
   .scroller.fill {

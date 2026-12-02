@@ -237,7 +237,8 @@
     font-variant-numeric: tabular-nums;
   }
   .num.today {
-    border-radius: 11px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--danger);
     color: #fff;
     font-weight: var(--fw-650);
@@ -271,7 +272,7 @@
     min-width: 0;
     height: 22px;
     padding: 0 6px;
-    border-radius: 5px;
+    border-radius: var(--r-2xs);
     background: color-mix(in srgb, var(--tint, var(--c-gray)) 14%, var(--bg));
     box-shadow: inset 2px 0 0 var(--tint, var(--text-4));
     font-size: var(--fs-footnote);

@@ -38,6 +38,7 @@
     width: var(--size);
     height: var(--size);
     border-radius: 50%;
+    --corner-shape: round;
     object-fit: cover;
   }
   .initials {

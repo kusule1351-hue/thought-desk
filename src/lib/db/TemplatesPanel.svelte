@@ -124,7 +124,7 @@
   .badge {
     flex: none;
     padding: 1px 6px;
-    border-radius: 4px;
+    border-radius: var(--r-2xs);
     background: var(--fill-2);
     font-size: var(--fs-caption);
     font-weight: var(--fw-600);

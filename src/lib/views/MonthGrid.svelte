@@ -227,7 +227,8 @@
     height: 24px;
     padding: 0 6px;
     margin-bottom: 1px;
-    border-radius: 12px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     font-size: var(--fs-ui);
     font-weight: var(--fw-500);
     color: var(--text);
@@ -251,7 +252,7 @@
     min-width: 0;
     height: 20px;
     padding: 0 6px;
-    border-radius: 5px;
+    border-radius: var(--r-2xs);
     font-size: var(--fs-footnote);
     color: var(--text);
     text-align: left;
@@ -298,14 +299,14 @@
     margin-left: 0;
     width: calc(100% + 5px);
     padding-left: 6px;
-    border-top-left-radius: 5px;
-    border-bottom-left-radius: 5px;
+    border-top-left-radius: var(--r-2xs);
+    border-bottom-left-radius: var(--r-2xs);
   }
   .pill.ends {
     margin-right: 0;
     width: calc(100% + 5px);
-    border-top-right-radius: 5px;
-    border-bottom-right-radius: 5px;
+    border-top-right-radius: var(--r-2xs);
+    border-bottom-right-radius: var(--r-2xs);
   }
   .pill.starts.ends {
     width: 100%;
@@ -318,6 +319,7 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
+    --corner-shape: round;
     box-shadow: inset 0 0 0 1.5px var(--c);
   }
   .square {
@@ -338,7 +340,7 @@
     align-self: flex-start;
     height: 18px;
     padding: 0 6px;
-    border-radius: 5px;
+    border-radius: var(--r-2xs);
     font-size: var(--fs-caption);
     font-weight: var(--fw-600);
     color: var(--text-3);

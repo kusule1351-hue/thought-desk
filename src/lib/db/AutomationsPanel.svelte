@@ -207,7 +207,8 @@
     align-items: flex-start;
     gap: 6px;
     padding: 6px;
-    border-radius: var(--r-sm);
+    /* Concentric: the rule's radius less its 4px padding. */
+    border-radius: max(0px, calc(var(--r-md) - 4px));
     font-size: var(--fs-ui);
     line-height: 1.4;
     color: var(--text);

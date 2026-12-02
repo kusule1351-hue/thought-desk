@@ -237,6 +237,7 @@
     width: 18px;
     height: 18px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--sw);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
     transition: box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);

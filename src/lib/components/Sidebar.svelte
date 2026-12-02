@@ -497,6 +497,7 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
+    --corner-shape: round;
     border: 1px solid var(--hairline);
     border-top-color: var(--text-2);
     animation: sync-turn 1s linear infinite;
@@ -705,7 +706,8 @@
     width: var(--h-xs);
     height: var(--h-xs);
     margin-right: 4px;
-    border-radius: var(--r-xs);
+    /* Concentric: the row's radius less its 4px gap. */
+    border-radius: max(0px, calc(var(--r-sm) - 4px));
     color: var(--text-3);
   }
   .db-row:hover .row-more,

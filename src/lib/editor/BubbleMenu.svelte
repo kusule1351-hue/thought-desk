@@ -260,9 +260,9 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    /* 40px bar − 4px padding = 32px buttons; 10px − 4px = 6px corners. */
+    /* Concentric: the bar's radius less its 4px padding. */
     height: var(--h-md);
-    border-radius: var(--r-xs);
+    border-radius: max(0px, calc(var(--r-md) - 4px));
     color: var(--text-2);
     transition:
       background-color var(--dur-fast) var(--ease),
@@ -310,7 +310,7 @@
     place-items: center;
     width: 20px;
     height: 20px;
-    border-radius: 5px;
+    border-radius: var(--r-2xs);
     font-size: 14px;
     font-weight: var(--fw-600, 600);
     line-height: 1;

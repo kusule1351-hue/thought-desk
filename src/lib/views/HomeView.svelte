@@ -1,30 +1,28 @@
 <script lang="ts">
-  import PageIcon from '../components/PageIcon.svelte';
   import { onMount } from 'svelte';
   import Icon from '../components/Icon.svelte';
   import AssignmentRow from '../ui/AssignmentRow.svelte';
   import CaptureBox from '../ui/CaptureBox.svelte';
   import EmptyState from '../ui/EmptyState.svelte';
-  import EventRow from '../ui/EventRow.svelte';
+  import MiniBars, { type Bar } from '../ui/MiniBars.svelte';
   import SetupCard from '../ui/SetupCard.svelte';
   import SponsorGoal from '../ui/SponsorGoal.svelte';
-  import FileTile from '../ui/FileTile.svelte';
   import { itemsByDay } from '../calendar.svelte';
   import { clock } from '../clock.svelte';
-  import { addDays, dueState, parseDate } from '../dates';
-  import { library } from '../library.svelte';
+  import { addDays, dueState, formatDate, parseDate, startOfWeek, toISODate } from '../dates';
   import { planner } from '../planner.svelte';
   import { prefs } from '../prefs.svelte';
   import { store } from '../store.svelte';
-  import { tags } from '../tags.svelte';
-  import { relativeTime, formatBytes } from '../time';
   import { todos } from '../todos.svelte';
   import { cards } from '../cards.svelte';
-  import { Progressive, takeGrouped } from '../progressive.svelte';
-  import type { PageMeta, Todo } from '../types';
   import { t } from '../i18n';
   import { fmt } from '../i18n/format';
 
+  /** How far each graph looks: days of work ahead, weeks of work done. */
+  const DAYS = 14;
+  const WEEKS = 8;
+
+  // To-dos are only counted here (the line under the greeting).
   onMount(() => void todos.load());
 
   const greeting = $derived.by(() => {
@@ -38,56 +36,113 @@
   });
   const dateLine = $derived(fmt.date(parseDate(clock.today), { weekday: 'long', month: 'long', day: 'numeric' }));
 
-  const today = $derived(itemsByDay(clock.today, clock.today).get(clock.today));
-  const todayEvents = $derived(today ? [...today.allDay, ...today.timed] : []);
-
-  /** Overdue and due within a week, soonest first. */
-  const due = $derived(
-    planner.live
-      .filter((a) => a.status !== 'done' && a.dueDate && a.dueDate <= addDays(clock.today, 7))
-      .slice(0, 6),
-  );
-  const overdue = $derived(due.filter((a) => dueState(a, clock.today, clock.time) === 'overdue').length);
-
-  /** To-dos grouped by the page they're written in. */
-  const todoGroups = $derived.by(() => {
-    const groups = new Map<string, Todo[]>();
-    for (const todo of todos.items) {
-      const page = store.byId.get(todo.pageId);
-      if (!page || page.deletedAt) continue;
-      let list = groups.get(todo.pageId);
-      if (!list) groups.set(todo.pageId, (list = []));
-      list.push(todo);
-    }
-    return [...groups].map(([pageId, items]) => ({ page: store.byId.get(pageId)!, items }));
-  });
+  /** Assignments still to do that have a due date, soonest first. */
+  const open = $derived(planner.live.filter((a) => a.status !== 'done' && a.dueDate));
+  const late = $derived(open.filter((a) => dueState(a, clock.today, clock.time) === 'overdue'));
+  const dueThisWeek = $derived(open.filter((a) => a.dueDate! <= addDays(clock.today, 7)).length);
   const openTodos = $derived(todos.items.length - Object.values(todos.done).filter(Boolean).length);
-  // Thousands of to-dos render as you scroll down to them.
-  const lazyTodos = new Progressive(40);
-  const shownTodos = $derived(takeGrouped(todoGroups, (g) => g.items, lazyTodos.limit));
-  const todoCount = $derived(todoGroups.reduce((n, g) => n + g.items.length, 0));
 
-  /** The six most recently edited pages (one pass, no sort of every page). */
-  const recentPages = $derived.by(() => {
-    const top: PageMeta[] = [];
-    for (const p of store.all) {
-      if (p.deletedAt || (top.length === 6 && p.updatedAt <= top[5].updatedAt) || store.isRow(p)) continue;
-      top.push(p);
-      top.sort((a, b) => b.updatedAt - a.updatedAt);
-      if (top.length > 6) top.pop();
+  const longDay = (day: string) => (day === clock.today ? t('common.today') : fmt.date(parseDate(day), { weekday: 'long', month: 'long', day: 'numeric' }));
+  const tip = (label: string, items: string[]) => t('planner.home.graphTip', { label, items: items.join(' · ') });
+
+  /** Each of the next two weeks: assignments due that day, and events on it. */
+  const workload = $derived.by(() => {
+    const to = addDays(clock.today, DAYS - 1);
+    const byDay = itemsByDay(clock.today, to);
+    const lateIds = new Set(late.map((a) => a.id));
+    const due = new Map<string, number>();
+    for (const a of open) {
+      if (a.dueDate! <= to && !lateIds.has(a.id)) due.set(a.dueDate!, (due.get(a.dueDate!) ?? 0) + 1);
     }
-    return top;
+    const days = Array.from({ length: DAYS }, (_, i) => {
+      const day = addDays(clock.today, i);
+      const items = byDay.get(day);
+      return { day, assignments: due.get(day) ?? 0, events: items ? items.allDay.length + items.timed.length : 0 };
+    });
+    return { days, assignments: days.reduce((n, d) => n + d.assignments, 0), events: days.reduce((n, d) => n + d.events, 0) };
   });
-  const recentFiles = $derived(library.live.slice(0, 4));
+  const workloadBars = $derived.by(() => {
+    const bars: Bar[] = workload.days.map((d) => {
+      const items: string[] = [];
+      if (d.assignments) items.push(t('planner.home.nAssignments', { count: d.assignments }));
+      if (d.events) items.push(t('planner.home.nEvents', { count: d.events }));
+      if (!items.length) items.push(t('planner.home.nothingThatDay'));
+      return {
+        key: d.day,
+        label: fmt.date(parseDate(d.day), { weekday: 'narrow' }),
+        tip: tip(longDay(d.day), items),
+        parts: [d.assignments, d.events],
+        now: d.day === clock.today,
+      };
+    });
+    // What's already late stands apart from the days, before them.
+    if (late.length) {
+      const label = t('planner.assignments.group.overdue');
+      bars.unshift({ key: 'late', label, tip: tip(label, [t('planner.home.nAssignments', { count: late.length })]), parts: [late.length], warn: true, fit: true });
+    }
+    return bars;
+  });
 
   const summary = $derived.by(() => {
     const parts: string[] = [];
-    parts.push(t('planner.home.eventsToday', { count: todayEvents.length }));
-    if (due.length) parts.push(overdue ? t('planner.home.dueThisWeekOverdue', { count: due.length, overdue }) : t('planner.dueThisWeek', { count: due.length }));
+    parts.push(t('planner.home.eventsToday', { count: workload.days[0].events }));
+    if (dueThisWeek) parts.push(late.length ? t('planner.home.dueThisWeekOverdue', { count: dueThisWeek, overdue: late.length }) : t('planner.dueThisWeek', { count: dueThisWeek }));
     if (openTodos) parts.push(t('planner.home.todos', { count: openTodos }));
     if (cards.dueCount) parts.push(t('planner.home.flashcardsToStudy', { count: cards.dueCount }));
     return parts.join(' · ');
   });
+
+  /** Assignments finished in each of the last eight weeks, this week last. */
+  const finished = $derived.by(() => {
+    const first = addDays(startOfWeek(clock.today, prefs.weekStart), -7 * (WEEKS - 1));
+    const weeks = Array.from({ length: WEEKS }, (_, i) => ({ start: addDays(first, 7 * i), count: 0 }));
+    for (const a of planner.live) {
+      if (a.status !== 'done' || !a.completedAt) continue;
+      const day = toISODate(new Date(a.completedAt));
+      if (day < first) continue;
+      for (let i = WEEKS - 1; i >= 0; i--) {
+        if (day >= weeks[i].start) {
+          weeks[i].count++;
+          break;
+        }
+      }
+    }
+    return weeks;
+  });
+  const finishedBars = $derived(
+    finished.map((w, i): Bar => {
+      const last = i === WEEKS - 1;
+      const name = last ? t('planner.home.thisWeek') : t('planner.home.weekOf', { date: formatDate(w.start) });
+      return {
+        key: w.start,
+        // Only the ends are named: the first week by its date, the last as now.
+        label: last ? t('planner.home.thisWeek') : i === 0 ? formatDate(w.start) : '',
+        tip: tip(name, [t('planner.home.nFinished', { count: w.count })]),
+        parts: [w.count],
+        now: last,
+        align: last ? 'end' : i === 0 ? 'start' : undefined,
+      };
+    }),
+  );
+  const finishedAny = $derived(finished.some((w) => w.count));
+
+  /** Cards to study today, then the ones coming due on each day after. */
+  const cardDays = $derived([cards.dueCount, ...cards.ahead]);
+  const cardBars = $derived(
+    cardDays.map((count, i): Bar => {
+      const day = addDays(clock.today, i);
+      return {
+        key: day,
+        label: i === 0 ? t('common.today') : fmt.date(parseDate(day), { weekday: 'short' }),
+        tip: tip(longDay(day), [t('planner.home.nCards', { count })]),
+        parts: [count],
+        now: i === 0,
+      };
+    }),
+  );
+
+  /** The three things due soonest (anything late comes first). */
+  const next = $derived(open.slice(0, 3));
 </script>
 
 <div class="view home">
@@ -110,120 +165,84 @@
     <div class="col">
       <section>
         <h2 class="group-title">
-          <span>{t('common.today')}</span>
+          <span>{t('planner.home.workload')}</span>
           <button class="see-all" onclick={() => store.go('calendar')}>{t('common.views.calendar')} <Icon name="chevron-right" size={12} stroke={2.2} /></button>
         </h2>
-        {#if todayEvents.length}
-          <div class="group">
-            {#each todayEvents as occ (occ.key)}
-              <EventRow {occ} day={clock.today} />
-            {/each}
+        {#if workload.assignments || workload.events || late.length}
+          <div class="group graph">
+            <div class="graph-head">
+              <div class="hero">
+                <span class="hero-value">{fmt.number(workload.assignments)}</span>
+                <span class="hero-label">{t('planner.home.workloadDue', { count: workload.assignments })}</span>
+              </div>
+              <div class="legend" aria-hidden="true">
+                <span><i></i>{t('common.views.assignments')}</span>
+                <span><i class="second"></i>{t('planner.home.events')}</span>
+              </div>
+            </div>
+            <MiniBars bars={workloadBars} name={t('planner.home.workload')} />
           </div>
         {:else}
-          <div class="group"><EmptyState compact icon="calendar" title={t('planner.home.freeDay')} text={t('planner.home.freeDayText')} /></div>
+          <div class="group"><EmptyState compact icon="calendar" title={t('planner.home.workloadEmpty')} text={t('planner.home.workloadEmptyText')} /></div>
         {/if}
       </section>
 
       <section>
         <h2 class="group-title">
-          <span>{t('planner.home.dueSoon')}</span>
+          <span>{t('planner.home.nextUp')}</span>
           <button class="see-all" onclick={() => store.go('assignments')}>{t('common.views.assignments')} <Icon name="chevron-right" size={12} stroke={2.2} /></button>
         </h2>
-        {#if due.length}
+        {#if next.length}
           <div class="group">
-            {#each due as a (a.id)}
+            {#each next as a (a.id)}
               <AssignmentRow {a} />
             {/each}
           </div>
         {:else}
-          <div class="group"><EmptyState compact icon="assignment" title={t('planner.home.nothingDue')} text={t('planner.home.nothingDueText')} /></div>
-        {/if}
-      </section>
-
-      <section>
-        <h2 class="group-title">
-          <span>{t('planner.home.todosTitle')}</span>
-          <span class="count">{openTodos ? t('planner.home.openTodos', { count: openTodos }) : ''}</span>
-        </h2>
-        {#if todoGroups.length}
-          <div class="group">
-            {#each shownTodos as { group: g, items } (g.page.id)}
-              <button class="group-row compact todo-page" onclick={() => store.open(g.page.id)}>
-                <span class="page-icon">{#if g.page.icon}<PageIcon icon={g.page.icon} />{:else}<Icon name={store.defaultIcon(g.page)} size={14} />{/if}</span>
-                <span class="page-title">{g.page.title || t('common.untitled')}</span>
-                <Icon name="chevron-right" size={12} stroke={2.2} />
-              </button>
-              {#each items as todo (`${todo.pageId}:${todo.index}`)}
-                <div class="group-row compact todo" class:done={todos.isDone(todo)}>
-                  <button
-                    class="box"
-                    class:on={todos.isDone(todo)}
-                    role="checkbox"
-                    aria-checked={todos.isDone(todo)}
-                    aria-label={todos.isDone(todo) ? t('planner.markNotDone') : t('planner.markDone')}
-                    onclick={() => todos.toggle(todo)}
-                  ></button>
-                  <span class="todo-text">{todo.text}</span>
-                </div>
-              {/each}
-            {/each}
-          </div>
-          {#if lazyTodos.limit < todoCount}<div class="more" {@attach lazyTodos.more}></div>{/if}
-        {:else if todos.loaded}
-          <div class="group">
-            <EmptyState compact icon="todo" title={t('planner.home.noTodos')} text={t('planner.home.noTodosText')} />
-          </div>
+          <div class="group"><EmptyState compact icon="assignment" title={t('planner.home.nothingNext')} text={t('planner.home.nothingNextText')} /></div>
         {/if}
       </section>
     </div>
 
     <div class="col">
       <section>
-        <h2 class="group-title"><span>{t('planner.home.recentPages')}</span></h2>
-        <div class="group">
-          {#each recentPages as p (p.id)}
-            <button class="group-row compact link-row" onclick={() => store.open(p.id)}>
-              <span class="page-icon">{#if p.icon}<PageIcon icon={p.icon} />{:else}<Icon name={store.defaultIcon(p)} size={16} />{/if}</span>
-              <span class="page-title">{p.title || t('common.untitled')}</span>
-              <span class="meta">{relativeTime(p.updatedAt)}</span>
-            </button>
-          {:else}
-            <EmptyState compact icon="page" title={t('planner.home.noPages')} text={t('planner.home.noPagesText')} />
-          {/each}
-        </div>
+        <h2 class="group-title"><span>{t('planner.home.finished')}</span></h2>
+        {#if finishedAny}
+          <div class="group graph">
+            <div class="graph-head">
+              <div class="hero">
+                <span class="hero-value">{fmt.number(finished[WEEKS - 1].count)}</span>
+                <span class="hero-label">{t('planner.home.finishedThisWeek', { count: finished[WEEKS - 1].count })}</span>
+              </div>
+            </div>
+            <MiniBars bars={finishedBars} name={t('planner.home.finished')} />
+          </div>
+        {:else}
+          <div class="group"><EmptyState compact icon="assignment" title={t('planner.home.finishedEmpty')} text={t('planner.home.finishedEmptyText')} /></div>
+        {/if}
       </section>
 
-      {#if recentFiles.length}
-        <section>
-          <h2 class="group-title">
-            <span>{t('planner.home.recentFiles')}</span>
-            <button class="see-all" onclick={() => store.go('files')}>{t('common.views.files')} <Icon name="chevron-right" size={12} stroke={2.2} /></button>
-          </h2>
-          <div class="group">
-            {#each recentFiles as f (f.id)}
-              <button class="group-row compact link-row" onclick={() => library.preview(f.id)}>
-                <FileTile file={f} size={24} />
-                <span class="page-title">{f.name}</span>
-                <span class="meta">{formatBytes(f.size)}</span>
-              </button>
-            {/each}
+      <section>
+        <h2 class="group-title">
+          <span>{t('planner.home.cardsAhead')}</span>
+          <button class="see-all" onclick={() => store.go('cards')}>{t('common.views.flashcards')} <Icon name="chevron-right" size={12} stroke={2.2} /></button>
+        </h2>
+        {#if cardDays.some(Boolean)}
+          <div class="group graph">
+            <div class="graph-head">
+              <div class="hero">
+                <span class="hero-value">{fmt.number(cards.dueCount)}</span>
+                <span class="hero-label">{t('planner.home.cardsToday', { count: cards.dueCount })}</span>
+              </div>
+            </div>
+            <MiniBars bars={cardBars} name={t('planner.home.cardsAhead')} />
           </div>
-        </section>
-      {/if}
-
-      {#if tags.used.length}
-        <section>
-          <h2 class="group-title"><span>{t('common.tags')}</span></h2>
-          <div class="tag-cloud">
-            {#each tags.used as name (name)}
-              {@const n = tags.counts.get(name)}
-              <button class="tag-chip round" style:--c={tags.color(name)} onclick={() => store.openTag(name)}>
-                #{name}<span class="n">{n === undefined ? '' : fmt.number(n)}</span>
-              </button>
-            {/each}
-          </div>
-        </section>
-      {/if}
+        {:else if cards.total}
+          <div class="group"><EmptyState compact icon="cards" title={t('planner.home.cardsClear')} text={t('planner.home.cardsClearText')} /></div>
+        {:else}
+          <div class="group"><EmptyState compact icon="cards" title={t('planner.home.cardsEmpty')} text={t('planner.home.cardsEmptyText')} /></div>
+        {/if}
+      </section>
     </div>
   </div>
 </div>
@@ -266,131 +285,66 @@
     background: var(--fill);
     color: var(--text);
   }
-  .count {
-    font-weight: var(--fw-500);
-    color: var(--text-3);
-  }
 
-  .link-row,
-  .todo-page {
-    width: 100%;
-    justify-content: flex-start;
-    gap: 12px;
-    text-align: left;
-    transition: background-color var(--dur-fast) var(--ease);
+  /* A graph: its one number, said in words, then the bars. */
+  .graph {
+    padding: 16px 12px 8px;
   }
-  .link-row:hover,
-  .todo-page:hover {
-    background: var(--fill);
+  .graph-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 4px;
+    margin-bottom: 4px;
   }
-  .group > .link-row:first-child,
-  .group > .todo-page:first-child {
-    border-top-left-radius: var(--r-md);
-    border-top-right-radius: var(--r-md);
-  }
-  .group > .link-row:last-child {
-    border-bottom-left-radius: var(--r-md);
-    border-bottom-right-radius: var(--r-md);
-  }
-  .page-icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    font-size: 16px;
-    color: var(--text-3);
-  }
-  .page-title {
-    flex: 1;
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     min-width: 0;
-    font-size: var(--fs-body-ui);
-    font-weight: var(--fw-500);
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
-  .todo-page {
-    color: var(--text-3);
-  }
-  .todo-page .page-title {
-    font-size: var(--fs-ui);
-    font-weight: var(--fw-600);
-    color: var(--text-2);
-  }
-  .meta {
-    flex: none;
-    font-size: var(--fs-footnote);
-    color: var(--text-3);
+  .hero-value {
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: var(--fw-700);
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
   }
-
-  /* To-do rows: the same square check as in pages, on the 24px icon column. */
-  .todo {
-    justify-content: flex-start;
-    gap: 12px;
+  .hero-label {
+    font-size: var(--fs-ui);
+    color: var(--text-2);
   }
-  .box {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    margin: 0 4px;
-    border-radius: 4px;
-    box-shadow: inset 0 0 0 1.5px var(--text-3);
-    transition:
-      background-color var(--dur) var(--ease),
-      box-shadow var(--dur) var(--ease);
-  }
-  .box:hover {
-    box-shadow: inset 0 0 0 1.5px var(--text-2);
-  }
-  .box.on {
-    background: var(--accent) var(--check) center / 14px no-repeat;
-    box-shadow: inset 0 0 0 1.5px var(--accent);
-    animation: check-pop var(--dur-slow) var(--spring);
-  }
-  .todo-text {
-    flex: 1;
-    min-width: 0;
-    font-size: var(--fs-body-ui);
-    color: var(--text);
-    overflow-wrap: anywhere;
-    transition: color var(--dur) var(--ease);
-  }
-  .todo.done .todo-text {
-    color: var(--text-3);
-    text-decoration: line-through;
-    text-decoration-color: var(--text-4);
-  }
-
-  .tag-cloud {
+  .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    justify-content: flex-end;
+    gap: 4px 12px;
+    padding-top: 2px;
+    font-size: var(--fs-caption);
+    line-height: 16px;
+    color: var(--text-3);
   }
-  .tag-chip {
+  .legend span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: var(--h-sm);
-    padding: 0 12px;
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--c) 14%, transparent);
-    color: color-mix(in srgb, var(--c) 72%, var(--text));
-    font-size: var(--fs-ui);
-    font-weight: var(--fw-550);
-    transition: background-color var(--dur-fast) var(--ease);
+    white-space: nowrap;
   }
-  .tag-chip:hover {
-    background: color-mix(in srgb, var(--c) 22%, transparent);
+  .legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-2xs);
+    background: var(--accent);
   }
-  .tag-chip .n {
-    opacity: 0.6;
-    font-variant-numeric: tabular-nums;
+  .legend i.second {
+    background: var(--text-4);
   }
 
   /* One column when the pane is narrow (pane-size.ts). */
   :global([data-below-720]) .columns {
     grid-template-columns: minmax(0, 1fr);
+    /* With the 4px a column's first heading keeps above it: 24px, as between sections. */
+    row-gap: 20px;
   }
 </style>

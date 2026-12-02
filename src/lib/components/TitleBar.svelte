@@ -381,7 +381,8 @@
     height: 24px;
     margin-right: 8px;
     padding: 0 9px;
-    border-radius: 12px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--fill);
     font-size: var(--fs-footnote);
     color: var(--text-2);
@@ -395,6 +396,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
+    --corner-shape: round;
     background: var(--c-green);
   }
   .live-chip.alone .live-dot {
@@ -446,7 +448,8 @@
     min-width: 14px;
     height: 14px;
     padding: 0 4px;
-    border-radius: 7px;
+    border-radius: var(--r-full);
+    --corner-shape: round;
     background: var(--text-3);
     color: var(--bg);
     font-size: 9.5px;

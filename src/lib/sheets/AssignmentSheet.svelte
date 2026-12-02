@@ -614,7 +614,8 @@
     place-items: center;
     align-content: center;
     gap: 8px;
-    border-radius: var(--r-lg);
+    /* Concentric: the sheet's radius less its 8px inset. */
+    border-radius: max(0px, calc(var(--r-xl) - 8px));
     background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
     box-shadow: inset 0 0 0 2px var(--accent);
     font-size: var(--fs-callout);

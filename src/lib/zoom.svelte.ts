@@ -66,10 +66,31 @@ window.addEventListener(
   { passive: false },
 );
 
+/**
+ * One real screen pixel in CSS pixels, as --dpx (app.css builds --inset-2 from
+ * it). It follows the display's scaling and the zoom level, so insets made of
+ * it are whole real pixels and a knob or segment sits dead centre in its
+ * track. The hair extra keeps a multiple from falling just short of a whole
+ * pixel in the engine's arithmetic (it works in 64ths of a pixel and cuts the
+ * rest off); it is small enough that a few hundred pixels' worth still adds
+ * up to less than a 64th, which would tip a size over instead.
+ */
+let density: MediaQueryList | undefined;
+function trackDevicePixel() {
+  density?.removeEventListener('change', trackDevicePixel);
+  const dpr = window.devicePixelRatio || 1;
+  // The browser stand-in zooms with CSS, which the pixel ratio doesn't show.
+  const scale = dpr * (NATIVE ? 1 : prefs.zoom);
+  document.documentElement.style.setProperty('--dpx', `${(1 / scale + 0.00002).toFixed(6)}px`);
+  density = window.matchMedia(`(resolution: ${dpr}dppx)`);
+  density.addEventListener('change', trackDevicePixel);
+}
+
 $effect.root(() => {
   $effect(() => {
     const z = prefs.zoom;
     if (NATIVE) void getCurrentWebview().setZoom(z).catch(() => {});
     else document.documentElement.style.zoom = z === 1 ? '' : String(z);
+    trackDevicePixel();
   });
 });
