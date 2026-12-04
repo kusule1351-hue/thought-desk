@@ -7,6 +7,7 @@
 
 import { prefs } from './prefs.svelte';
 import { store } from './store.svelte';
+import { tabs } from './tabs.svelte';
 
 export const MIN_RATIO = 0.25;
 export const MAX_RATIO = 0.75;
@@ -66,8 +67,8 @@ class Split {
 
   /**
    * A page dropped on one side of the page area. `from` is where the drag
-   * started: the sidebar (undefined), the main page's title, or the side
-   * pane's header. A page never ends up on both sides.
+   * started: the sidebar (undefined), or one of the panes (a tab: see
+   * takeTab and giveTab too). A page never ends up on both sides.
    */
   drop(id: string, from: 'main' | 'side' | undefined, target: 'main' | 'side') {
     const mainPage = store.view === 'page' ? store.currentId : null;
@@ -88,6 +89,34 @@ class Split {
       if (from === 'side' || (this.open && id === this.pageId)) return this.swap();
       store.open(id);
     }
+  }
+
+  /**
+   * A main pane tab dropped on the side (its tab or its page): its page
+   * moves there. What the side showed takes its place in that tab (the two
+   * trade places, as the open page dragged across always did); with nothing
+   * there, the tab goes with its page: it closes, or, the only tab, goes
+   * back to where it was before (or Home), as the open page did.
+   */
+  takeTab(tabId: string) {
+    const tab = tabs.list.find((x) => x.id === tabId);
+    const place = tab && tabs.placeOf(tab);
+    if (!place || place.view !== 'page' || !place.id) return;
+    const side = this.open ? this.pageId : null;
+    this.show(place.id);
+    if (side && side !== place.id) tabs.go(tabId, { view: 'page', id: side });
+    else if (tabs.list.length > 1) tabs.close(tabId);
+    else if (store.canGoBack) store.back();
+    else store.go('home');
+  }
+
+  /** The side page's tab dropped among the main pane's: it opens in a new tab
+   *  there, and split view closes, as "Open in the main view" does. */
+  giveTab(index: number) {
+    const id = this.pageId;
+    if (!id) return;
+    prefs.splitOpen = false;
+    tabs.open({ view: 'page', id }, { index });
   }
 
   /** The two sides trade places. */

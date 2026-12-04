@@ -455,6 +455,8 @@
     "closeTab": "Cerrar pestaña",
     "nextTab": "Pestaña siguiente",
     "prevTab": "Pestaña anterior",
+    "moveTabLeft": "Mover pestaña a la izquierda",
+    "moveTabRight": "Mover pestaña a la derecha",
     "calendarPrev": "Mes o semana anterior",
     "calendarNext": "Mes o semana siguiente",
     "calendarToday": "Hoy",

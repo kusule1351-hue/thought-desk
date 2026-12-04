@@ -80,7 +80,7 @@ test.describe('with reduced motion', () => {
   test('Show in Galaxy centres on the page; its star shows a card and opens on click', async ({ page }) => {
     await open(page);
     await page.locator('.sidebar').getByText('Study plan', { exact: true }).click();
-    await page.locator('.titlebar [data-tip="More"]').click();
+    await page.locator('.main-pane .pane-nav [data-tip="More"]').click();
     await page.getByRole('menuitem', { name: 'Show in Galaxy' }).click();
     await turnOn(page);
 
@@ -117,7 +117,7 @@ test.describe('with reduced motion', () => {
   test('the chip lets go of the page', async ({ page }) => {
     await open(page);
     await page.locator('.sidebar').getByText('Getting started', { exact: true }).click();
-    await page.locator('.titlebar [data-tip="More"]').click();
+    await page.locator('.main-pane .pane-nav [data-tip="More"]').click();
     await page.getByRole('menuitem', { name: 'Show in Galaxy' }).click();
     await turnOn(page);
     await expect(galaxy(page).locator('.chip')).toContainText('Around “Getting started”');

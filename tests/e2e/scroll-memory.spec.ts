@@ -3,7 +3,7 @@ import { test, expect, open } from './fixtures';
 
 test('a long note reopens where it was left, after another note and after a restart', async ({ page }) => {
   await open(page);
-  const scroller = page.locator('.panes > .scroller');
+  const scroller = page.locator('.main-pane > .scroller');
   const top = () => scroller.evaluate((el) => Math.round(el.scrollTop));
 
   await page.click('.sidebar [aria-label="Pages"] >> text=Study plan');
@@ -42,6 +42,20 @@ test('a long note reopens where it was left, after another note and after a rest
     await expect.poll(top).toBe(left);
   });
 
+  await test.step('so does switching to another tab and back (the page fading in as it comes back)', async () => {
+    const tabs = page.locator('.main-pane [role=tab]');
+    await page.click('.sidebar [aria-label="Pages"] >> text=Getting started', { modifiers: ['Control'] });
+    await expect(tabs).toHaveCount(2);
+    await tabs.filter({ hasText: 'Getting started' }).click();
+    await expect(page.locator('h1.title')).toHaveText('Getting started');
+    await tabs.filter({ hasText: 'Study plan' }).click();
+    await expect(page.locator('h1.title')).toHaveText('Study plan');
+    await expect(scroller).toHaveAttribute('data-nav', 'tab');
+    await expect.poll(top).toBe(left);
+    await page.waitForTimeout(500);
+    expect(await top()).toBe(left);
+  });
+
   await test.step('scrolling back to the top is remembered too', async () => {
     await scroller.hover();
     await page.mouse.wheel(0, -100000);
@@ -57,7 +71,7 @@ test('a long note reopens where it was left, after another note and after a rest
   await test.step('the side of split view keeps its place in a note as well', async () => {
     const side = page.locator('.side .pane-scroller');
     const sideTop = () => side.evaluate((el) => Math.round(el.scrollTop));
-    const name = page.locator('.side .pane-head');
+    const name = page.locator('.side [role=tab][aria-selected=true]');
     await page.click('.sidebar [aria-label="Pages"] >> text=Getting started');
     await expect(page.locator('h1.title')).toHaveText('Getting started');
     await page.click('.sidebar [aria-label="Pages"] >> text=Study plan', { modifiers: ['Alt'] });

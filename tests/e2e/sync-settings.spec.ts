@@ -376,7 +376,7 @@ test.describe('turning sync on and off', () => {
     await page.getByRole('checkbox', { name: 'I saved my recovery key' }).check();
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByText('Setting up sync. You can keep working.')).toBeVisible();
-    await expect(page.getByText('Waiting for a connection…')).toBeVisible({ timeout: 10_000 });
+    await expect(settings(page).getByText('Waiting for a connection…')).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('.toast')).toHaveCount(0);
     expect(box.offline).toBe(true);
     // The browser logs a failed request itself; that is all that may be in the log.
@@ -463,7 +463,7 @@ test.describe('what it says about itself', () => {
         const { syncState } = await import('/src/lib/sync/state.svelte.ts');
         syncState.status = status as never;
       }, status);
-      await expect(page.getByText(words, { exact: true }), status).toBeVisible();
+      await expect(settings(page).getByText(words, { exact: true }), status).toBeVisible();
     }
     await expect(page.locator('.toast')).toHaveCount(0);
   });
@@ -483,7 +483,7 @@ test.describe('what it says about itself', () => {
     await setup(page, newBox({ wrappedKey: WRAPPED, skewMs: 20 * 60_000 }), { on: true });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText("Your computer's clock is off", { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(settings(page).getByText("Your computer's clock is off", { exact: true })).toBeVisible({ timeout: 15_000 });
     // Nothing was pulled or sent while it was.
     expect((await mock(page)).calls).not.toContain('sync_text_todo');
   });
@@ -492,14 +492,14 @@ test.describe('what it says about itself', () => {
     await setup(page, newBox({ wrappedKey: WRAPPED, format: 2 }), { on: true });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText('Update Thought Desk to keep syncing', { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(settings(page).getByText('Update Thought Desk to keep syncing', { exact: true })).toBeVisible({ timeout: 15_000 });
   });
 
   test('offline is a status, never a toast', async ({ page, errors }) => {
     const { box } = await setup(page, newBox({ wrappedKey: WRAPPED, offline: true }), { on: true });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText('Offline, will catch up', { exact: true })).toBeVisible({ timeout: 15_000 });
+    await expect(settings(page).getByText('Offline, will catch up', { exact: true })).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('.toast')).toHaveCount(0);
     // The browser logs a failed request itself; that is all that may be in the log.
     expect(errors.every((e) => /Failed to load resource/.test(e))).toBe(true);
@@ -516,7 +516,7 @@ test.describe('what it says about itself', () => {
     await openAccount(page);
     await page.getByRole('button', { name: 'Sync Now' }).click();
     // 409: the round is run again. 413: the account is full.
-    await expect(page.getByText('Sync storage is full', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(settings(page).getByText('Sync storage is full', { exact: true })).toBeVisible({ timeout: 20_000 });
     expect(box.pushes.length).toBeGreaterThanOrEqual(2);
     expect(box.pushes[0].items[0]).toMatchObject({ key: 'k_exam', kind: 'r', base: 0 });
     // Nothing of this is a toast; the browser's own notes about 409 and 413 are all the log has.
@@ -531,53 +531,141 @@ test.describe('what it says about itself', () => {
   });
 });
 
-test.describe('the sidebar glyph', () => {
-  const glyph = (page: Page) => page.locator('.sidebar .sync-glyph');
-  const setStatus = (page: Page, status: string, extra: { unreadable?: number; reason?: string } = {}) =>
+test.describe("the nav row's sync status", () => {
+  /** Where the breadcrumb was: in the main pane's nav row, beside Back and Forward. */
+  const glyph = (page: Page) => page.locator('.main-pane .pane-nav .sync-status button');
+  const region = (page: Page) => page.locator('.main-pane .pane-nav [role=status]');
+  const setStatus = (page: Page, status: string, extra: { unreadable?: number; reason?: string; progress?: string; lastSynced?: number | null } = {}) =>
     page.evaluate(
       async ([status, extra]) => {
         const { syncState } = await import('/src/lib/sync/state.svelte.ts');
         syncState.status = status as never;
         syncState.unreadable = extra.unreadable ?? 0;
         syncState.reason = (extra.reason ?? '') as never;
+        if (extra.progress !== undefined) syncState.progress = extra.progress;
+        if (extra.lastSynced !== undefined) syncState.lastSynced = extra.lastSynced;
       },
       [status, extra] as const,
     );
 
-  test('nothing while sync is off', async ({ page }) => {
+  test('nothing while sync is off, and the app’s name stays just its name', async ({ page }) => {
     await setup(page);
     await start(page);
-    await expect(page.locator('.sidebar .brand')).toContainText('Thought Desk');
+    await expect(page.locator('.sidebar .brand')).toHaveText('Thought Desk');
+    await expect(region(page)).toHaveCount(1);
+    await expect(glyph(page)).toHaveCount(0);
+    await expect(region(page)).toHaveText('');
+  });
+
+  test('with the flag off, nothing either', async ({ page }) => {
+    await setup(page, newBox({ wrappedKey: WRAPPED }), { on: true, flag: false });
+    await open(page);
     await expect(glyph(page)).toHaveCount(0);
   });
 
-  test('every state has its sign and says it in the words Settings uses; nothing when up to date', async ({ page }) => {
+  test('every state has its sign and a few words, Settings’ own where they fit; the sidebar says nothing', async ({ page }) => {
     await setup(page, newBox({ wrappedKey: WRAPPED }), { on: true });
     await start(page);
     await whenReady(page);
-    await setStatus(page, 'idle');
-    await expect(glyph(page)).toHaveCount(0);
-    const states: [string, string, string, { unreadable?: number; reason?: string }?][] = [
-      ['syncing', 'ring', 'Syncing…'],
-      ['offline', 'clock', 'Offline, will catch up'],
-      ['paused-clock', 'clock', "Your computer's clock is off"],
-      ['full', 'full', 'Sync storage is full'],
-      ['needs-update', 'attention', 'Update Thought Desk to keep syncing'],
-      ['copy-gone', 'attention', 'The synced copy was deleted. Your notes here are safe. Turn sync off and on again to start a new one.'],
-      ['signed-out', 'attention', 'Sign in again to keep syncing'],
-      ['error', 'attention', 'Sync hit a problem and will try again'],
-      ['error', 'attention', 'Sync keeps meeting changes from another computer and will try again', { reason: 'conflicts' }],
-      ['locked', 'attention', 'Sync needs your recovery key'],
-      ['idle', 'attention', "2 items couldn't be read on this computer", { unreadable: 2 }],
+    await setStatus(page, 'idle', { lastSynced: null });
+    await expect(glyph(page)).toHaveAttribute('data-sync-glyph', 'done');
+    await expect(glyph(page)).toHaveText('Synced');
+    // [status, sign, words shown (the button's name), tooltip (when it says more), extra]
+    const states: [string, string, string, string | null, { unreadable?: number; reason?: string; progress?: string }?][] = [
+      ['setup', 'ring', 'Setting up sync…', 'Setting up sync. You can keep working.', { progress: 'starting' }],
+      ['setup', 'ring', 'Getting your notes…', 'Setting up sync. You can keep working.', { progress: 'pulling' }],
+      ['setup', 'ring', 'Merging your pages…', 'Setting up sync. You can keep working.', { progress: 'text' }],
+      ['setup', 'ring', 'Sending your notes…', 'Setting up sync. You can keep working.', { progress: 'pushing' }],
+      ['setup', 'clock', 'Waiting for a connection…', 'Setting up sync. You can keep working.', { progress: 'offline' }],
+      ['syncing', 'ring', 'Syncing…', null, { progress: '' }],
+      ['offline', 'clock', 'Offline, will catch up', null],
+      ['paused-clock', 'clock', "Your computer's clock is off", null],
+      ['full', 'full', 'Sync storage is full', null],
+      ['needs-update', 'attention', 'Update Thought Desk to keep syncing', null],
+      ['copy-gone', 'attention', 'The synced copy was deleted', 'The synced copy was deleted. Your notes here are safe. Turn sync off and on again to start a new one.'],
+      ['signed-out', 'attention', 'Sign in again to keep syncing', null],
+      ['error', 'attention', 'Sync hit a problem and will try again', null],
+      ['error', 'attention', 'Sync hit a problem and will try again', 'Sync keeps meeting changes from another computer and will try again', { reason: 'conflicts' }],
+      ['locked', 'attention', 'Sync needs your recovery key', null],
+      ['idle', 'attention', "2 items couldn't be read on this computer", null, { unreadable: 2 }],
     ];
-    for (const [status, kind, words, extra] of states) {
+    for (const [status, kind, words, tip, extra] of states) {
       await setStatus(page, status, extra);
-      await expect(glyph(page), `${status} ${JSON.stringify(extra ?? {})}`).toHaveAttribute('data-sync-glyph', kind);
-      await expect(glyph(page)).toHaveAttribute('aria-label', words);
-      await expect(glyph(page)).toHaveAttribute('data-tip', words);
+      const what = `${status} ${JSON.stringify(extra ?? {})}`;
+      await expect(glyph(page), what).toHaveAttribute('data-sync-glyph', kind);
+      await expect(glyph(page), what).toHaveText(words);
+      await expect(glyph(page), what).toHaveAccessibleName(words);
+      if (tip) await expect(glyph(page), what).toHaveAttribute('data-tip', tip);
+      else await expect(glyph(page), what).not.toHaveAttribute('data-tip');
+      await expect(page.locator('.sidebar [data-sync-glyph]'), 'the sidebar shows nothing of it').toHaveCount(0);
+      await expect(page.locator('.sidebar .brand')).toHaveText('Thought Desk');
     }
+    // Back up to date: when it last got through is in the tooltip.
+    await setStatus(page, 'idle', { lastSynced: Date.now() });
+    await expect(glyph(page)).toHaveText('Synced');
+    await expect(glyph(page)).toHaveAttribute('data-tip', /^Last synced /);
     await setStatus(page, 'off');
     await expect(glyph(page)).toHaveCount(0);
+  });
+
+  test('a round that is over in a moment leaves "Synced" as it is; a longer one says "Syncing…"', async ({ page }) => {
+    await setup(page, newBox({ wrappedKey: WRAPPED }), { on: true });
+    await start(page);
+    await whenReady(page);
+    await setStatus(page, 'idle', { lastSynced: Date.now() });
+    await expect(glyph(page)).toHaveText('Synced');
+    const seen = await page.evaluate(async () => {
+      const { syncState } = await import('/src/lib/sync/state.svelte.ts');
+      const el = () => document.querySelector('.main-pane .sync-status button')?.textContent?.trim();
+      const out: string[] = [];
+      syncState.status = 'syncing';
+      await new Promise((r) => setTimeout(r, 150));
+      out.push(el() ?? '');
+      syncState.status = 'idle';
+      await new Promise((r) => setTimeout(r, 600));
+      out.push(el() ?? '');
+      return out;
+    });
+    expect(seen).toEqual(['Synced', 'Synced']);
+    await setStatus(page, 'syncing');
+    await expect(glyph(page)).toHaveText('Syncing…');
+  });
+
+  test('in split view it shows in the main pane only, and stays clear of the page’s own buttons', async ({ page }) => {
+    await setup(page, newBox({ wrappedKey: WRAPPED }), { on: true });
+    await start(page);
+    await whenReady(page);
+    await setStatus(page, 'idle', { lastSynced: Date.now() });
+    await page.click('.sidebar >> text=Getting started');
+    await page.locator('[role=tree][aria-label=Pages] .row', { hasText: 'Study plan' }).first().click({ modifiers: ['Alt'] });
+    await expect(page.locator('.side .ProseMirror')).toHaveCount(1);
+    await expect(glyph(page)).toHaveText('Synced');
+    await expect(page.locator('.side [data-sync-glyph]')).toHaveCount(0);
+    // Right after Forward, on the row's middle line; the page's buttons stay at the far end.
+    const [fwd, sync, more] = await Promise.all([
+      page.locator('.main-pane .pane-nav [data-tip="Forward"]').boundingBox(),
+      glyph(page).boundingBox(),
+      page.locator('.main-pane .pane-nav [data-tip="More"]').boundingBox(),
+    ]);
+    expect(sync!.x).toBeGreaterThan(fwd!.x + fwd!.width);
+    expect(sync!.x - (fwd!.x + fwd!.width)).toBeLessThanOrEqual(12);
+    expect(Math.abs(sync!.y + sync!.height / 2 - (fwd!.y + fwd!.height / 2))).toBeLessThanOrEqual(1);
+    expect(sync!.x + sync!.width).toBeLessThan(more!.x);
+  });
+
+  test('a keyboard reaches it, with a focus ring, and it opens Settings at Account', async ({ page }) => {
+    await setup(page, newBox({ wrappedKey: WRAPPED }), { on: true });
+    await start(page);
+    await whenReady(page);
+    await setStatus(page, 'idle', { lastSynced: Date.now() });
+    await glyph(page).focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(glyph(page)).toBeFocused();
+    expect(await glyph(page).evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+    await page.keyboard.press('Enter');
+    await expect(settings(page)).toBeVisible();
+    await expect(settings(page).getByRole('tab', { selected: true })).toHaveAttribute('id', 'settings-tab-account');
   });
 
   test('offline from a real failure shows the clock, and a click opens Settings at Account', async ({ page, errors }) => {
@@ -867,7 +955,7 @@ test.describe('the vault proof', () => {
     await queue(page);
     await openAccount(page);
     await syncNowEngine(page);
-    await expect(page.getByText('The synced copy was deleted', { exact: false })).toBeVisible(LONG);
+    await expect(settings(page).getByText('The synced copy was deleted', { exact: false })).toBeVisible(LONG);
     expect(await statusOf(page)).toBe('copy-gone');
     await expect(settings(page).getByRole('button', { name: 'Delete Synced Copy' })).toHaveCount(0);
     await expect(settings(page).getByRole('button', { name: 'Turn Off Sync' })).toBeVisible();
@@ -961,7 +1049,7 @@ test.describe('refused pushes', () => {
     box.unauthorized = true;
     await queue(page);
     await syncNowEngine(page);
-    await expect(page.getByText('Sign in again to keep syncing', { exact: true })).toBeVisible(LONG);
+    await expect(settings(page).getByText('Sign in again to keep syncing', { exact: true })).toBeVisible(LONG);
     const asked = box.requests;
     await requestEngine(page);
     await page.waitForTimeout(700);
@@ -979,7 +1067,7 @@ test.describe('recovering without losing what was edited here', () => {
     const { box } = await setup(page, newBox({ wrappedKey: WRAPPED, format: 2 }), { on: true });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText('Update Thought Desk to keep syncing', { exact: true })).toBeVisible(LONG);
+    await expect(settings(page).getByText('Update Thought Desk to keep syncing', { exact: true })).toBeVisible(LONG);
     await queue(page);
     const asked = box.requests;
     await requestEngine(page);
@@ -996,7 +1084,7 @@ test.describe('recovering without losing what was edited here', () => {
     const { box } = await setup(page, newBox({ wrappedKey: 'wrapped.SOMEONEELSE' }), { on: true, wrapped: WRAPPED });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText('The synced copy was deleted', { exact: false })).toBeVisible(LONG);
+    await expect(settings(page).getByText('The synced copy was deleted', { exact: false })).toBeVisible(LONG);
     await expect(settings(page).getByRole('button', { name: 'Delete Synced Copy' })).toHaveCount(0);
     await queue(page);
     const id = await gettingStarted(page);
@@ -1016,7 +1104,7 @@ test.describe('recovering without losing what was edited here', () => {
     const { box } = await setup(page, newBox({ wrappedKey: WRAPPED, skewMs: 20 * 60_000 }), { on: true });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText("Your computer's clock is off", { exact: true })).toBeVisible(LONG);
+    await expect(settings(page).getByText("Your computer's clock is off", { exact: true })).toBeVisible(LONG);
     await queue(page);
     await syncNowEngine(page);
     await page.waitForTimeout(700);
@@ -1033,7 +1121,7 @@ test.describe('delete', () => {
     const { box } = await setup(page, newBox({ wrappedKey: 'wrapped.THEIRS' }), { on: true, wrapped: WRAPPED });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText('The synced copy was deleted', { exact: false })).toBeVisible(LONG);
+    await expect(settings(page).getByText('The synced copy was deleted', { exact: false })).toBeVisible(LONG);
     const result = await page.evaluate(async () => {
       const { engine } = await import('/src/lib/sync/engine.svelte.ts');
       try {
@@ -1183,11 +1271,11 @@ test.describe('turning on again, and what the pane keeps', () => {
     await expect(page.getByText(/couldn't be read on this computer/)).toHaveCount(0);
     await page.evaluate(() => ((window as any).__syncMock.status.unreadable = 1));
     await cycle(page);
-    await expect(page.getByText("1 item couldn't be read on this computer", { exact: true })).toBeVisible();
+    await expect(settings(page).getByText("1 item couldn't be read on this computer", { exact: true })).toBeVisible();
     await page.evaluate(() => ((window as any).__syncMock.applySkipped = 2));
     await cycle(page);
     await page.evaluate(() => ((window as any).__syncMock.applySkipped = 0));
-    await expect(page.getByText("3 items couldn't be read on this computer", { exact: true })).toBeVisible();
+    await expect(settings(page).getByText("3 items couldn't be read on this computer", { exact: true })).toBeVisible();
     await expect(page.locator('.toast')).toHaveCount(0);
   });
 
@@ -1321,7 +1409,7 @@ test.describe('what the mailbox sends is checked', () => {
     box.pull = () => ({ items: [{ seq: 99, key: 'k', kind: 'r', data: 'AAAA' }], seq: 99, more: false });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText('Sync hit a problem and will try again', { exact: true })).toBeVisible(LONG);
+    await expect(settings(page).getByText('Sync hit a problem and will try again', { exact: true })).toBeVisible(LONG);
     expect((await mock(page)).calls).not.toContain('sync_ingest');
   });
 
@@ -1337,7 +1425,7 @@ test.describe('what the mailbox sends is checked', () => {
     });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText('Sync hit a problem and will try again', { exact: true })).toBeVisible(LONG);
+    await expect(settings(page).getByText('Sync hit a problem and will try again', { exact: true })).toBeVisible(LONG);
     expect((await mock(page)).calls).not.toContain('sync_ingest');
   });
 
@@ -1346,7 +1434,7 @@ test.describe('what the mailbox sends is checked', () => {
     box.pull = () => ({ items: [{ seq: 3, key: 'k', kind: 'r', blob: '../account' }], seq: 3, more: false });
     await start(page);
     await openAccount(page);
-    await expect(page.getByText('Sync hit a problem and will try again', { exact: true })).toBeVisible(LONG);
+    await expect(settings(page).getByText('Sync hit a problem and will try again', { exact: true })).toBeVisible(LONG);
     expect(box.blobGets).toEqual([]);
     expect((await mock(page)).calls).not.toContain('sync_ingest');
   });
@@ -1460,7 +1548,7 @@ test.describe('page text under stress', () => {
     await expect.poll(async () => (await stored(page, id)).content).toContain('and more');
     await page.keyboard.press(`${MOD}+Comma`);
     await page.getByRole('tablist', { name: 'Settings' }).getByRole('tab').first().click();
-    await expect(page.getByText("1 item couldn't be read on this computer", { exact: true })).toBeVisible();
+    await expect(settings(page).getByText("1 item couldn't be read on this computer", { exact: true })).toBeVisible();
     await expect(page.locator('.toast')).toHaveCount(0);
   });
 

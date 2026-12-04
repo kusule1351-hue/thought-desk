@@ -139,7 +139,7 @@ test('CSV import, filters, bulk delete and the trash', async ({ page }) => {
   });
 
   await test.step('a whole database goes to the trash', async () => {
-    await page.click('.titlebar .icon-btn[data-tip="More"]');
+    await page.click('.main-pane .pane-nav .icon-btn[data-tip="More"]');
     await page.click('.menu .item:has-text("Move to Trash")');
     await expect(page.locator('.sidebar .db-row:has-text("people")')).toHaveCount(0);
     await page.click('.titlebar .trash');

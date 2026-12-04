@@ -101,8 +101,6 @@
     "@back": "tooltip of the button that goes back to the previous page or view",
     "forward": "Forward",
     "@forward": "tooltip of the button that goes forward again after going back",
-    "breadcrumb": "Breadcrumb",
-    "@breadcrumb": "screen-reader name of the path to the open page shown in the title bar (Parent › Page)",
     "live": {
       "offline": "Offline",
       "@offline": "the writing-together chip in the title bar: the connection is lost",
@@ -181,11 +179,23 @@
   },
   "tabs": {
     "label": "Tabs",
-    "@label": "screen-reader name of the row of tabs in the title bar",
+    "@label": "screen-reader name of the row of tabs above the main page",
+    "sideLabel": "Side page tabs",
+    "@sideLabel": "screen-reader name of the row of tabs above the second page shown beside the main one in split view",
     "liveSession": "Live session",
     "@liveSession": "screen-reader name of the green dot on a tab whose page is being written together right now",
     "close": "Close tab",
-    "@close": "button on a tab that closes it"
+    "@close": "button on a tab that closes it",
+    "moved": "Moved {title} to position {position} of {total}",
+    "@moved": "read out by screen readers after a tab is moved along the row of tabs (dragged, or with the keyboard); {title} is the tab's name, {position} its new place counting from the left, {total} how many tabs there are"
+  },
+  "syncStatus": {
+    "synced": "Synced",
+    "@synced": "short status in the row under the tabs, beside the Back and Forward buttons: sync is up to date (clicking it opens the sync settings)",
+    "settingUp": "Setting up sync…",
+    "@settingUp": "short status in the row under the tabs while sync is being turned on, before it says what it is doing",
+    "gone": "The synced copy was deleted",
+    "@gone": "short status in the row under the tabs: another computer deleted the synced copy this computer belongs to, so it stopped syncing (its tooltip says what to do)"
   },
   "tree": {
     "collapse": "Collapse",
@@ -198,8 +208,6 @@
   "splitPane": {
     "label": "Side page",
     "@label": "screen-reader name of the second page shown beside the main one in split view",
-    "dragHint": "Drag to the left, or click, to open in the main view",
-    "@dragHint": "tooltip of the side page's title, at the right of the window",
     "swapSides": "Swap sides",
     "@swapSides": "button that switches the main page and the side page",
     "openInMain": "Open in the main view",

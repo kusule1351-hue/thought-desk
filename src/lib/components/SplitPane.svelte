@@ -1,34 +1,60 @@
 <script lang="ts">
   import { cowork } from '../cowork.svelte';
   /**
-   * The side of split view: one page or database next to the main one,
-   * with its own header (swap sides, open it full, close). Empty, it offers
-   * recent pages and a search to pick one.
+   * The side of split view: one page or database next to the main one, with
+   * its own tab strip (the page as its tab: × closes split view, + picks
+   * another page) and nav row (swap sides, open it full).
+   * Empty, it offers recent pages and a search to pick one.
+   *
+   * The side holds one page, so its strip has one tab. The strip takes a
+   * list, so a side with several tabs would only need a model to feed it.
    */
   import { paneSize } from '../pane-size';
   import { scrollMemory } from '../scroll-memory';
-  import { dragLater, endDrag, pageDragImage } from './TreeItem.svelte';
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import PageIcon from './PageIcon.svelte';
   import PageView from './PageView.svelte';
+  import TabStrip, { type StripTab } from './TabStrip.svelte';
+  import NavRow from './NavRow.svelte';
   import DatabaseView from '../db/DatabaseView.svelte';
   import { api } from '../api';
   import { databases } from '../databases.svelte';
   import { split } from '../split.svelte';
   import { store } from '../store.svelte';
+  import { tabs } from '../tabs.svelte';
   import { relativeTime } from '../time';
   import { ui } from '../ui.svelte';
   import { searchText, t } from '../i18n';
   import type { Page, PageMeta } from '../types';
 
+  let {
+    current = false,
+    reserve = 0,
+  }: {
+    /** Whether this is the side in use (App.svelte). */
+    current?: boolean;
+    /** Room its strip keeps free at the right for the window's buttons, in px. */
+    reserve?: number;
+  } = $props();
+
   let page = $state<Page | null>(null);
   let scroller = $state<HTMLDivElement>();
+  let scrolled = $state(false);
   let query = $state('');
   let searchEl = $state<HTMLInputElement>();
 
   const meta = $derived(split.pageId ? store.byId.get(split.pageId) : undefined);
   const showing = $derived(split.duplicate ? null : (meta ?? null));
+
+  /** Its tab: the page it holds (also while that page is open on the left; dragged into the main pane, it goes there), or a new tab's picker. */
+  const tab = $derived<StripTab>(meta ? { id: 'side', ...tabs.label({ view: 'page', id: meta.id }), pageId: meta.id } : { id: 'side', title: t('shell.newTab'), icon: 'split' });
+
+  /** + : the picker, ready for typing a page's name. */
+  function pickAnother() {
+    split.clear();
+    void tick().then(() => searchEl?.focus());
+  }
 
   // Its id and kind, not the page object: that's new on every edit.
   const showingId = $derived(showing?.id);
@@ -43,6 +69,7 @@
     const id = showingId;
     void showingRoom;
     place.leave();
+    scrolled = false;
     if (!id || showingKind === 'database') {
       page = null;
       return;
@@ -91,37 +118,39 @@
 </script>
 
 <section class="pane" aria-label={t('shell.splitPane.label')}>
-  <header class="pane-head">
-    {#if showing}
-      <button
-        class="title"
-        draggable="true"
-        onclick={() => split.expand()}
-        ondragstart={(e) => {
-          const id = showing.id;
-          e.dataTransfer?.setData('text/plain', showing.title || t('common.untitled'));
-          pageDragImage(e, showing);
-          dragLater(id, 'side');
-        }}
-        ondragend={endDrag}
-        data-tip={t('shell.splitPane.dragHint')}
-      >
-        <span class="lead">{#if showing.icon}<PageIcon icon={showing.icon} />{:else}<Icon name={store.defaultIcon(showing)} size={14} />{/if}</span>
-        <span class="name">{showing.title || t('common.untitled')}</span>
-      </button>
-    {:else}
-      <span class="title static"><Icon name="split" size={14} /><span class="name">{t('shell.splitView')}</span></span>
-    {/if}
-    <div class="actions">
+  <TabStrip
+    pane="side"
+    tabs={[tab]}
+    activeId={tab.id}
+    label={t('shell.tabs.sideLabel')}
+    closeLabel={t('shell.closeSplitView')}
+    addLabel={t('shell.splitPane.chooseAnother')}
+    {reserve}
+    dim={!current}
+    onactivate={() => {}}
+    onclose={() => split.close()}
+    onadd={pickAnother}
+  />
+
+  <!-- Its page's name is its tab's; the row has the page's own buttons (sync's status shows in the main pane's). -->
+  <NavRow {scrolled}>
+    {#snippet end()}
       {#if showing}
         <button class="icon-btn" onclick={() => split.swap()} data-tip={t('shell.splitPane.swapSides')} aria-label={t('shell.splitPane.swapSides')}><Icon name="swap" size={15} /></button>
         <button class="icon-btn" onclick={() => split.expand()} data-tip={t('shell.splitPane.openInMain')} aria-label={t('shell.splitPane.openInMain')}><Icon name="expand" size={15} /></button>
       {/if}
-      <button class="icon-btn" onclick={() => split.close()} data-tip={t('shell.closeSplitView')} aria-label={t('shell.closeSplitView')}><Icon name="x" size={15} /></button>
-    </div>
-  </header>
+    {/snippet}
+  </NavRow>
 
-  <div class="pane-scroller" bind:this={scroller} use:paneSize onscroll={place.scrolled}>
+  <div
+    class="pane-scroller"
+    bind:this={scroller}
+    use:paneSize
+    onscroll={() => {
+      scrolled = (scroller?.scrollTop ?? 0) > 2;
+      place.scrolled();
+    }}
+  >
     {#if showing?.kind === 'database'}
       {#if databases.loaded}
         {#key showing.id}<DatabaseView id={showing.id} />{/key}
@@ -160,39 +189,12 @@
 </section>
 
 <style>
+  /* Its strip stands on the surface around the cards; the nav row and the page are on its card (App.svelte, .side::before). */
   .pane {
     display: flex;
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    background: var(--bg);
-  }
-  .pane-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    flex: none;
-    padding: 0 8px 0 10px;
-    border-bottom: 1px solid var(--separator);
-  }
-  .title {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-    height: 28px;
-    padding: 0 8px;
-    border-radius: var(--r-sm);
-    font-size: var(--fs-body-ui);
-    font-weight: var(--fw-600, 600);
-    color: var(--text);
-  }
-  button.title:hover {
-    background: var(--fill);
-  }
-  .title.static {
-    color: var(--text-2);
   }
   .lead {
     display: grid;
@@ -201,21 +203,10 @@
     font-size: 16px;
     color: var(--text-2);
   }
-  .actions .icon-btn {
-    color: var(--text-2);
-  }
-  .actions .icon-btn:hover {
-    color: var(--text);
-  }
   .name {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-  }
-  .actions {
-    display: flex;
-    gap: 2px;
-    margin-left: auto;
   }
   .pane-scroller {
     flex: 1;
@@ -224,6 +215,8 @@
     overflow-x: hidden;
     /* As the main pane: the same margin on both sides, scrolling or not. */
     scrollbar-gutter: stable both-edges;
+    /* Inside the card's rounded foot. */
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
   }
   .picker {
     display: flex;

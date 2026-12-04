@@ -437,6 +437,37 @@
   --separator-strong: oklch(0.35 calc(0.036 * var(--tc)) var(--th));
 }
 
+/* Tabs (TabStrip.svelte). Each pane's tabs stand on a recessed strip: the
+   sidebar's colour taken one step further toward the theme's own ink, so
+   darker than the sidebar in light themes and lighter in dark ones, the way
+   window chrome sits against content in each. The active tab is the page's
+   own colour rising into the strip, flat, with no line where it meets the
+   page; the strip's colour alone sets it apart, and a faint, wide shadow
+   cast only onto the strip lifts it a little. Everything derives from the
+   theme's colours, so every palette and the colour wheel get their own.
+   Default light: strip 1.24:1 against the page, inactive text 6.0:1 on the
+   strip, active text 15.5:1. Default dark: strip 1.33:1, inactive text
+   5.4:1, active text 15.6:1. Every palette keeps the strip at 1.2:1 and
+   inactive text at 4.5:1 or more (tabs.spec.ts checks them all). */
+:root {
+  --tab-strip-bg: color-mix(in srgb, var(--bg-sidebar) 92%, var(--text));
+  --tab-active-bg: var(--bg);
+  /* The short lines between inactive tabs. */
+  --tab-divider: color-mix(in srgb, var(--tab-strip-bg) 86%, var(--text));
+  /* A hovered tab rises halfway to the page. */
+  --tab-hover: color-mix(in srgb, var(--tab-strip-bg) 50%, var(--tab-active-bg));
+  /* Inactive tabs' text: --text-2 with a touch more ink, for 4.5:1 on the darker strip in every palette. */
+  --tab-text: color-mix(in srgb, var(--text-2) 85%, var(--text));
+  /* The lift: soft and even all round, cast onto the strip only (the tab is cut off at the strip's foot). */
+  --tab-shadow: drop-shadow(0 0 7px rgb(0 0 0 / 0.1));
+}
+:root[data-theme='dark'] {
+  --tab-strip-bg: color-mix(in srgb, var(--bg-sidebar) 93%, var(--text));
+  --tab-divider: color-mix(in srgb, var(--tab-strip-bg) 88%, var(--text));
+  --tab-text: var(--text-2);
+  --tab-shadow: drop-shadow(0 0 7px rgb(0 0 0 / 0.3));
+}
+
 /* Accent colours. Graphite (no attribute) is the original black and white;
    every other accent tints controls, selection, focus rings and icons. The
    palette colours already switch with the theme, so one rule each is enough. */
@@ -1760,6 +1791,16 @@ html.printing .prose > :is(ul, ol) > li {
   text-overflow: ellipsis;
   box-shadow: 0 0 0 1px var(--hairline);
 }
+/* The same pill following a tab dragged off its row (tab-drag.svelte.ts), lifted a little off the window. */
+.drag-chip.following {
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 6px 18px -6px rgb(0 0 0 / 0.22);
+}
 .drag-chip-icon {
   display: grid;
   place-items: center;
@@ -2047,21 +2088,25 @@ html.printing .prose > :is(ul, ol) > li {
     overflow: visible !important;
     background: #fff !important;
   }
-  /* The page alone: the main pane of split view, without the side pane. */
+  /* The page alone: the main pane of split view, without the side pane, its tabs or its nav row. */
   html.printing .app,
   html.printing .main,
   html.printing .work,
   html.printing .panes,
+  html.printing .main-pane,
   html.printing .scroller {
     display: block !important;
     height: auto !important;
     overflow: visible !important;
     background: none !important;
   }
+  html.printing .work::before,
+  html.printing .main-pane::before,
   html.printing .app > :not(.main),
   html.printing .main > :not(.work),
   html.printing .work > :not(.panes),
-  html.printing .panes > :not(.scroller),
+  html.printing .panes > :not(.main-pane),
+  html.printing .main-pane > :not(.scroller),
   html.printing .toasts,
   html.printing .tip,
   html.printing .popover,

@@ -31,6 +31,8 @@ export type ShortcutId =
   | 'closeTab'
   | 'nextTab'
   | 'prevTab'
+  | 'moveTabLeft'
+  | 'moveTabRight'
   | 'calendarPrev'
   | 'calendarNext'
   | 'calendarToday'
@@ -77,6 +79,8 @@ export const SHORTCUTS: ShortcutDef[] = [
   { id: 'closeTab', label: t('settings.commands.closeTab'), group: 'tabs', defaults: ['Mod+KeyW'] },
   { id: 'nextTab', label: t('settings.commands.nextTab'), group: 'tabs', defaults: ['Mod+Tab', 'Mod+PageDown'] },
   { id: 'prevTab', label: t('settings.commands.prevTab'), group: 'tabs', defaults: ['Mod+Shift+Tab', 'Mod+PageUp'] },
+  { id: 'moveTabLeft', label: t('settings.commands.moveTabLeft'), group: 'tabs', defaults: ['Mod+Shift+PageUp'] },
+  { id: 'moveTabRight', label: t('settings.commands.moveTabRight'), group: 'tabs', defaults: ['Mod+Shift+PageDown'] },
   { id: 'goHome', label: t('common.views.home'), group: 'goTo', defaults: ['Mod+Digit1'] },
   { id: 'goAssignments', label: t('common.views.assignments'), group: 'goTo', defaults: ['Mod+Digit2'] },
   { id: 'goCalendar', label: t('common.views.calendar'), group: 'goTo', defaults: ['Mod+Digit3'] },

@@ -45,7 +45,7 @@ async function twoFriends(ana: Page, browser: Browser, { idleMs, sameColor }: { 
 
 const editor = (page: Page) => page.locator('.scroller .ProseMirror');
 const title = (page: Page) => page.locator('.scroller h1.title');
-const liveTab = (page: Page) => page.locator('.titlebar [role=tab][aria-selected=true] .tab-live');
+const liveTab = (page: Page) => page.locator('.main-pane [role=tab][aria-selected=true] .tab-live');
 const friendsPage = (page: Page) => page.locator('.friends-view');
 
 /** Opens the Cowork page from the sidebar. */
@@ -63,7 +63,7 @@ async function typeAtEnd(page: Page, text: string) {
 async function inviteBen(ana: Page) {
   await ana.locator('.sidebar').getByText('Study plan', { exact: true }).click();
   await expect(editor(ana)).toContainText('Before the midterm');
-  await ana.locator('.titlebar [data-tip="More"]').click();
+  await ana.locator('.main-pane .pane-nav [data-tip="More"]').click();
   await ana.getByRole('menuitem', { name: 'Invite a Friend…' }).click();
   await ana.getByRole('button', { name: 'Invite Ben Ito' }).click();
   await expect(ana.locator('.toast', { hasText: 'Invited Ben Ito to “Study plan”' })).toBeVisible();
@@ -167,9 +167,9 @@ test('invite, join, write together in a new tab, end: both keep the page', async
   });
 
   await test.step('switching tabs keeps Ben in the session', async () => {
-    await ben.locator('.titlebar [data-tip="New tab"]').click();
+    await ben.locator('.main-pane [data-tip="New tab"]').click();
     await typeAtEnd(ana, ' While Ben looked away.');
-    await ben.locator('.titlebar [role=tab]', { has: ben.locator('.tab-live') }).click();
+    await ben.locator('.main-pane [role=tab]', { has: ben.locator('.tab-live') }).click();
     await expect(editor(ben)).toContainText('While Ben looked away.', LIVE);
   });
 
