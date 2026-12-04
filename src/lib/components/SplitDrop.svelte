@@ -1,12 +1,18 @@
 <script lang="ts">
   /**
-   * Dropping a dragged page (from the sidebar, the title bar or the side
-   * pane's header) into split view. Nothing shows until the pointer is over
-   * the page area; then the layout makes room (split.preview: the page
-   * slides aside for a new side, or the card to be replaced settles back)
-   * and an outline with a small label marks where the page will land. The layer also keeps drops out of the editor, which would
-   * paste the page's name as text.
+   * Dropping a dragged page (from the sidebar, or a pane's tab) into split
+   * view. Nothing shows until the pointer is over the page area; then the
+   * layout makes room (split.preview: the page slides aside for a new side,
+   * or the card to be replaced settles back) and an outline with a small
+   * label marks where the page will land. The layer also keeps drops out of
+   * the editor, which would paste the page's name as text.
+   *
+   * A sidebar page comes with the browser's drag and drop (dragover, drop).
+   * A tab is dragged with pointer events (tab-drag.svelte.ts), which only
+   * say where the pointer is (drag.at): the same targets and outline follow
+   * it, and the tab's drag reads split.preview to know where it was let go.
    */
+  import { untrack } from 'svelte';
   import Icon from './Icon.svelte';
   import { drag, endDrag } from './TreeItem.svelte';
   import { split } from '../split.svelte';
@@ -32,7 +38,7 @@
   );
 
   /** Where the pointer is, which side that means, and the outline of where the page would go. */
-  function locate(e: DragEvent) {
+  function locate(e: { clientX: number; clientY: number }) {
     const panes = layer?.parentElement;
     if (!panes) return null;
     const box = panes.getBoundingClientRect();
@@ -41,8 +47,9 @@
     let want: Target;
     let rect: DOMRect | { left: number; top: number; width: number; height: number };
     if (tiled) {
+      // The outline hugs the pane to be replaced (its card and the tabs on it) as it eases back.
       const sideEl = panes.querySelector<HTMLElement>(':scope > .side');
-      const mainEl = panes.querySelector<HTMLElement>(':scope > .scroller');
+      const mainEl = panes.querySelector<HTMLElement>(':scope > .main-pane');
       const sideBox = sideEl?.getBoundingClientRect();
       want = sideBox && e.clientX >= sideBox.left - 5 ? 'side' : 'main';
       const r = (want === 'side' ? sideBox : mainEl?.getBoundingClientRect()) ?? box;
@@ -62,14 +69,37 @@
     return { want, rect };
   }
 
-  function ondragover(e: DragEvent) {
-    e.preventDefault();
+  /** The pointer is at (e.clientX, e.clientY): mark the side it would drop on. */
+  function hover(e: { clientX: number; clientY: number }) {
     const hit = locate(e);
-    if (e.dataTransfer) e.dataTransfer.dropEffect = hit ? 'move' : 'none';
     target = hit?.want ?? null;
     split.preview = target;
     if (hit) ghost = { left: hit.rect.left, top: hit.rect.top, width: hit.rect.width, height: hit.rect.height };
+    return hit;
   }
+
+  function ondragover(e: DragEvent) {
+    e.preventDefault();
+    const hit = hover(e);
+    if (e.dataTransfer) e.dataTransfer.dropEffect = hit ? 'move' : 'none';
+  }
+
+  // A tab dragged with the pointer: follow where it says the pointer is (once the layer is there to measure from).
+  let following = false;
+  $effect(() => {
+    const at = drag.at;
+    const ready = !!layer;
+    untrack(() => {
+      if (at && ready) {
+        following = true;
+        hover({ clientX: at.x, clientY: at.y });
+      } else if (following) {
+        following = false;
+        target = null;
+        split.preview = null;
+      }
+    });
+  });
 
   function ondrop(e: DragEvent) {
     e.preventDefault();
@@ -128,7 +158,8 @@
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding-top: 16px;
+    /* The label sits at the top of the card, clear of the pane's tabs. */
+    padding-top: calc(var(--titlebar-h) + 16px);
     border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--accent) 6%, transparent);
     box-shadow:

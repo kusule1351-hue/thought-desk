@@ -240,8 +240,9 @@ async function shoot(win: Win, name: string) {
   const g = (await glyph.boundingBox())!;
   const pad = 12;
   await win.page.screenshot({ path: join(SHOTS, `glyph-${name}.png`), clip: { x: g.x - pad, y: g.y - pad, width: g.width + 2 * pad, height: g.height + 2 * pad } });
-  const side = (await win.page.locator('.sidebar').boundingBox())!;
-  await win.page.screenshot({ path: join(SHOTS, `sidebar-${name}.png`), clip: { x: side.x, y: side.y, width: side.width, height: Math.min(220, side.height) } });
+  // The status lives in the main pane's nav row, under the tabs.
+  const pane = (await win.page.locator('.main-pane').boundingBox())!;
+  await win.page.screenshot({ path: join(SHOTS, `nav-row-${name}.png`), clip: { x: pane.x, y: pane.y, width: Math.min(560, pane.width), height: 96 } });
 }
 
 const fileOnDisk = (win: Win, stored: string) => join(win.notes, 'files', stored);

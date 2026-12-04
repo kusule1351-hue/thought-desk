@@ -25,17 +25,10 @@
   import { comboKeys, shortcuts, type ShortcutId } from '../shortcuts.svelte';
   import { Progressive, sliceKeeping } from '../progressive.svelte';
   import { ui } from '../ui.svelte';
-  import { syncGlyph } from '../sync/state.svelte';
   import { t } from '../i18n';
   import { fmt } from '../i18n/format';
 
   const MIN = 208;
-
-  const glyph = $derived(syncGlyph());
-  function openSync() {
-    ui.settingsSection = 'account';
-    ui.settingsOpen = true;
-  }
   const MAX = 420;
   const DEFAULT = 252;
 
@@ -192,17 +185,8 @@
   <div class="head" data-tauri-drag-region>
     <div class="brand" data-tauri-drag-region>
       <Logo size={20} />
+      <!-- Just the name: how sync is doing shows in the main pane's nav row (ui/SyncStatus.svelte). -->
       <span data-tauri-drag-region>Thought Desk</span>
-      <!-- Sync, quietly: nothing while all is well; otherwise a sign that opens Settings → Account. -->
-      {#if glyph}
-        <button class="sync-glyph" data-sync-glyph={glyph.kind} aria-label={glyph.label} data-tip={glyph.label} onclick={openSync}>
-          {#if glyph.kind === 'ring'}
-            <span class="ring" aria-hidden="true"></span>
-          {:else}
-            <Icon name={glyph.kind === 'clock' ? 'clock' : glyph.kind === 'full' ? 'storage-full' : 'alert'} size={14} />
-          {/if}
-        </button>
-      {/if}
     </div>
     <div class="head-actions">
       <button class="icon-btn collapse" onclick={() => (prefs.sidebarOpen = false)} data-tip={t('shell.sidebar.hide')} data-tip-key={shortcuts.label('sidebar')}>
@@ -441,7 +425,9 @@
     cursor: col-resize;
   }
 
-  /* Header: aligned to the title bar's height. */
+  /* Header: the title bar's height, its row on the tabs' line (28px down,
+     centred in a tab's 40px on the strip's foot), so its button to hide the
+     sidebar is level with the one that shows it again among the tabs. */
   .head {
     height: var(--titlebar-h);
     flex: none;
@@ -450,7 +436,7 @@
     justify-content: space-between;
     /* The logo sits in the rows' 20px icon column (16px in), the name on
        the label column, and the buttons line up with the rows' actions. */
-    padding: 0 10px 0 calc(16px + var(--traffic-lights));
+    padding: 8px 10px 0 calc(16px + var(--traffic-lights));
   }
   .brand {
     display: flex;
@@ -470,47 +456,6 @@
   .brand :global(.logo) {
     flex: none;
     --logo-hands: var(--bg-sidebar);
-  }
-  .sync-glyph {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    margin-left: -2px;
-    padding: 0;
-    border: none;
-    border-radius: var(--r-sm);
-    background: transparent;
-    color: var(--text-3);
-    transition:
-      color var(--dur-fast) var(--ease),
-      background-color var(--dur-fast) var(--ease);
-  }
-  .sync-glyph:hover {
-    color: var(--text-2);
-    background: var(--fill);
-  }
-  /* A hairline circle with one arc going round it. */
-  .ring {
-    box-sizing: border-box;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    --corner-shape: round;
-    border: 1px solid var(--hairline);
-    border-top-color: var(--text-2);
-    animation: sync-turn 1s linear infinite;
-  }
-  @keyframes sync-turn {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ring {
-      animation: none;
-    }
   }
   .head-actions {
     display: flex;

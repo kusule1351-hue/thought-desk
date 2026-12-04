@@ -10,6 +10,7 @@
   import { backupNotices, warnDamaged } from './lib/backups';
   import { t } from './lib/i18n';
   import { tabs } from './lib/tabs.svelte';
+  import { moveActiveTab } from './lib/tab-drag.svelte';
   import { api } from './lib/api';
   import { cssToRgb } from './lib/color-math';
   import { sidebarSlide } from './lib/motion';
@@ -26,6 +27,8 @@
   import type { Page } from './lib/types';
   import Sidebar from './lib/components/Sidebar.svelte';
   import TitleBar from './lib/components/TitleBar.svelte';
+  import TabStrip, { type StripTab } from './lib/components/TabStrip.svelte';
+  import PaneNav from './lib/components/PaneNav.svelte';
   import PageView from './lib/components/PageView.svelte';
   import SearchPalette from './lib/components/SearchPalette.svelte';
   import SettingsModal from './lib/components/SettingsModal.svelte';
@@ -161,6 +164,13 @@
     closeTab: () => tabs.close(tabs.activeId),
     nextTab: () => tabs.step(1),
     prevTab: () => tabs.step(-1),
+    // The main pane's open tab (the side pane's one tab has nowhere to go).
+    moveTabLeft: () => {
+      if (!(showSplit && activePane === 'side')) moveActiveTab(-1);
+    },
+    moveTabRight: () => {
+      if (!(showSplit && activePane === 'side')) moveActiveTab(1);
+    },
     goHome: () => store.go('home'),
     goAssignments: () => store.go('assignments'),
     goCalendar: () => store.go('calendar'),
@@ -193,6 +203,33 @@
   // would do: the page slides aside to open a slot on the right.
   const previewing = $derived(!showSplit && !!split.preview);
   const makeRoom = $derived(!showSplit && split.preview === 'side' ? Math.round((panesWidth - 20) * split.ratio) + 20 : 0);
+
+  // The main pane's tabs, as its strip shows them.
+  const mainTabs = $derived<StripTab[]>(
+    tabs.list.map((tab) => {
+      const place = tabs.placeOf(tab);
+      return { id: tab.id, ...tabs.label(place), live: !!tab.live, pageId: place.view === 'page' ? (place.id ?? undefined) : undefined };
+    }),
+  );
+
+  // The window's buttons (TitleBar) sit over the top row at the right. The
+  // rightmost strip keeps their width free, less whatever of it the
+  // assistant's column (whose top is free) already covers, as it slides too.
+  let chromeWidth = $state(0);
+  let assistantWidth = $state(0);
+  const reserve = $derived(Math.max(0, chromeWidth - (assistantOverlay ? 0 : assistantWidth)));
+  /** However far its divider goes, the side pane keeps room for its tab and + beside the window's buttons. */
+  const sideMin = $derived(reserve ? reserve + 120 : 0);
+  function trackAssistantWidth(node: HTMLElement) {
+    const observer = new ResizeObserver(() => (assistantWidth = node.offsetWidth));
+    observer.observe(node);
+    return {
+      destroy() {
+        observer.disconnect();
+        assistantWidth = 0;
+      },
+    };
+  }
 
   function startResize(e: PointerEvent) {
     const divider = e.currentTarget as HTMLElement;
@@ -443,14 +480,41 @@
       <Sidebar />
     </div>
   {/if}
-  <main class="main" class:split={showSplit || previewing}>
-    <TitleBar {words} {scrolled} />
-    <!-- The pages, and beside them (under the title bar, so the window's own buttons stay at its edge) the assistant. -->
+  <main class="main">
+    <!-- The panes, each a column of its own: its tabs at the very top (in the
+         title bar's row, so each page has its tabs right above it), then its
+         page with its nav row at the top (in split view, a card). Beside them,
+         under the top row (so the window's own buttons stay at its edge), the
+         assistant. -->
     <div class="work">
     <div class="panes" class:split={showSplit || previewing} style:padding-right={makeRoom ? `${makeRoom}px` : null} bind:clientWidth={panesWidth}>
     <!-- Clicking or focusing a side marks it as the one in use (not an action). -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="scroller" class:active={showSplit && activePane === 'main'} class:fill={(store.view === 'galaxy' && prefs.galaxyOn) || store.view === 'assistant'} class:targeted={split.preview === 'main'} onfocusin={() => (activePane = 'main')} onpointerdown={() => (activePane = 'main')} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
+    <div class="main-pane" class:active={showSplit && activePane === 'main'} class:targeted={split.preview === 'main'} onfocusin={() => (activePane = 'main')} onpointerdown={() => (activePane = 'main')}>
+    <TabStrip
+      pane="main"
+      tabs={mainTabs}
+      activeId={tabs.activeId}
+      label={t('shell.tabs.label')}
+      closable={tabs.list.length > 1}
+      closeLabel={t('shell.tabs.close')}
+      closeKey={shortcuts.label('closeTab')}
+      addLabel={t('shell.newTab')}
+      addKey={shortcuts.label('newTab')}
+      reserve={showSplit ? 0 : reserve}
+      dim={showSplit && activePane !== 'main'}
+      onactivate={(id) => tabs.activate(id)}
+      onclose={(id) => tabs.close(id)}
+      onadd={() => tabs.newTab()}
+      onmove={(id, to) => {
+        tabs.move(id, to);
+        tabs.announceMove(id);
+      }}
+      status={tabs.announcement}
+      lead={prefs.sidebarOpen ? undefined : sidebarToggle}
+    />
+    <PaneNav {words} {scrolled} />
+    <div class="scroller" class:fill={(store.view === 'galaxy' && prefs.galaxyOn) || store.view === 'assistant'} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
       {#if store.view === 'home'}
         {#if planner.loaded && library.loaded}<HomeView />{/if}
       {:else if store.view === 'tag' && store.tag}
@@ -492,6 +556,7 @@
         </div>
       {/if}
     </div>
+    </div>
     {#if showSplit}
       <!-- A focusable separator is a resize control (arrow keys move it). -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
@@ -511,20 +576,30 @@
         }}
       ><span class="grip"></span></div>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="side" class:active={activePane === 'side'} class:targeted={split.preview === 'side'} onfocusin={() => (activePane = 'side')} onpointerdown={() => (activePane = 'side')} style:width="{split.ratio * 100}%" in:splitIn out:splitOut>
-        <SplitPane />
+      <div class="side" class:active={activePane === 'side'} class:targeted={split.preview === 'side'} onfocusin={() => (activePane = 'side')} onpointerdown={() => (activePane = 'side')} style:width="max({split.ratio * 100}%, {sideMin}px)" in:splitIn out:splitOut>
+        <SplitPane current={activePane === 'side'} {reserve} />
       </div>
     {/if}
     <SplitDrop tiled={showSplit} narrow={panesWidth < 720} />
     </div>
     {#if assistantShown}
-      <div class="assistant-slot" class:overlay={assistantOverlay} style:width="{prefs.assistantWidth}px" in:sidebarSlide={{ duration: 280 }} out:sidebarSlide={{ duration: 220 }}>
+      <div class="assistant-slot" class:overlay={assistantOverlay} style:width="{prefs.assistantWidth}px" use:trackAssistantWidth in:sidebarSlide={{ duration: 280 }} out:sidebarSlide={{ duration: 220 }}>
         {#if AssistantPanel}<AssistantPanel />{/if}
       </div>
     {/if}
     </div>
+    <TitleBar bind:width={chromeWidth} />
   </main>
 </div>
+
+<!-- The sidebar's button, at the start of the main pane's tabs while the sidebar is hidden (after macOS's window buttons). -->
+{#snippet sidebarToggle()}
+  <div class="strip-lead">
+    <button class="icon-btn" onclick={() => (prefs.sidebarOpen = true)} data-tip={t('shell.titleBar.showSidebar')} data-tip-key={shortcuts.label('sidebar')} aria-label={t('shell.titleBar.showSidebar')}>
+      <Icon name="sidebar-left" />
+    </button>
+  </div>
+{/snippet}
 
 {#if !prefs.welcomed}<Welcome />{/if}
 <SyncWelcome />
@@ -624,8 +699,10 @@
       transform: translateX(12px);
     }
   }
+  /* (As specific as the rules above, which would otherwise win.) */
   @media (prefers-reduced-motion: reduce) {
-    .scroller > :global(*) {
+    .scroller > :global(*),
+    .scroller[data-nav] > :global(*) {
       animation: none;
     }
   }
@@ -654,11 +731,18 @@
     transform: translateX(calc(var(--slide, 0px) * -1));
     opacity: var(--slide-fade, 1);
   }
+  /* Its top is the top row's (the window's buttons are over it). */
+  .assistant-slot {
+    padding-top: var(--titlebar-h);
+  }
+  /* Over the page, it starts under the page's tabs and nav row (40px,
+     NavRow.svelte), so the page's own buttons stay in reach. */
   .assistant-slot.overlay {
     position: absolute;
-    top: 0;
+    top: calc(var(--titlebar-h) + 40px);
     right: 0;
     bottom: 0;
+    padding-top: 0;
   }
   /* Over the page in a narrow window, the card is lifted off it. */
   .assistant-slot.overlay > :global(.assistant) {
@@ -667,27 +751,57 @@
       0 16px 40px -12px rgb(0 0 0 / 0.32);
   }
   .main {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
   }
   .work {
     position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
+    background: var(--bg);
+  }
+  /* The top row, across the panes and the assistant's column: the tabs'
+     recessed strip (app.css, --tab-strip-bg). No line along its foot: its
+     colour alone sets it off from the pages. Each pane's tabs stand on it,
+     and its active tab, in the page's colour, runs straight into its page. */
+  .work::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--titlebar-h);
+    background: var(--tab-strip-bg);
+    pointer-events: none;
   }
   .panes {
+    position: relative;
     flex: 1;
     min-width: 0;
     min-height: 0;
     display: flex;
+    transition:
+      padding 320ms cubic-bezier(0.22, 0.8, 0.24, 1),
+      background-color var(--dur) var(--ease);
+  }
+  /* The main pane: its tabs, then its page (its nav row and its view) on its
+     card (below). Its own stacking context, so the card stays behind it. */
+  .main-pane {
+    position: relative;
+    isolation: isolate;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
   .scroller {
     flex: 1;
-    min-width: 0;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     /* Room for the scrollbar is kept on both sides, so a page's left and
@@ -699,66 +813,73 @@
     overflow: hidden;
     scrollbar-gutter: auto;
   }
-  /* Split view, after tiling window managers: each side is a rounded card
-     on the sidebar's colour, the gap between them is the divider, and the
-     side in use has a firmer edge. */
-  .main {
-    transition: background-color var(--dur) var(--ease);
-  }
-  .main.split {
-    background: var(--bg-sidebar);
-  }
-  .main.split :global(.titlebar) {
-    background: transparent;
-  }
-  .main.split :global(.titlebar.scrolled::after) {
-    opacity: 0;
-  }
-  .panes {
-    position: relative;
-    transition: padding 320ms cubic-bezier(0.22, 0.8, 0.24, 1);
-  }
-  .panes.split {
-    padding: 2px 10px 10px;
-  }
-  .panes.split .scroller,
-  .side {
-    border-radius: var(--r-lg);
-    background: var(--bg);
-    box-shadow: 0 0 0 1px var(--hairline);
-    transition:
-      box-shadow var(--dur) var(--ease),
-      transform 260ms cubic-bezier(0.22, 0.8, 0.24, 1),
-      border-radius var(--dur) var(--ease);
-  }
-  /* The card a drop would replace eases back a little. */
-  .panes.split .scroller.targeted,
-  .side.targeted {
-    transform: scale(0.985);
-  }
-  /* The side in use: a slightly firmer edge and a soft lift, not a bright line. */
-  .panes.split .scroller.active,
-  .side.active {
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent),
-      0 8px 24px -16px rgb(0 0 0 / 0.28);
-  }
+  /* Split view: the side pane, the same rows as the main one. */
   .side {
     position: relative;
+    isolation: isolate;
     flex: none;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    overflow: hidden;
   }
   .side > :global(.pane) {
     flex: 1;
   }
-  /* The gap is the divider: grab anywhere in it; a handle shows on hover. */
+
+  /* Each pane's page, under its tabs: one sheet with its nav row at the top.
+     On a single page it is simply the page, edge to edge. */
+  .main-pane::before,
+  .side::before {
+    content: '';
+    position: absolute;
+    inset: var(--titlebar-h) 0 0;
+    z-index: -1;
+    background: var(--bg);
+    pointer-events: none;
+    transition: border-radius var(--dur) var(--ease);
+  }
+  .main-pane,
+  .side {
+    transition: transform 260ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+  /* Split view, after tiling window managers: each side is a rounded card,
+     and the gap between them is the divider. Each pane's tabs stand on the
+     surface right above its card, and its active tab rises out of the card's
+     top with no line between them. No line or shadow round the cards either:
+     the surface's colour alone sets them off, as it does the tabs. The
+     surface is the tabs' strip colour, carried on down around the cards
+     (the sidebar's, as it once was, is too close to the page in light
+     themes, 1.06:1, for a tab and its card to stand out from it). */
+  .panes.split {
+    padding: 0 10px 10px;
+    background: var(--tab-strip-bg);
+  }
+  .panes.split .main-pane::before,
+  .side::before {
+    border-radius: var(--r-lg);
+  }
+  /* The page keeps inside the card's rounded foot. */
+  .panes.split .scroller {
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  /* A pane's first tab starts where its card's rounded corner ends, so the
+     corner runs straight into the tab's foot in one curve, with no notch.
+     (Not after the sidebar's button, which keeps to the nav row's column.) */
+  .panes.split :global(.strip:not(.has-lead)) {
+    padding-left: var(--r-lg);
+  }
+  /* The pane a drop would replace eases back a little, its tabs with it. */
+  .panes.split .main-pane.targeted,
+  .side.targeted {
+    transform: scale(0.985);
+  }
+  /* The gap between the cards is the divider: grab anywhere in it; a handle
+     shows on hover. (Above the cards, the gap is the strip's.) */
   .divider {
     position: relative;
     flex: none;
     width: 10px;
+    margin-top: var(--titlebar-h);
     cursor: col-resize;
     outline: none;
   }
@@ -781,6 +902,30 @@
   .divider.dragging .grip {
     height: 56px;
     background: var(--accent);
+  }
+  /* Sliding aside and easing back are motion too. */
+  @media (prefers-reduced-motion: reduce) {
+    .panes,
+    .main-pane,
+    .side {
+      transition: none;
+    }
+  }
+  /* The sidebar's button at the start of the main pane's tabs (centred on
+     their line: TabStrip's .lead). Its icon is over the nav row's Back arrow:
+     the strip's 4px and these 4px are the nav row's 8px, in split view too
+     (where the strip keeps to 4px for it). On a Mac it comes after the
+     corner macOS draws its window buttons in, 76px from the window's edge
+     either way. After it, the gap the + has after the last tab: 2px, and
+     the tabs' room for a foot. */
+  .strip-lead {
+    display: flex;
+    align-items: center;
+    padding: 0 2px 0 max(4px, var(--traffic-lights));
+  }
+  /* In split view the pane starts 10px in from the window's edge. */
+  .panes.split .strip-lead {
+    padding-left: max(4px, var(--traffic-lights) - 10px);
   }
   .empty {
     height: 100%;

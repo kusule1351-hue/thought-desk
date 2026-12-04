@@ -141,7 +141,7 @@ test('signed out, the Friends page offers to sign in', async ({ page }) => {
   await cloud.attach(page.context());
   await open(page);
   await openFriends(page);
-  await expect(page.locator('.titlebar')).toContainText('Cowork');
+  await expect(page.locator('.main-pane [role=tab][aria-selected=true]')).toContainText('Cowork');
   await friendsPage(page).getByRole('button', { name: 'Sign In…' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });

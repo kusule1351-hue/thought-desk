@@ -43,6 +43,11 @@
     };
 
     const over = (e: PointerEvent) => {
+      // Not while a button is held (a tab being dragged, a selection): only once it's let go and the pointer moves on.
+      if (e.buttons) {
+        hide();
+        return;
+      }
       const target = (e.target as Element | null)?.closest?.('[data-tip]') as HTMLElement | null;
       if (target === anchor) return;
       clearTimeout(timer);

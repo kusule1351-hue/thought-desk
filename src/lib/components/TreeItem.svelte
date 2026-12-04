@@ -6,24 +6,13 @@
   import { t } from '../i18n';
   import type { PageMeta } from '../types';
   /**
-   * The page being dragged (shared by every row): from the sidebar, or from
-   * the title bar or the side pane's header (`from`), which only split view
-   * takes; the tree ignores those.
+   * The page being dragged (shared by every row): from the sidebar, or a
+   * pane's tab (`from`), which only split view takes; the tree ignores those.
+   * A tab is dragged with pointer events, not the browser's drag and drop
+   * (tab-drag.svelte.ts), so it says where the pointer is (`at`) instead of
+   * the drop targets hearing dragover events.
    */
-  export const drag = $state<{ id: string | null; from?: 'main' | 'side' }>({ id: null });
-
-  let pending = 0;
-  /**
-   * Starts a drag from something the drop targets cover (title bar, side
-   * pane header) a tick later: showing them in the same moment the drag
-   * starts makes Chromium cancel it. A drag that's already over is left alone.
-   */
-  export function dragLater(id: string, from: 'main' | 'side') {
-    const mine = ++pending;
-    setTimeout(() => {
-      if (mine === pending) Object.assign(drag, { id, from });
-    });
-  }
+  export const drag = $state<{ id: string | null; from?: 'main' | 'side'; at?: { x: number; y: number } | null }>({ id: null });
 
   /**
    * What follows the pointer while a page is dragged: a small pill with its
@@ -31,6 +20,15 @@
    */
   export function pageDragImage(e: DragEvent, page: PageMeta) {
     if (!e.dataTransfer) return;
+    const chip = pageChip(page);
+    document.body.appendChild(chip);
+    e.dataTransfer.setDragImage(chip, 16, 16);
+    // The browser has its picture once this event is over.
+    setTimeout(() => chip.remove());
+  }
+
+  /** That pill (also what follows the pointer when a tab is dragged off its row). */
+  export function pageChip(page: PageMeta): HTMLDivElement {
     const chip = document.createElement('div');
     chip.className = 'drag-chip';
     const ico = document.createElement('span');
@@ -40,17 +38,14 @@
     const name = document.createElement('span');
     name.textContent = page.title || (page.kind === 'database' ? t('common.untitledDatabase') : t('common.untitled'));
     chip.append(ico, name);
-    document.body.appendChild(chip);
-    e.dataTransfer.setDragImage(chip, 16, 16);
-    // The browser has its picture once this event is over.
-    setTimeout(() => chip.remove());
+    return chip;
   }
 
-  /** Ends any drag (also cancels one still waiting to start). */
+  /** Ends any drag. */
   export function endDrag() {
-    pending++;
     drag.id = null;
     drag.from = undefined;
+    drag.at = null;
   }
 </script>
 
@@ -162,7 +157,7 @@
   class="row"
   class:active
   class:menu-open={menuOpen}
-  class:dragging={drag.id === page.id}
+  class:dragging={drag.id === page.id && !drag.from}
   class:drop-before={zone === 'before'}
   class:drop-after={zone === 'after'}
   class:drop-inside={zone === 'inside'}
