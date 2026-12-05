@@ -40,6 +40,8 @@
     "@liveSessionHint": "hint beside Live Session…: people are editing this page together right now",
     "inviteFriend": "Invite a Friend…",
     "@inviteFriend": "page menu command that asks a friend to write in this page together",
+    "shareToWeb": "Share to Web…",
+    "@shareToWeb": "page menu command that opens a sheet to put the page on the web as a public link",
     "addSubpage": "Add Subpage",
     "@addSubpage": "page menu command (in the sidebar) that makes a new page inside this one",
     "saveAsTemplate": "Save as Template",

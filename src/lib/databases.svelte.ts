@@ -1182,6 +1182,8 @@ class Databases {
       tags?: string[];
       template?: string | null;
       automate?: boolean;
+      /** False for a row the person didn't add by hand (an answer from the web): Undo doesn't take it away. */
+      undo?: boolean;
     } = {},
   ): Promise<DbRow | null> {
     const rows = this.rowsOf(dbId);
@@ -1207,11 +1209,12 @@ class Databases {
       const newTags = [...(opts.tags ?? []), ...groupTags];
       if (newTags.length) void tags.set('pages', row.id, [...new Set([...(store.byId.get(row.id)?.tags ?? []), ...newTags])]);
       this.#linkNew([row]);
-      this.#push({
-        label: { undone: t('database.history.newRowUndone'), redone: t('database.history.newRowRedone') },
-        undo: () => this.#trash([row.id]),
-        redo: () => this.#restore([row.id]),
-      });
+      if (opts.undo !== false)
+        this.#push({
+          label: { undone: t('database.history.newRowUndone'), redone: t('database.history.newRowRedone') },
+          undo: () => this.#trash([row.id]),
+          redo: () => this.#restore([row.id]),
+        });
       if (opts.automate !== false) this.#added([row]);
     }
     return row;

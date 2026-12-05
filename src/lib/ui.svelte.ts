@@ -129,6 +129,10 @@ class UI {
   liveSheet = $state<string | null>(null);
   /** The page a friend is being invited to. */
   inviteSheet = $state<string | null>(null);
+  /** The page whose "Share to web" sheet is open. */
+  shareWebSheet = $state<string | null>(null);
+  /** The form view whose "Share to web" sheet is open. */
+  shareFormSheet = $state<{ dbId: string; viewId: string } | null>(null);
   newDatabase = $state<{ parentId: string | null; onCreated?: (id: string) => void } | null>(null);
   toasts = $state<Toast[]>([]);
   /** Page whose title should take focus once shown (new page, "Rename"). */
@@ -152,6 +156,8 @@ class UI {
       this.newDatabase !== null ||
       this.liveSheet !== null ||
       this.inviteSheet !== null ||
+      this.shareWebSheet !== null ||
+      this.shareFormSheet !== null ||
       this.accountSheet ||
       this.proSheet ||
       this.capture !== null

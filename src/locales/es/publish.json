@@ -1,0 +1,118 @@
+{
+  "title": "Compartir en la web",
+  "lead": "Crea una página web a partir de esta página y obtén un enlace para compartir. Tus notas siguen como están.",
+  "notice": "Esto crea una copia pública que no está cifrada. Cualquiera con el enlace puede leerla.",
+  "needAccount": "Compartir en la web requiere una cuenta.",
+  "signIn": "Iniciar sesión",
+  "leftOut": {
+    "databases": {
+      "one": "{count} base de datos",
+      "other": "{count} bases de datos"
+    },
+    "files": {
+      "one": "{count} archivo",
+      "other": "{count} archivos"
+    },
+    "pictures": {
+      "one": "{count} imagen",
+      "other": "{count} imágenes"
+    },
+    "line": "No se mostrará: {items}."
+  },
+  "skipped": {
+    "one": "No se pudo incluir {count} imagen.",
+    "other": "No se pudieron incluir {count} imágenes."
+  },
+  "link": "Enlace público",
+  "copy": "Copiar",
+  "copied": "Enlace copiado",
+  "open": "Abrir",
+  "publish": "Publicar",
+  "publishing": "Publicando…",
+  "update": "Actualizar",
+  "updating": "Actualizando…",
+  "unpublish": "Dejar de publicar",
+  "unpublishing": "Quitando…",
+  "publishedOn": "Publicada el {time}",
+  "updatedOn": "Última actualización: {time}",
+  "changed": "Esta página ha cambiado desde que la publicaste. Pulsa Actualizar para mostrar la nueva versión.",
+  "upToDate": "La copia web coincide con esta página.",
+  "unpublished": "Página retirada de la web",
+  "unpublishConfirm": {
+    "title": "¿Dejar de publicar esta página?",
+    "message": "El enlace dejará de funcionar. Si la publicas de nuevo, tendrá un enlace nuevo.",
+    "confirm": "Dejar de publicar"
+  },
+  "errors": {
+    "signedOut": "Inicia sesión para publicar.",
+    "closed": "La publicación aún no está abierta para tu cuenta.",
+    "blocked": "La publicación está desactivada para esta cuenta. Escribe a support@thoughtdesk.org si crees que es un error.",
+    "off": "La publicación no está disponible ahora. Inténtalo más tarde.",
+    "pages": "Ya tienes {limit} páginas publicadas. Deja de publicar una para publicar otra.",
+    "tooBig": "Esta página es demasiado grande para publicarla. Su texto y sus imágenes pueden sumar {size} MB.",
+    "pictures": "Esta página muestra más de {limit} imágenes. Quita algunas e inténtalo de nuevo.",
+    "type": "La imagen {name} no es de un tipo que se pueda mostrar en la web.",
+    "day": "Has publicado {limit} veces hoy, que es el máximo. Inténtalo de nuevo mañana.",
+    "bad": "No se pudo publicar esta página.",
+    "offline": "No se puede conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "failed": "Algo salió mal. Inténtalo de nuevo en un momento."
+  },
+  "settings": {
+    "title": "Páginas publicadas",
+    "count": "{count} de {limit}",
+    "empty": "No hay nada publicado. Usa «Compartir en la web» en el menú de una página.",
+    "failed": "No se pudieron cargar tus páginas publicadas."
+  },
+  "forms": {
+    "title": "Compartir formulario en la web",
+    "button": "Compartir en la web…",
+    "lead": "Pon este formulario en la web. Cualquiera con el enlace puede rellenarlo y cada respuesta se convierte en una fila de la base de datos.",
+    "notice": "Cualquiera con el enlace puede responder. Las respuestas se guardan en el servidor, sin cifrar, hasta que esta app las añade a la base de datos.",
+    "needAccount": "Los formularios en la web requieren una cuenta.",
+    "leftOut": {
+      "one": "{count} pregunta no se puede hacer en la web.",
+      "other": "{count} preguntas no se pueden hacer en la web."
+    },
+    "waiting": {
+      "=0": "Sin respuestas pendientes",
+      "one": "{count} respuesta pendiente",
+      "other": "{count} respuestas pendientes"
+    },
+    "collectNow": "Recoger ahora",
+    "collecting": "Recogiendo…",
+    "accepting": "Aceptar respuestas",
+    "closedNote": "El enlace sigue funcionando, pero la página dice que no acepta respuestas.",
+    "changed": "Este formulario ha cambiado desde que lo compartiste. Pulsa Actualizar para mostrar la nueva versión.",
+    "upToDate": "El formulario web coincide con este formulario.",
+    "share": "Compartir",
+    "sharing": "Compartiendo…",
+    "stop": "Dejar de compartir",
+    "stopping": "Dejando de compartir…",
+    "stopped": "El formulario ya no se comparte",
+    "noneNew": "No hay respuestas nuevas",
+    "arrived": {
+      "one": "{count} respuesta nueva añadida a {database}",
+      "other": "{count} respuestas nuevas añadidas a {database}"
+    },
+    "stopConfirm": {
+      "title": "¿Dejar de compartir este formulario?",
+      "message": "Las respuestas pendientes se añaden antes a la base de datos. Después el enlace deja de funcionar.",
+      "confirm": "Dejar de compartir"
+    },
+    "errors": {
+      "signedOut": "Debes iniciar sesión para compartir un formulario.",
+      "closed": "Los formularios en la web aún no están abiertos para tu cuenta.",
+      "blocked": "Los formularios en la web están desactivados para esta cuenta. Escribe a support@thoughtdesk.org si crees que es un error.",
+      "off": "Los formularios en la web no están disponibles ahora. Inténtalo más tarde.",
+      "forms": "Ya tienes {limit} formularios en la web. Deja de compartir uno para compartir otro.",
+      "busy": "Otro de tus ordenadores está recogiendo respuestas. Inténtalo de nuevo en un momento.",
+      "empty": "Este formulario no tiene ninguna pregunta que se pueda hacer en la web.",
+      "bad": "No se pudo compartir este formulario."
+    },
+    "settings": {
+      "title": "Formularios en la web",
+      "empty": "No hay formularios compartidos. Usa «Compartir en la web» en una vista de formulario.",
+      "failed": "No se pudieron cargar tus formularios."
+    }
+  }
+}

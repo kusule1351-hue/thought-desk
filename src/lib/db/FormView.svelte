@@ -17,6 +17,8 @@
   import { planner } from '../planner.svelte';
   import { store } from '../store.svelte';
   import { ui } from '../ui.svelte';
+  import { publishAvailable } from '../publish-flag';
+  import { formsWeb } from '../forms-web.svelte';
   import { t } from '../i18n';
   import { fmt } from '../i18n/format';
   import { formatDateValue, options, typeInfo } from './schema';
@@ -33,6 +35,12 @@
     }),
   );
   const dbTitle = $derived(store.byId.get(dbId)?.title || t('common.untitledDatabase'));
+
+  // A form on the web: its waiting answers are collected when its view is shown.
+  $effect(() => {
+    const id = view.id;
+    if (publishAvailable()) formsWeb.shown(id);
+  });
 
   /** Typed answers (text, numbers, links, tags) and picked ones (choices, dates…). */
   let texts = $state<Record<string, string>>({});
@@ -159,7 +167,7 @@
 
 <div class="form-wrap">
   <div class="form" class:editing>
-    <div class="top">
+    <div class="top" class:shareable={publishAvailable()}>
       {#if editing}
         <input class="f-title-input" value={form.title ?? ''} placeholder={dbTitle} oninput={(e) => patch({ title: (e.currentTarget as HTMLInputElement).value })} aria-label={t('dbViews.form.titleLabel')} />
         <textarea class="f-intro-input" rows="2" value={form.intro ?? ''} placeholder={t('dbViews.form.introPlaceholder')} oninput={(e) => patch({ intro: (e.currentTarget as HTMLTextAreaElement).value })} aria-label={t('dbViews.form.introLabel')}></textarea>
@@ -167,10 +175,18 @@
         <h2 class="f-title">{form.title || dbTitle}</h2>
         {#if form.intro}<p class="f-intro">{form.intro}</p>{/if}
       {/if}
-      <button class="btn small raised edit-btn" onclick={() => (editing = !editing)}>
-        <Icon name={editing ? 'check' : 'pencil'} size={13} />
-        {editing ? t('common.actions.done') : t('dbViews.form.edit')}
-      </button>
+      <div class="top-actions">
+        {#if publishAvailable()}
+          <button class="btn small raised" onclick={() => (ui.shareFormSheet = { dbId, viewId: view.id })}>
+            <Icon name="link" size={13} />
+            {t('publish.forms.button')}
+          </button>
+        {/if}
+        <button class="btn small raised" onclick={() => (editing = !editing)}>
+          <Icon name={editing ? 'check' : 'pencil'} size={13} />
+          {editing ? t('common.actions.done') : t('dbViews.form.edit')}
+        </button>
+      </div>
     </div>
 
     {#if sent && !editing}
@@ -340,10 +356,15 @@
     padding-right: 120px;
     margin-bottom: 22px;
   }
-  .edit-btn {
+  .top.shareable {
+    padding-right: 250px;
+  }
+  .top-actions {
     position: absolute;
     top: 0;
     right: 0;
+    display: flex;
+    gap: 6px;
   }
   .f-title {
     margin: 0;

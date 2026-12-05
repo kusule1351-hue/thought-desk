@@ -73,6 +73,8 @@
     // And at most 50 cents a day, so one day can't use up most of the month ("0": no daily limit).
     // The free plan has no day of its own: its month is small already.
     "ASSISTANT_PRO_DAILY_MICROUSD": "500000"
+    // Share to web (src/publish/publish.ts) is off here: it has no bucket (PUBLISHED) and no address
+    // (PAGES_ORIGIN) yet, and its routes answer 404 until both are set. `env.dev` below has them.
     // Clerk's notice that a user was deleted (src/clerk.ts) is refused until its signing secret is set
     // (`npx wrangler secret put CLERK_WEBHOOK_SECRET`).
   },
@@ -95,7 +97,11 @@
           { "name": "BUDGET", "class_name": "Budget" }
         ]
       },
-      "r2_buckets": [{ "binding": "SYNC_BLOBS", "bucket_name": "thoughtdesk-sync-dev" }],
+      "r2_buckets": [
+        { "binding": "SYNC_BLOBS", "bucket_name": "thoughtdesk-sync-dev" },
+        // Share to web (src/publish/publish.ts): what is published from this computer stays in a folder here.
+        { "binding": "PUBLISHED", "bucket_name": "thoughtdesk-published-dev" }
+      ],
       "migrations": [
         { "tag": "v1", "new_sqlite_classes": ["Page"] },
         { "tag": "v2", "new_sqlite_classes": ["Vault"] },
@@ -121,7 +127,10 @@
         "POLAR_PRO_YEARLY": "07602ef3-05ec-4a62-bbcb-658d5458f401",
         "BILLING_RETURN_URL": "https://thoughtdesk.org/pro/welcome",
         "ASSISTANT_PRO_MONTHLY_MICROUSD": "3000000",
-        "ASSISTANT_PRO_DAILY_MICROUSD": "500000"
+        "ASSISTANT_PRO_DAILY_MICROUSD": "500000",
+        // Published pages are read at this address (a browser finds any name under .localhost on this computer).
+        "PAGES_ORIGIN": "http://pages.localhost:8787",
+        "PUBLISH_ACCESS": "everyone"
       }
     }
   }
