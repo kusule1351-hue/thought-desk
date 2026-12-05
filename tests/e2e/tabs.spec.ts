@@ -185,6 +185,15 @@ test('in split view each pane has its own tabs, joined to its card', async ({ pa
 
   const side = page.locator('.side');
   const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  // Split view slides in (the side pane, the strips' insets): measured mid-slide, the divider and
+  // the side's tabs would be caught at different moments. Measure once everything has come to rest.
+  await expect
+    .poll(() =>
+      page
+        .locator('.panes')
+        .evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished' && a.effect?.getComputedTiming().endTime !== Infinity).length),
+    )
+    .toBe(0);
 
   await test.step('two tab lists, one at the top of each pane', async () => {
     await expect(page.locator('.panes .strip > [role=tablist]')).toHaveCount(2);
