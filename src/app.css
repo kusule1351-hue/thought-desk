@@ -518,6 +518,24 @@
 :root[data-look-change='reveal']::view-transition-new(root) {
   z-index: 1;
 }
+/* The same without View Transitions, on Linux where they can close the app
+   (look-transition.ts: plainChange). A light/dark switch opens out of a
+   cover in the old background: a ring whose border reaches past every
+   corner, and whose round hole grows. Other changes blend the accent. */
+.look-cover {
+  --corner-shape: round;
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: content-box;
+  border-style: solid;
+  border-radius: 50%;
+  pointer-events: none;
+}
+:root[data-look-change='blend'] {
+  transition:
+    --accent 280ms var(--ease),
+    --on-accent 280ms var(--ease);
+}
 
 @media (prefers-reduced-motion: reduce) {
   :root {
