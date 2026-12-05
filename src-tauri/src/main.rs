@@ -15,6 +15,7 @@ mod files;
 mod library;
 mod link;
 mod location;
+mod looks;
 mod memory;
 mod organize;
 mod pdf;
@@ -118,6 +119,13 @@ fn main() {
                 .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
                 .build(),
         );
+    }
+
+    // Linux: View Transitions only where WebKitGTK can draw them, since one it
+    // can't closes the app (looks.rs, issue #77).
+    #[cfg(target_os = "linux")]
+    {
+        builder = builder.plugin(looks::plugin());
     }
 
     builder

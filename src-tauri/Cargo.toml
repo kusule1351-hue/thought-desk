@@ -66,3 +66,6 @@ keyring = { version = "3.6", features = ["apple-native"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 keyring = { version = "3.6", features = ["sync-secret-service", "crypto-rust"] }
+# The web view's own object, to turn View Transitions off in its settings
+# (looks.rs). Already in the build through wry; the version wry uses.
+glib = "0.18"
