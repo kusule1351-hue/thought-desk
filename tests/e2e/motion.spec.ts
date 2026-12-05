@@ -81,8 +81,11 @@ test('switching tabs fades the page in, without the slide', async ({ page }) => 
   await open(page);
   const tree = (name: string) => page.locator('[role=tree][aria-label=Pages] .row', { hasText: name }).first();
   await tree('Getting started').click();
+  await expect(page.locator('h1.title')).toHaveText('Getting started');
   await tree('Projects').click({ modifiers: ['Control'] });
   await expect(page.locator('.main-pane [role=tab]')).toHaveCount(2);
+  // Only the switch is watched: the page opened just now (rising in, route-in) has come to rest first.
+  await expect.poll(() => page.evaluate(routeAnimations)).toBe('');
   const seen = (await frames(page, routeAnimations, () => page.locator('.main-pane [role=tab]', { hasText: 'Projects' }).click())).filter(Boolean);
   await expect(page.locator('h1.title')).toHaveText('Projects');
   expect(seen.length).toBeGreaterThan(0);

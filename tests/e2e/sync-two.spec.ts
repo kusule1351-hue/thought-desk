@@ -794,7 +794,8 @@ test.describe('what crosses', () => {
     await w.a.page.evaluate(async () => (await (await import('/src/lib/sync/entry.svelte.ts')).loadEngine()).engine.syncNow());
     await expect.poll(() => w.a.page.evaluate(async () => (await import('/src/lib/sync/state.svelte.ts')).syncState.status), LONG).toBe('full');
     await openAccount(w.a.page);
-    await expect(w.a.page.getByText('Sync storage is full', { exact: true })).toBeVisible();
+    // In Settings (the nav row's status says the same words behind it: ui/SyncStatus.svelte).
+    await expect(settings(w.a.page).getByText('Sync storage is full', { exact: true })).toBeVisible();
     await closeSettings(w.a.page);
     await expect(w.a.page.locator('.toast')).toHaveCount(0);
     expect(w.a.pushes.some((p) => p.status === 413)).toBe(true);

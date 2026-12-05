@@ -171,6 +171,8 @@ test('split view: each side is a card; a drop eases one back and outlines it', a
   });
 
   await test.step('a page dragged over a side eases that card back, and an outline marks it', async () => {
+    // Pressed by hand, the row must be on screen (at 820px tall the sidebar has scrolled it below the fold).
+    await tree(page, 'Study plan').scrollIntoViewIfNeeded();
     const src = (await tree(page, 'Study plan').boundingBox())!;
     const side = (await page.locator('.side').boundingBox())!;
     await page.mouse.move(src.x + src.width / 2, src.y + src.height / 2);
