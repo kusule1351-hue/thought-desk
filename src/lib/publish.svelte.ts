@@ -17,6 +17,7 @@ import { titleOf } from './editor/page-link';
 import { editorsOf } from './editor/open-editors';
 import { library } from './library.svelte';
 import { t } from './i18n';
+import { fmt } from './i18n/format';
 import { isDesktop } from './platform';
 import { docOf } from './page-actions';
 import type { JNode } from './markdown';
@@ -37,28 +38,64 @@ export interface Published {
   bytes: number;
 }
 
+/** The account's plan, as the server counts pages and forms by it. */
+export type PlanName = 'free' | 'pro';
+
 export interface Limits {
+  /** Pages this account may have on the web at once, on its plan. */
   pages: number;
   bytes: number;
+  /** The same on Pro, to say what Pro would allow. */
+  pro: number;
 }
 
-/** What the server's limits are until it has said (they are the same today). */
-const DEFAULT_LIMITS: Limits = { pages: 20, bytes: 10 * 1024 * 1024 };
+/** The free plan's limits, until the server has said. */
+const DEFAULT_LIMITS: Limits = { pages: 2, bytes: 10 * 1024 * 1024, pro: 20 };
 
 /** What a published picture may be (the server's list). */
 const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif', 'image/svg+xml']);
 
-/** Why publishing failed, for the sheet to say in words. */
-export type Why = 'signed-out' | 'closed' | 'blocked' | 'off' | 'pages' | 'forms' | 'busy' | 'empty' | 'too-big' | 'pictures' | 'type' | 'day' | 'bad' | 'offline' | 'failed';
+/** Why publishing failed, for the sheet to say in words. `limit`: the plan has no room for one more page or form. */
+export type Why = 'signed-out' | 'closed' | 'blocked' | 'off' | 'limit' | 'busy' | 'empty' | 'too-big' | 'pictures' | 'type' | 'day' | 'bad' | 'offline' | 'failed';
+
+/** How many pages (or forms) an account has on the web, how many its plan allows, and which plan. */
+export interface Room {
+  used: number;
+  limit: number;
+  plan: PlanName;
+}
 
 export class PublishError extends Error {
   constructor(
     readonly why: Why,
     /** The limit the server named, or the picture's name for `type`. */
     readonly detail?: number | string,
+    /** For `limit`: what the server counted. */
+    readonly room?: Room,
   ) {
     super(why);
   }
+}
+
+/** Few enough left to say how many are used: the last one on the free plan, the last three on Pro. */
+export const nearLimit = ({ used, limit, plan }: Room) => used < limit && used >= limit - (plan === 'pro' ? 3 : 1);
+
+/**
+ * Why one more page (or form) doesn't fit, in words: what the plan includes, then what would make
+ * room. `pro` is what Pro allows; `upgrade` offers it, for an account on the free plan where Pro is sold.
+ * After Pro ended an account can have more than the free plan's number: it is told how many to take down.
+ */
+export function fullText(kind: 'pages' | 'forms', { used, limit, plan }: Room, pro: number, upgrade: boolean): string {
+  const need = Math.max(1, used - limit + 1);
+  const offer = upgrade && plan === 'free';
+  if (kind === 'pages') {
+    const fact = plan === 'pro' ? t('publish.full.pro', { count: limit }) : t('publish.full.free', { count: limit });
+    const action = offer ? t('publish.full.unpublishOrUpgrade', { count: need, pro }) : t('publish.full.unpublish', { count: need });
+    return t('publish.full.line', { fact, action });
+  }
+  const fact = plan === 'pro' ? t('publish.forms.full.pro', { count: limit }) : t('publish.forms.full.free', { count: limit });
+  const action = offer ? t('publish.forms.full.stopOrUpgrade', { count: need, pro }) : t('publish.forms.full.stop', { count: need });
+  return t('publish.full.line', { fact, action });
 }
 
 /** What a page holds that a published page does not show. */
@@ -189,16 +226,18 @@ export async function prepare(pageId: string, limit = DEFAULT_LIMITS.bytes): Pro
 
 /** The server's answer to a request that wasn't a success, as an error. */
 export async function refusal(res: Response): Promise<PublishError> {
-  const body = (await res.json().catch(() => ({}))) as { error?: string; closed?: boolean; limit?: number; name?: string };
+  const body = (await res.json().catch(() => ({}))) as { error?: string; closed?: boolean; limit?: number; used?: number; plan?: string; name?: string };
   switch (res.status) {
     case 401:
       return new PublishError('signed-out');
     case 403:
+      if (body.error === 'publish_limit') {
+        const limit = Number(body.limit) || 0;
+        return new PublishError('limit', limit, { used: Math.max(limit, Number(body.used) || 0), limit, plan: body.plan === 'pro' ? 'pro' : 'free' });
+      }
       return new PublishError(body.error === 'blocked' ? 'blocked' : 'closed');
     case 404:
       return new PublishError('off');
-    case 409:
-      return new PublishError(body.error === 'forms' ? 'forms' : 'pages', body.limit);
     case 413:
       return body.error === 'pictures' ? new PublishError('pictures', body.limit) : new PublishError('too-big', body.limit);
     case 415:
@@ -238,6 +277,8 @@ class Publisher {
   /** Published pages by the page's id in the app. */
   entries = $state.raw<Record<string, Published>>({});
   limits = $state<Limits>(DEFAULT_LIMITS);
+  /** The plan the server counts this account's pages by. */
+  plan = $state<PlanName>('free');
   /** The service owner turned publishing off for this account. */
   blocked = $state(false);
   loaded = $state(false);
@@ -251,6 +292,9 @@ class Publisher {
 
   /** Published pages, most recently updated first. */
   list = $derived(Object.values(this.entries).sort((a, b) => b.updatedAt - a.updatedAt));
+
+  /** Pages on the web, of how many the plan allows. */
+  room = $derived<Room>({ used: this.list.length, limit: this.limits.pages, plan: this.plan });
 
   entryOf(pageId: string): Published | undefined {
     return this.entries[pageId];
@@ -293,9 +337,10 @@ class Publisher {
 
   async #read() {
     try {
-      const body = (await (await call('')).json()) as { pages: Published[]; limits: Limits; blocked?: boolean };
+      const body = (await (await call('')).json()) as { pages: Published[]; plan?: string; limits?: Partial<Limits>; blocked?: boolean };
       this.entries = Object.fromEntries(body.pages.map((p) => [p.page, p]));
-      this.limits = body.limits ?? DEFAULT_LIMITS;
+      this.limits = { ...DEFAULT_LIMITS, ...body.limits };
+      this.plan = body.plan === 'pro' ? 'pro' : 'free';
       this.blocked = body.blocked === true;
       this.failure = null;
       this.loaded = true;
@@ -327,6 +372,8 @@ class Publisher {
       return { entry, skipped };
     } catch (e) {
       if (e instanceof PublishError && e.why === 'blocked') this.blocked = true;
+      // No room on the plan: what was published from elsewhere (or a plan that changed) is read again.
+      if (e instanceof PublishError && e.why === 'limit') await this.load(true);
       throw e;
     } finally {
       this.#mark(pageId, null);
@@ -363,8 +410,9 @@ export function whyText(e: unknown): string {
       return t('publish.errors.blocked');
     case 'off':
       return t('publish.errors.off');
-    case 'pages':
-      return t('publish.errors.pages', { limit: Number(detail ?? DEFAULT_LIMITS.pages) });
+    case 'limit':
+      // The sheets say this with the Upgrade button where Pro is sold; this is for anywhere else.
+      return fullText('pages', (e as PublishError).room ?? publisher.room, publisher.limits.pro, false);
     case 'too-big':
       return t('publish.errors.tooBig', { size: Math.round(Number(detail ?? DEFAULT_LIMITS.bytes) / (1024 * 1024)) });
     case 'pictures':
@@ -387,6 +435,11 @@ export function openLink(url: string) {
   if (!/^https?:\/\//.test(url)) return;
   if (isDesktop()) void openUrl(url).catch(() => {});
   else window.open(url, '_blank', 'noopener');
+}
+
+/** When a web copy was updated, short: the time if it was today, otherwise the date ("3:10 PM", "Dec 6"). */
+export function shortWhen(at: number): string {
+  return new Date(at).toDateString() === new Date().toDateString() ? fmt.time(at) : fmt.date(at, { month: 'short', day: 'numeric' });
 }
 
 /** Copies a link, and says so. */

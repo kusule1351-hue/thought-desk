@@ -4,7 +4,8 @@ import { env } from 'cloudflare:workers';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
-import { DAILY_WRITES, MAX_BYTES, MAX_PAGES, forgetPublished } from '../src/publish/publish';
+import { keepPlan } from '../src/plan';
+import { DAILY_WRITES, FREE_PAGES, MAX_BYTES, PRO_PAGES, forgetPublished } from '../src/publish/publish';
 
 const ISSUER = env.CLERK_ISSUERS.split(',')[0];
 const ORIGIN = 'http://tauri.localhost';
@@ -13,6 +14,13 @@ const PAGES = 'https://pages.test';
 const clerk = await generateKeyPair('RS256');
 const bucket = (env as unknown as { PUBLISHED: R2Bucket }).PUBLISHED;
 
+// A server that sells Pro, as sync.spec.ts makes one. Each account's plan is kept beforehand, as Polar's
+// notices keep it, so Polar is never asked. Without POLAR_ACCESS_TOKEN (the tests' own env) everyone is free.
+const POLAR = 'https://polar.test';
+const selling = { ...env, POLAR_ACCESS_TOKEN: 'polar_test', POLAR_API: POLAR, POLAR_PRO_PRODUCTS: 'prod_pro' };
+const onPro = (sub: string) => keepPlan(sub, { active_subscriptions: [{ product_id: 'prod_pro', status: 'active', current_period_end: new Date(Date.now() + 30 * 86_400_000).toISOString() }] }, selling as never);
+const onFree = (sub: string) => keepPlan(sub, { active_subscriptions: [] }, selling as never);
+
 // Clerk's public keys, as jose fetches them.
 beforeAll(async () => {
   const jwk = { ...(await exportJWK(clerk.publicKey)), kid: 'ins_1', alg: 'RS256', use: 'sig' };
@@ -20,6 +28,7 @@ beforeAll(async () => {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
     if (url.endsWith('/.well-known/jwks.json')) return Response.json({ keys: [jwk] });
+    if (url.startsWith(POLAR)) throw new Error(`Polar asked: ${url}`);
     return real(input, init);
   });
 });
@@ -233,7 +242,7 @@ describe('publishing a page', () => {
     const page = uuid();
     const out = await publish(sub, page, { title: 'Mine' });
     const res = await api('/publish', { as: sub });
-    expect(await res.json()).toEqual({ pages: [{ page, id: out.id, url: out.url, title: 'Mine', publishedAt: out.publishedAt, updatedAt: out.updatedAt, bytes: out.bytes }], limits: { pages: MAX_PAGES, bytes: MAX_BYTES } });
+    expect(await res.json()).toEqual({ pages: [{ page, id: out.id, url: out.url, title: 'Mine', publishedAt: out.publishedAt, updatedAt: out.updatedAt, bytes: out.bytes }], plan: 'free', limits: { pages: FREE_PAGES, bytes: MAX_BYTES, pro: PRO_PAGES } });
     expect(await listed(other)).toEqual([]);
   });
 
@@ -284,21 +293,94 @@ describe('publishing a page', () => {
   });
 });
 
+/** Stands for an account that already has `n` pages on the web (publishing twenty for real takes a while). */
+async function having(sub: string, n: number): Promise<string[]> {
+  const pages: Record<string, unknown> = {};
+  for (let i = 0; i < n; i++) pages[uuid()] = { id: `${'a'.repeat(18)}${String(i).padStart(2, '0')}`, title: `Page ${i}`, publishedAt: 1, updatedAt: 1, bytes: 10 };
+  await bucket.put(`account/${sub}.json`, JSON.stringify({ pages, day: '', writes: 0 }));
+  return Object.keys(pages);
+}
+
+/** A publish, as the app sends it, from an account on a server that sells Pro. */
+const put = (sub: string, page: string, what: Page = {}, using: object = selling) => api(`/publish/${page}`, { method: 'PUT', body: form(what), as: sub, using });
+
 describe('the limits on publishing', () => {
-  it(`stop at ${MAX_PAGES} pages, and leave room again when one is taken down`, async () => {
+  it(`give the free plan ${FREE_PAGES} pages: the next is refused, saying so, and fits again once one is taken down`, async () => {
     const sub = account();
-    const pages: Record<string, unknown> = {};
-    for (let i = 0; i < MAX_PAGES; i++) pages[uuid()] = { id: `${'a'.repeat(18)}${String(i).padStart(2, '0')}`, title: `Page ${i}`, publishedAt: 1, updatedAt: 1, bytes: 10 };
-    await bucket.put(`account/${sub}.json`, JSON.stringify({ pages, day: '', writes: 0 }));
+    const a = await publish(sub, uuid(), { title: 'A' });
+    await publish(sub, uuid(), { title: 'B' });
 
     const refused = await api(`/publish/${uuid()}`, { method: 'PUT', body: form(), as: sub });
-    expect(refused.status).toBe(409);
-    expect(await refused.json()).toEqual({ error: 'pages', limit: MAX_PAGES });
-    // One of the twenty can still be updated.
-    await publish(sub, Object.keys(pages)[0], { title: 'Updated' });
-    expect((await api(`/publish/${Object.keys(pages)[1]}`, { method: 'DELETE', as: sub })).status).toBe(204);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'publish_limit', limit: FREE_PAGES, used: FREE_PAGES, plan: 'free' });
+    // At the limit, a page already on the web can still be updated.
+    const updated = await publish(sub, a.page, { title: 'A, again' });
+    expect(updated.id).toBe(a.id);
+    expect(await (await read(`/${a.id}`)).text()).toContain('<h1>A, again</h1>');
+
+    expect((await api(`/publish/${a.page}`, { method: 'DELETE', as: sub })).status).toBe(204);
     await publish(sub, uuid(), { title: 'Fits now' });
-    expect(await listed(sub)).toHaveLength(MAX_PAGES);
+    expect((await listed(sub)).map((e) => e.title).sort()).toEqual(['B', 'Fits now']);
+  });
+
+  it('hold when two new pages are published at the same moment: one of them is refused', async () => {
+    const sub = account();
+    await publish(sub, uuid());
+    const both = await Promise.all([api(`/publish/${uuid()}`, { method: 'PUT', body: form(), as: sub }), api(`/publish/${uuid()}`, { method: 'PUT', body: form(), as: sub })]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 403]);
+    expect(await both.find((r) => r.status === 403)!.json()).toEqual({ error: 'publish_limit', limit: FREE_PAGES, used: FREE_PAGES, plan: 'free' });
+    expect(await listed(sub)).toHaveLength(FREE_PAGES);
+  });
+
+  it(`give Pro ${PRO_PAGES} pages, and say so in the list`, async () => {
+    const sub = account();
+    await onPro(sub);
+    await having(sub, PRO_PAGES - 1);
+    expect((await put(sub, uuid(), { title: 'The twentieth' })).status).toBe(200);
+
+    const refused = await put(sub, uuid());
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'publish_limit', limit: PRO_PAGES, used: PRO_PAGES, plan: 'pro' });
+    const list = (await (await api('/publish', { as: sub, using: selling })).json()) as { pages: unknown[]; plan: string; limits: object };
+    expect(list.pages).toHaveLength(PRO_PAGES);
+    expect(list.plan).toBe('pro');
+    expect(list.limits).toEqual({ pages: PRO_PAGES, bytes: MAX_BYTES, pro: PRO_PAGES });
+
+    // The same server's free plan.
+    const free = account();
+    await onFree(free);
+    expect(await (await api('/publish', { as: free, using: selling })).json()).toEqual({ pages: [], plan: 'free', limits: { pages: FREE_PAGES, bytes: MAX_BYTES, pro: PRO_PAGES } });
+  });
+
+  it('keep everything an account published on Pro on the web after it goes back to free, and refuse only a new page', async () => {
+    const sub = account();
+    await onPro(sub);
+    const shown: Published[] = [];
+    for (const title of ['One', 'Two', 'Three']) {
+      const res = await put(sub, uuid(), { title });
+      expect(res.status).toBe(200);
+      shown.push(await res.json());
+    }
+
+    await onFree(sub);
+    for (const p of shown) expect((await read(`/${p.id}`)).status).toBe(200);
+    // Over the free plan's limit: an update still goes through, at the same address.
+    const updated = await put(sub, shown[0].page, { title: 'One, revised' });
+    expect(updated.status).toBe(200);
+    expect(((await updated.json()) as Published).id).toBe(shown[0].id);
+    expect(await (await read(`/${shown[0].id}`)).text()).toContain('<h1>One, revised</h1>');
+    // A new page is not.
+    const refused = await put(sub, uuid());
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'publish_limit', limit: FREE_PAGES, used: 3, plan: 'free' });
+    expect((await (await api('/publish', { as: sub, using: selling })).json()) as object).toMatchObject({ plan: 'free', limits: { pages: FREE_PAGES } });
+
+    // Taking pages down always works; under the limit again, a new page fits.
+    expect((await api(`/publish/${shown[1].page}`, { method: 'DELETE', as: sub, using: selling })).status).toBe(204);
+    expect((await put(sub, uuid())).status).toBe(403);
+    expect((await api(`/publish/${shown[2].page}`, { method: 'DELETE', as: sub, using: selling })).status).toBe(204);
+    expect((await put(sub, uuid(), { title: 'New' })).status).toBe(200);
+    expect((await listed(sub)).map((e) => e.title).sort()).toEqual(['New', 'One, revised']);
   });
 
   it(`stop at ${DAILY_WRITES} publishes a day`, async () => {
@@ -498,7 +580,7 @@ describe('reporting a page and taking it down', () => {
     const refused = await api(`/publish/${uuid()}`, { method: 'PUT', body: form(), as: sub });
     expect(refused.status).toBe(403);
     expect(await refused.json()).toEqual({ error: 'blocked' });
-    expect(await (await api('/publish', { as: sub })).json()).toEqual({ pages: [], limits: { pages: MAX_PAGES, bytes: MAX_BYTES }, blocked: true });
+    expect(await (await api('/publish', { as: sub })).json()).toEqual({ pages: [], plan: 'free', limits: { pages: FREE_PAGES, bytes: MAX_BYTES, pro: PRO_PAGES }, blocked: true });
     await publish(bystander, uuid());
 
     const lifted = await takedown({ account: sub, block: false });

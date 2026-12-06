@@ -4,8 +4,9 @@ import { env } from 'cloudflare:workers';
 import { SignJWT, exportJWK, generateKeyPair } from 'jose';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
-import { MAX_FORMS, MAX_WAITING } from '../src/publish/forms';
-import { forgetPublished } from '../src/publish/publish';
+import { keepPlan } from '../src/plan';
+import { FREE_FORMS, MAX_WAITING, PRO_FORMS } from '../src/publish/forms';
+import { FREE_PAGES, forgetPublished } from '../src/publish/publish';
 
 const ISSUER = env.CLERK_ISSUERS.split(',')[0];
 const ORIGIN = 'http://tauri.localhost';
@@ -14,12 +15,19 @@ const PAGES = 'https://pages.test';
 const clerk = await generateKeyPair('RS256');
 const bucket = (env as unknown as { PUBLISHED: R2Bucket }).PUBLISHED;
 
+// A server that sells Pro (as publish.spec.ts makes one): the plan is kept beforehand, and Polar is never asked.
+const POLAR = 'https://polar.test';
+const selling = { ...env, POLAR_ACCESS_TOKEN: 'polar_test', POLAR_API: POLAR, POLAR_PRO_PRODUCTS: 'prod_pro' };
+const onPro = (sub: string) => keepPlan(sub, { active_subscriptions: [{ product_id: 'prod_pro', status: 'active', current_period_end: new Date(Date.now() + 30 * 86_400_000).toISOString() }] }, selling as never);
+const onFree = (sub: string) => keepPlan(sub, { active_subscriptions: [] }, selling as never);
+
 beforeAll(async () => {
   const jwk = { ...(await exportJWK(clerk.publicKey)), kid: 'ins_1', alg: 'RS256', use: 'sig' };
   const real = globalThis.fetch;
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
     if (url.endsWith('/.well-known/jwks.json')) return Response.json({ keys: [jwk] });
+    if (url.startsWith(POLAR)) throw new Error(`Polar asked: ${url}`);
     return real(input, init);
   });
 });
@@ -159,11 +167,16 @@ describe('a form on the web', () => {
     expect(html).toContain(`<form method="post" action="/f/${out.id}">`);
     expect(html).toContain('<label for="q-title">Your name<span class="req"> (required)</span></label><input type="text" id="q-title" name="q-title" value="" maxlength="500" required>');
     expect(html).toContain('<input type="email" id="q-p-email" name="q-p-email"');
-    expect(html).toContain('<input type="text" id="q-p-age" name="q-p-age" value="" inputmode="decimal"');
+    expect(html).toContain('<input type="number" id="q-p-age" name="q-p-age" value="" step="any" inputmode="decimal">');
     expect(html).toContain('<legend>Which day?<span class="req"> (required)</span></legend><label class="choice"><input type="radio" name="q-p-pick" value="o-mon" required>Monday</label>');
     expect(html).toContain('<label class="choice"><input type="checkbox" name="q-p-many" value="o-b">Drinks</label>');
     expect(html).toContain('<input type="date" id="q-p-when" name="q-p-when"');
-    expect(html).toContain('<label class="choice"><input type="checkbox" name="q-p-ok" value="yes">I agree</label>');
+    expect(html).toContain('<label class="choice"><input type="checkbox" id="q-p-ok" name="q-p-ok" value="yes"><span>I agree</span></label>');
+    expect(html).toContain('<body class="narrow">');
+    // The field nobody sees, and a stylesheet address that changes with the stylesheet.
+    expect(html).toContain('<div class="hp" aria-hidden="true"><label for="hp-website">Leave this empty</label><input type="text" id="hp-website" name="website" value="" tabindex="-1" autocomplete="off"></div>');
+    expect(html).toMatch(/<link rel="stylesheet" href="\/style\.css\?v=[0-9a-z]+">/);
+    expect(html).not.toContain('class="summary"');
     expect(html).toContain('<textarea id="q-p-note" name="q-p-note" maxlength="5000"></textarea>');
     expect(html).toContain('<button type="submit">Send</button>');
     expect(html).toContain('Made with Thought Desk');
@@ -186,7 +199,9 @@ describe('a form on the web', () => {
     expect(res.status).toBe(303);
     expect(res.headers.get('Location')).toBe(`/f/${out.id}/done`);
     const done = await read(`/f/${out.id}/done`);
-    expect(await done.text()).toContain('Thanks. Your answer was sent.');
+    const thanks = await done.text();
+    expect(thanks).toContain('<div class="after" lang="en"><p>Thanks. Your answer was sent.</p></div>');
+    expect(thanks).toContain(`<p class="again" lang="en"><a href="/f/${out.id}">Send another answer</a></p>`);
 
     expect(((await (await api('/forms', { as: sub })).json()) as { forms: Shared[] }).forms[0].waiting).toBe(1);
     const { answers, more, busy } = await collect(sub, view);
@@ -346,8 +361,9 @@ describe('a form on the web', () => {
     const view = uuid();
     const out = await share(sub, view);
     await send(out.id, [['q-title', 'One'], ['q-p-pick', 'o-mon']]);
-    const mine = (await (await api('/forms', { as: sub })).json()) as { forms: Shared[]; limits: unknown };
-    expect(mine.limits).toEqual({ forms: MAX_FORMS, waiting: MAX_WAITING });
+    const mine = (await (await api('/forms', { as: sub })).json()) as { forms: Shared[]; plan: string; limits: unknown };
+    expect(mine.plan).toBe('free');
+    expect(mine.limits).toEqual({ forms: FREE_FORMS, waiting: MAX_WAITING, pro: PRO_FORMS });
     expect(mine.forms).toEqual([{ ...out, waiting: 1 }]);
     expect(((await (await api('/forms', { as: other })).json()) as { forms: Shared[] }).forms).toEqual([]);
 
@@ -411,17 +427,227 @@ describe('a form on the web', () => {
   });
 });
 
-describe('the limits on forms', () => {
-  it(`stop at ${MAX_FORMS} forms`, async () => {
+describe('what a question and the form may say and check', () => {
+  const ASKED = [
+    { key: 'title', type: 'title', label: 'What should we call you?', required: true, help: 'A first name is fine.', placeholder: 'Ana' },
+    { key: 'p-seats', type: 'number', label: 'Seats', required: true, help: 'For you and your guests.', min: 1, max: 4 },
+    { key: 'p-score', type: 'number', label: 'Score', min: 0 },
+    { key: 'p-cap', type: 'number', label: 'Budget', max: 2.5 },
+    { key: 'p-ok', type: 'checkbox', label: 'I agree to the rules', required: true },
+    { key: 'p-pick', type: 'select', label: 'Day', placeholder: 'dropped: a choice has no field', help: 'Pick one.', choices: [{ id: 'o-mon', name: 'Monday' }] },
+    { key: 'p-mail', type: 'email', label: 'Email', placeholder: 'you@example.com', min: 3 },
+  ];
+
+  it('shows each question’s own words, help, placeholder and limits, and the browser checks them too', async () => {
+    const out = await share(account(), uuid(), { fields: ASKED });
+    const html = await (await read(`/f/${out.id}`)).text();
+    expect(html).toContain(
+      '<label for="q-title">What should we call you?<span class="req"> (required)</span></label><p class="help" id="q-title-help">A first name is fine.</p><input type="text" id="q-title" name="q-title" value="" maxlength="500" placeholder="Ana" required aria-describedby="q-title-help">',
+    );
+    expect(html).toContain('<input type="number" id="q-p-seats" name="q-p-seats" value="" step="any" inputmode="decimal" min="1" max="4" required aria-describedby="q-p-seats-help">');
+    expect(html).toContain('<input type="number" id="q-p-score" name="q-p-score" value="" step="any" inputmode="decimal" min="0">');
+    expect(html).toContain('<input type="number" id="q-p-cap" name="q-p-cap" value="" step="any" inputmode="decimal" max="2.5">');
+    // A required box is one that must be ticked.
+    expect(html).toContain('<label class="choice"><input type="checkbox" id="q-p-ok" name="q-p-ok" value="yes" required><span>I agree to the rules<span class="req"> (required)</span></span></label>');
+    expect(html).toContain('<fieldset class="q" id="q-p-pick" aria-describedby="q-p-pick-help"><legend>Day</legend><p class="help" id="q-p-pick-help">Pick one.</p>');
+    expect(html).not.toContain('dropped: a choice has no field');
+    expect(html).toContain('<input type="email" id="q-p-mail" name="q-p-mail" value="" maxlength="254" autocomplete="email" placeholder="you@example.com">');
+    expect(html).not.toContain('min="3"');
+  });
+
+  it('refuses a number that is out of its limits, a required box left empty, and lists what to check', async () => {
     const sub = account();
-    const forms: Record<string, unknown> = {};
-    for (let i = 0; i < MAX_FORMS; i++) forms[uuid()] = { id: `${'f'.repeat(18)}${String(i).padStart(2, '0')}`, database: uuid(), title: `Form ${i}`, open: true, digest: '', createdAt: 1, updatedAt: 1 };
-    await bucket.put(`account/${sub}.json`, JSON.stringify({ pages: {}, forms, day: '', writes: 0 }));
+    const view = uuid();
+    const out = await share(sub, view, { fields: ASKED });
+    const res = await send(out.id, [
+      ['q-title', 'Ana'],
+      ['q-p-seats', '9'],
+      ['q-p-score', '-1'],
+      ['q-p-cap', '3'],
+    ]);
+    expect(res.status).toBe(422);
+    const html = await res.text();
+    expect(html).toContain('<p class="error" id="q-p-seats-error">Enter a number from 1 to 4</p>');
+    expect(html).toContain('aria-describedby="q-p-seats-help q-p-seats-error" aria-invalid="true"');
+    expect(html).toContain('<p class="error" id="q-p-score-error">Enter 0 or more</p>');
+    expect(html).toContain('<p class="error" id="q-p-cap-error">Enter 2.5 or less</p>');
+    expect(html).toContain('<p class="error" id="q-p-ok-error">Check this box to send your answer</p>');
+    expect(html).toContain(
+      '<div class="summary" role="alert" lang="en"><p>Please check 4 answers.</p><ul><li><a href="#q-p-seats">Seats</a></li><li><a href="#q-p-score">Score</a></li><li><a href="#q-p-cap">Budget</a></li><li><a href="#q-p-ok">I agree to the rules</a></li></ul></div>',
+    );
+    // What was typed stays.
+    expect(html).toContain('value="Ana"');
+    expect(html).toContain('value="9"');
+    expect((await collect(sub, view)).answers).toEqual([]);
+
+    const one = await (await send(out.id, [['q-title', 'Ana'], ['q-p-seats', '4.5'], ['q-p-ok', 'yes']])).text();
+    expect(one).toContain('<p>Please check 1 answer.</p>');
+
+    expect((await send(out.id, [['q-title', 'Ana'], ['q-p-seats', '4'], ['q-p-score', '0'], ['q-p-cap', '2,5'], ['q-p-ok', 'yes']])).status).toBe(303);
+    expect((await collect(sub, view)).answers[0].values).toEqual({ title: 'Ana', 'p-seats': 4, 'p-score': 0, 'p-cap': 2.5, 'p-ok': true });
+  });
+
+  it('refuses a number question whose least is more than its most', async () => {
+    const res = await api(`/forms/${uuid()}`, { method: 'PUT', json: formOf({ fields: [{ key: 'n', type: 'number', label: 'N', min: 5, max: 1 }] }), as: account() });
+    expect(res.status).toBe(400);
+  });
+
+  it('thanks a robot that filled in the field nobody sees, and keeps nothing', async () => {
+    const sub = account();
+    const view = uuid();
+    const out = await share(sub, view);
+    const res = await send(out.id, [...GOOD, ['website', 'https://spam.example']]);
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe(`/f/${out.id}/done`);
+    // Even a wrong answer: a robot learns nothing from the page it gets.
+    expect((await send(out.id, [['website', 'x']])).status).toBe(303);
+    expect((await collect(sub, view)).answers).toEqual([]);
+    // Left empty, as people leave it, the answer is kept.
+    expect((await send(out.id, [...GOOD, ['website', '']])).status).toBe(303);
+    expect((await collect(sub, view)).answers).toHaveLength(1);
+  });
+
+  it('says the owner’s own thanks after sending, with or without a way to answer again', async () => {
+    const own = await share(account(), uuid(), { thanks: 'Got it, thank you!\nSee you on <Friday>.', again: false });
+    expect((await send(own.id, GOOD)).status).toBe(303);
+    const html = await (await read(`/f/${own.id}/done`)).text();
+    expect(html).toContain('<div class="after"><p>Got it, thank you!</p><p>See you on &lt;Friday&gt;.</p></div>');
+    expect(html).not.toContain('Thanks. Your answer was sent.');
+    expect(html).not.toContain('Send another answer');
+
+    const again = await share(account(), uuid(), { thanks: 'Merci !' });
+    const page = await (await read(`/f/${again.id}/done`)).text();
+    expect(page).toContain('<div class="after"><p>Merci !</p></div>');
+    expect(page).toContain('Send another answer');
+  });
+
+  it('shows a closed form politely, and refuses its answers', async () => {
+    const sub = account();
+    const view = uuid();
+    const out = await share(sub, view, { open: false });
+    const html = await (await read(`/f/${out.id}`)).text();
+    expect(html).toContain('<div class="after" lang="en"><p>This form isn’t taking answers right now.</p><p class="quiet">Its owner may open it again later.</p></div>');
+    expect(html).not.toContain('<form');
+    const res = await send(out.id, GOOD);
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain('This form isn’t taking answers right now.');
+    expect((await collect(sub, view)).answers).toEqual([]);
+  });
+
+  it('keeps working for a form kept before questions had help, placeholders and limits, and forms had thanks', async () => {
+    const sub = account();
+    const view = uuid();
+    const out = await share(sub, view);
+    // The form as the first version kept it: none of the newer fields.
+    const kept = (await (await bucket.get(`form/${out.id}/form.json`))!.json()) as { def: Record<string, unknown> };
+    const old = {
+      ...kept,
+      def: {
+        title: 'Study group',
+        intro: 'Tell us when you can come.',
+        submit: 'Send',
+        fields: FIELDS.map((f: { key: string; type: string; label: string; required?: boolean; choices?: unknown[] }) => ({ key: f.key, type: f.type, label: f.label, required: f.required === true, choices: f.choices ?? [] })),
+      },
+    };
+    await bucket.put(`form/${out.id}/form.json`, JSON.stringify(old));
+
+    const page = await read(`/f/${out.id}`);
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain('<h1>Study group</h1>');
+    expect(html).toContain('<input type="number" id="q-p-age" name="q-p-age" value="" step="any" inputmode="decimal">');
+    expect(html).toContain('<input type="url" id="q-p-site" name="q-p-site" value="" maxlength="2048" placeholder="https://">');
+    expect(html).not.toContain('class="help"');
+    expect(html).not.toContain('undefined');
+    expect(html).not.toContain('null');
+
+    const wrong = await send(out.id, [['q-p-age', 'x']]);
+    expect(wrong.status).toBe(422);
+    expect(await wrong.text()).toContain('<p class="error" id="q-p-age-error">Enter a number</p>');
+    expect((await send(out.id, GOOD)).status).toBe(303);
+    const done = await (await read(`/f/${out.id}/done`)).text();
+    expect(done).toContain('Thanks. Your answer was sent.');
+    expect(done).toContain('Send another answer');
+    expect((await collect(sub, view)).answers[0].values).toMatchObject({ title: 'Ana Lima', 'p-age': 21, 'p-many': ['o-a', 'o-c'], 'p-ok': true });
+    // Closing and opening it leaves it as it was kept.
+    expect((await api(`/forms/${view}/open`, { method: 'POST', json: { open: false }, as: sub })).status).toBe(200);
+    expect(await (await read(`/f/${out.id}`)).text()).toContain('This form isn’t taking answers right now.');
+  });
+});
+
+/** Stands for an account that already has `n` forms on the web, and `pages` pages. */
+async function having(sub: string, n: number, pages = 0): Promise<string[]> {
+  const forms: Record<string, unknown> = {};
+  for (let i = 0; i < n; i++) forms[uuid()] = { id: `${'f'.repeat(18)}${String(i).padStart(2, '0')}`, database: uuid(), title: `Form ${i}`, open: true, digest: '', createdAt: 1, updatedAt: 1 };
+  const published: Record<string, unknown> = {};
+  for (let i = 0; i < pages; i++) published[uuid()] = { id: `${'a'.repeat(18)}${String(i).padStart(2, '0')}`, title: `Page ${i}`, publishedAt: 1, updatedAt: 1, bytes: 10 };
+  await bucket.put(`account/${sub}.json`, JSON.stringify({ pages: published, forms, day: '', writes: 0 }));
+  return Object.keys(forms);
+}
+
+/** A share, as the app sends it, from an account on a server that sells Pro. */
+const put = (sub: string, view: string, over: Record<string, unknown> = {}) => api(`/forms/${view}`, { method: 'PUT', json: formOf(over), as: sub, using: selling });
+
+describe('the limits on forms', () => {
+  it(`give the free plan ${FREE_FORMS} forms, counted apart from its pages: the next is refused, saying so`, async () => {
+    const sub = account();
+    // Pages at their own limit take nothing from the forms'.
+    await having(sub, 0, FREE_PAGES);
+    const a = await share(sub, uuid(), { title: 'A' });
+    await share(sub, uuid(), { title: 'B' });
+
     const refused = await api(`/forms/${uuid()}`, { method: 'PUT', json: formOf(), as: sub });
-    expect(refused.status).toBe(409);
-    expect(await refused.json()).toEqual({ error: 'forms', limit: MAX_FORMS });
-    // One of them can still be changed.
-    await share(sub, Object.keys(forms)[0]);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'publish_limit', limit: FREE_FORMS, used: FREE_FORMS, plan: 'free' });
+    // At the limit, a form already on the web can still be changed, closed and collected from.
+    const changed = await share(sub, a.view, { title: 'A, again', digest: 'd2' });
+    expect(changed.id).toBe(a.id);
+    expect(await (await read(`/f/${a.id}`)).text()).toContain('<h1>A, again</h1>');
+    expect((await api(`/forms/${a.view}/open`, { method: 'POST', json: { open: false }, as: sub })).status).toBe(200);
+    expect((await collect(sub, a.view)).busy).toBe(false);
+
+    expect((await api(`/forms/${a.view}`, { method: 'DELETE', as: sub })).status).toBe(204);
+    await share(sub, uuid(), { title: 'Fits now' });
+  });
+
+  it(`give Pro ${PRO_FORMS} forms, and say so in the list`, async () => {
+    const sub = account();
+    await onPro(sub);
+    await having(sub, PRO_FORMS - 1);
+    expect((await put(sub, uuid())).status).toBe(200);
+    const refused = await put(sub, uuid());
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'publish_limit', limit: PRO_FORMS, used: PRO_FORMS, plan: 'pro' });
+    const list = (await (await api('/forms', { as: sub, using: selling })).json()) as { forms: unknown[]; plan: string; limits: object };
+    expect(list.forms).toHaveLength(PRO_FORMS);
+    expect(list.plan).toBe('pro');
+    expect(list.limits).toEqual({ forms: PRO_FORMS, waiting: MAX_WAITING, pro: PRO_FORMS });
+  });
+
+  it('keep the forms an account shared on Pro working after it goes back to free, and refuse only a new one', async () => {
+    const sub = account();
+    await onPro(sub);
+    const shared: Shared[] = [];
+    for (const title of ['One', 'Two', 'Three']) {
+      const res = await put(sub, uuid(), { title });
+      expect(res.status).toBe(200);
+      shared.push(await res.json());
+    }
+
+    await onFree(sub);
+    // Still on the web, and still taking answers.
+    for (const f of shared) expect((await send(f.id, [['q-title', 'Ana'], ['q-p-pick', 'o-mon']])).status).toBe(303);
+    const updated = await put(sub, shared[0].view, { title: 'One, revised', digest: 'd2' });
+    expect(updated.status).toBe(200);
+    expect(((await updated.json()) as Shared).id).toBe(shared[0].id);
+    const refused = await put(sub, uuid());
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toEqual({ error: 'publish_limit', limit: FREE_FORMS, used: 3, plan: 'free' });
+
+    expect((await api(`/forms/${shared[1].view}`, { method: 'DELETE', as: sub, using: selling })).status).toBe(204);
+    expect((await put(sub, uuid())).status).toBe(403);
+    expect((await api(`/forms/${shared[2].view}`, { method: 'DELETE', as: sub, using: selling })).status).toBe(204);
+    expect((await put(sub, uuid())).status).toBe(200);
   });
 
   it(`take no more answers once ${MAX_WAITING} wait`, async () => {

@@ -26,7 +26,11 @@
   "link": "Enlace público",
   "copy": "Copiar",
   "copied": "Enlace copiado",
+  "copyLink": "Copiar enlace",
+  "copyDone": "Copiado",
   "open": "Abrir",
+  "openLink": "Abrir en el navegador",
+  "notPublished": "Sin publicar",
   "publish": "Publicar",
   "publishing": "Publicando…",
   "update": "Actualizar",
@@ -35,20 +39,45 @@
   "unpublishing": "Quitando…",
   "publishedOn": "Publicada el {time}",
   "updatedOn": "Última actualización: {time}",
-  "changed": "Esta página ha cambiado desde que la publicaste. Pulsa Actualizar para mostrar la nueva versión.",
-  "upToDate": "La copia web coincide con esta página.",
+  "changed": "Cambios sin publicar",
+  "upToDate": "Al día · actualizada: {time}",
   "unpublished": "Página retirada de la web",
   "unpublishConfirm": {
     "title": "¿Dejar de publicar esta página?",
     "message": "El enlace dejará de funcionar. Si la publicas de nuevo, tendrá un enlace nuevo.",
     "confirm": "Dejar de publicar"
   },
+  "usage": {
+    "one": "{used} de {count} página publicada",
+    "other": "{used} de {count} páginas publicadas"
+  },
+  "upgrade": "Mejorar a Pro",
+  "full": {
+    "free": {
+      "one": "El plan gratuito incluye {count} página publicada.",
+      "other": "El plan gratuito incluye {count} páginas publicadas."
+    },
+    "pro": {
+      "one": "Pro incluye {count} página publicada.",
+      "other": "Pro incluye {count} páginas publicadas."
+    },
+    "unpublish": {
+      "=1": "Deja de publicar una para publicar esta página.",
+      "one": "Deja de publicar {count} página para publicar esta.",
+      "other": "Deja de publicar {count} páginas para publicar esta."
+    },
+    "unpublishOrUpgrade": {
+      "=1": "Deja de publicar una para publicar esta página, o mejora a Pro para tener hasta {pro}.",
+      "one": "Deja de publicar {count} página para publicar esta, o mejora a Pro para tener hasta {pro}.",
+      "other": "Deja de publicar {count} páginas para publicar esta, o mejora a Pro para tener hasta {pro}."
+    },
+    "line": "{fact} {action}"
+  },
   "errors": {
     "signedOut": "Inicia sesión para publicar.",
     "closed": "La publicación aún no está abierta para tu cuenta.",
     "blocked": "La publicación está desactivada para esta cuenta. Escribe a support@thoughtdesk.org si crees que es un error.",
     "off": "La publicación no está disponible ahora. Inténtalo más tarde.",
-    "pages": "Ya tienes {limit} páginas publicadas. Deja de publicar una para publicar otra.",
     "tooBig": "Esta página es demasiado grande para publicarla. Su texto y sus imágenes pueden sumar {size} MB.",
     "pictures": "Esta página muestra más de {limit} imágenes. Quita algunas e inténtalo de nuevo.",
     "type": "La imagen {name} no es de un tipo que se pueda mostrar en la web.",
@@ -78,12 +107,18 @@
       "one": "{count} respuesta pendiente",
       "other": "{count} respuestas pendientes"
     },
+    "collected": {
+      "one": "{count} respuesta añadida a la base de datos hasta ahora",
+      "other": "{count} respuestas añadidas a la base de datos hasta ahora"
+    },
     "collectNow": "Recoger ahora",
     "collecting": "Recogiendo…",
     "accepting": "Aceptar respuestas",
     "closedNote": "El enlace sigue funcionando, pero la página dice que no acepta respuestas.",
-    "changed": "Este formulario ha cambiado desde que lo compartiste. Pulsa Actualizar para mostrar la nueva versión.",
-    "upToDate": "El formulario web coincide con este formulario.",
+    "notShared": "Sin compartir",
+    "sharedOn": "Compartido el {time}",
+    "changed": "Cambios sin compartir",
+    "upToDate": "Al día · actualizado: {time}",
     "share": "Compartir",
     "sharing": "Compartiendo…",
     "stop": "Dejar de compartir",
@@ -99,12 +134,35 @@
       "message": "Las respuestas pendientes se añaden antes a la base de datos. Después el enlace deja de funcionar.",
       "confirm": "Dejar de compartir"
     },
+    "usage": {
+      "one": "{used} de {count} formulario compartido",
+      "other": "{used} de {count} formularios compartidos"
+    },
+    "full": {
+      "free": {
+        "one": "El plan gratuito incluye {count} formulario compartido.",
+        "other": "El plan gratuito incluye {count} formularios compartidos."
+      },
+      "pro": {
+        "one": "Pro incluye {count} formulario compartido.",
+        "other": "Pro incluye {count} formularios compartidos."
+      },
+      "stop": {
+        "=1": "Deja de compartir uno para compartir este formulario.",
+        "one": "Deja de compartir {count} formulario para compartir este.",
+        "other": "Deja de compartir {count} formularios para compartir este."
+      },
+      "stopOrUpgrade": {
+        "=1": "Deja de compartir uno para compartir este formulario, o mejora a Pro para tener hasta {pro}.",
+        "one": "Deja de compartir {count} formulario para compartir este, o mejora a Pro para tener hasta {pro}.",
+        "other": "Deja de compartir {count} formularios para compartir este, o mejora a Pro para tener hasta {pro}."
+      }
+    },
     "errors": {
       "signedOut": "Debes iniciar sesión para compartir un formulario.",
       "closed": "Los formularios en la web aún no están abiertos para tu cuenta.",
       "blocked": "Los formularios en la web están desactivados para esta cuenta. Escribe a support@thoughtdesk.org si crees que es un error.",
       "off": "Los formularios en la web no están disponibles ahora. Inténtalo más tarde.",
-      "forms": "Ya tienes {limit} formularios en la web. Deja de compartir uno para compartir otro.",
       "busy": "Otro de tus ordenadores está recogiendo respuestas. Inténtalo de nuevo en un momento.",
       "empty": "Este formulario no tiene ninguna pregunta que se pueda hacer en la web.",
       "bad": "No se pudo compartir este formulario."

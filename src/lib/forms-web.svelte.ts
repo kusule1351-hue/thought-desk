@@ -13,11 +13,11 @@ import { account } from './account.svelte';
 import { databases } from './databases.svelte';
 import { options, shortId } from './db/schema';
 import { t } from './i18n';
-import { PublishError, relay, whyText } from './publish.svelte';
+import { PublishError, fullText, relay, whyText, type PlanName, type Room } from './publish.svelte';
 import { publishAvailable } from './publish-flag';
 import { store } from './store.svelte';
 import { ui } from './ui.svelte';
-import type { CellValue, DbView, Property, PropertyType } from './types';
+import type { CellValue, DbView, FormField, Property, PropertyType } from './types';
 
 /** One shared form, as the server lists it. */
 export interface WebForm {
@@ -41,18 +41,46 @@ export interface WebForm {
 }
 
 export interface FormLimits {
+  /** Forms this account may have on the web at once, on its plan (counted apart from pages). */
   forms: number;
   waiting: number;
+  /** The same on Pro, to say what Pro would allow. */
+  pro: number;
 }
 
-const DEFAULT_LIMITS: FormLimits = { forms: 20, waiting: 1000 };
+/** The free plan's limits, until the server has said. */
+const DEFAULT_LIMITS: FormLimits = { forms: 2, waiting: 1000, pro: 20 };
 
 /** The question types a form on the web can ask: the server's list, which are the app's own names. */
 const WEB_TYPES = new Set<PropertyType>(['title', 'text', 'number', 'select', 'multiSelect', 'status', 'date', 'checkbox', 'url', 'email', 'phone', 'tags']);
 const WITH_CHOICES = new Set<PropertyType>(['select', 'multiSelect', 'status']);
+/** Questions answered by typing in a field, which may show a placeholder. */
+const TYPED = new Set<PropertyType>(['title', 'text', 'number', 'url', 'email', 'phone', 'tags']);
 const MAX_CHOICES = 200;
 /** What the server accepts as a view's, database's, property's or option's id. */
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Whether a form view's question can be asked on the web. */
+export const askedOnWeb = (type: PropertyType) => WEB_TYPES.has(type);
+
+/**
+ * A form question's words, help, placeholder and limits, as the app's form and the web both show
+ * them. The help falls back to the property's description, as the app's form always showed it.
+ */
+export function questionOf(f: FormField, p: Property) {
+  const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  let min = p.type === 'number' && finite(f.min) ? f.min : null;
+  let max = p.type === 'number' && finite(f.max) ? f.max : null;
+  // Limits that contradict each other are left out (the editor says so).
+  if (min !== null && max !== null && min > max) min = max = null;
+  return {
+    label: (f.label ?? '').trim() || p.name,
+    help: (f.help ?? '').trim() || (p.config.description ?? '').trim(),
+    placeholder: TYPED.has(p.type) ? (f.placeholder ?? '').trim() : '',
+    min,
+    max,
+  };
+}
 
 interface WebField {
   key: string;
@@ -60,6 +88,11 @@ interface WebField {
   label: string;
   required: boolean;
   choices?: { id: string; name: string }[];
+  /** Only when set, so a form that sets none is sent (and fingerprinted) as before they existed. */
+  help?: string;
+  placeholder?: string;
+  min?: number;
+  max?: number;
 }
 
 /** What is sent for a form, and what was left out of it. */
@@ -68,6 +101,9 @@ export interface Built {
   intro: string;
   submit: string;
   fields: WebField[];
+  /** The page after sending: its words (unset: the server's thanks) and whether it offers another answer (unset: yes). */
+  thanks?: string;
+  again?: false;
   digest: string;
   /** Questions of the form that can't be asked on the web. */
   left: number;
@@ -108,17 +144,27 @@ export function build(dbId: string, view: DbView): Built | null {
       left++;
       continue;
     }
-    const field: WebField = { key: p.id, type: p.type, label: p.name, required: !!f.required };
+    const q = questionOf(f, p);
+    const field: WebField = { key: p.id, type: p.type, label: q.label, required: !!f.required };
     if (WITH_CHOICES.has(p.type)) field.choices = options(p).slice(0, MAX_CHOICES).map((o) => ({ id: o.id, name: o.name }));
+    if (q.help) field.help = q.help;
+    if (q.placeholder) field.placeholder = q.placeholder;
+    if (q.min !== null) field.min = q.min;
+    if (q.max !== null) field.max = q.max;
     fields.push(field);
   }
   if (!fields.length || fields.length > 50) return null;
   const ids = [view.id, dbId, ...fields.flatMap((f) => [f.key, ...(f.choices ?? []).map((c) => c.id)])];
   if (!ids.every((id) => SAFE_ID.test(id))) return null;
-  const title = (form.title ?? '').trim() || store.byId.get(dbId)?.title || t('common.untitledDatabase');
+  const title = (form.title ?? '').trim() || store.byId.get(dbId)?.title || t('dbViews.form.untitled');
   const intro = (form.intro ?? '').trim();
   const submit = (form.submit ?? '').trim();
-  return { title, intro, submit, fields, left, digest: digestOf(JSON.stringify({ title, intro, submit, fields })) };
+  // Only what is set, so a form that changes neither keeps the fingerprint it had before they existed.
+  const after: { thanks?: string; again?: false } = {};
+  const thanks = (form.thanks ?? '').trim();
+  if (thanks) after.thanks = thanks;
+  if (form.again === false) after.again = false;
+  return { title, intro, submit, fields, ...after, left, digest: digestOf(JSON.stringify({ title, intro, submit, fields, ...after })) };
 }
 
 // ------------------------------------------------------------ what is kept here
@@ -232,6 +278,8 @@ class FormsWeb {
   /** Shared forms by the form view's id in the app. */
   entries = $state.raw<Record<string, WebForm>>({});
   limits = $state<FormLimits>(DEFAULT_LIMITS);
+  /** The plan the server counts this account's forms by. */
+  plan = $state<PlanName>('free');
   /** The service owner turned this off for this account. */
   blocked = $state(false);
   loaded = $state(false);
@@ -248,6 +296,9 @@ class FormsWeb {
 
   /** Shared forms, most recently updated first. */
   list = $derived(Object.values(this.entries).sort((a, b) => b.updatedAt - a.updatedAt));
+
+  /** Forms on the web, of how many the plan allows. */
+  room = $derived<Room>({ used: this.list.length, limit: this.limits.forms, plan: this.plan });
 
   entryOf(view: string): WebForm | undefined {
     return this.entries[view];
@@ -290,9 +341,10 @@ class FormsWeb {
 
   async #read() {
     try {
-      const body = (await (await relay('/forms')).json()) as { forms: WebForm[]; limits?: FormLimits; blocked?: boolean };
+      const body = (await (await relay('/forms')).json()) as { forms: WebForm[]; plan?: string; limits?: Partial<FormLimits>; blocked?: boolean };
       this.entries = Object.fromEntries(body.forms.map((f) => [f.view, f]));
-      this.limits = body.limits ?? DEFAULT_LIMITS;
+      this.limits = { ...DEFAULT_LIMITS, ...body.limits };
+      this.plan = body.plan === 'pro' ? 'pro' : 'free';
       this.blocked = body.blocked === true;
       this.failure = null;
       this.loaded = true;
@@ -317,6 +369,8 @@ class FormsWeb {
       return entry;
     } catch (e) {
       if (e instanceof PublishError && e.why === 'blocked') this.blocked = true;
+      // No room on the plan: what was shared from elsewhere (or a plan that changed) is read again.
+      if (e instanceof PublishError && e.why === 'limit') await this.load(true);
       throw e;
     } finally {
       this.#mark(view.id, null);
@@ -369,6 +423,22 @@ class FormsWeb {
     const device = deviceName();
     let made = 0;
     this.busy = false;
+    try {
+      return await this.#rounds(db, entry, device, (n) => (made += n));
+    } finally {
+      if (made) this.#count(db, entry.view, made);
+    }
+  }
+
+  /** Adds to the form view's count of answers made into rows. It is kept with the view, so every computer shows the same. */
+  #count(db: string, viewId: string, made: number) {
+    const form = databases.views(db).find((v) => v.id === viewId)?.config.form;
+    if (!form) return;
+    databases.updateView(db, viewId, { form: { ...$state.snapshot(form), collected: (form.collected ?? 0) + made } });
+  }
+
+  async #rounds(db: string, entry: WebForm, device: string, add: (n: number) => void): Promise<{ made: number; busy: boolean }> {
+    let made = 0;
     for (let round = 0; round < 50; round++) {
       const got = (await (await relay(`/forms/${entry.view}/collect`, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ device }) })).json()) as { answers: Answer[]; more: boolean; busy: boolean };
       if (got.busy) {
@@ -388,6 +458,7 @@ class FormsWeb {
           }
           remember(a.id);
           made++;
+          add(1);
         }
         taken.push(a.id);
       }
@@ -479,8 +550,8 @@ export const formsWeb = new FormsWeb();
 export function formWhyText(e: unknown): string {
   const why = e instanceof PublishError ? e.why : 'failed';
   switch (why) {
-    case 'forms':
-      return t('publish.forms.errors.forms', { limit: Number((e as PublishError).detail ?? DEFAULT_LIMITS.forms) });
+    case 'limit':
+      return fullText('forms', (e as PublishError).room ?? formsWeb.room, formsWeb.limits.pro, false);
     case 'busy':
       return t('publish.forms.errors.busy');
     case 'empty':

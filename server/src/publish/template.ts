@@ -23,8 +23,11 @@ export interface Shown {
 const HOME = 'https://thoughtdesk.org/';
 const REPORT = 'support@thoughtdesk.org';
 
-/** What is the same on every page this address serves. `report`: the page's address, on a page someone could report. */
-export function shell(title: string, head: string, main: string, report = ''): string {
+/**
+ * What is the same on every page this address serves. `report`: the page's address, on a page
+ * someone could report. `narrow`: a form's pages, in a narrower column (the footer too).
+ */
+export function shell(title: string, head: string, main: string, report = '', narrow = false): string {
   const mail = report ? `<a href="mailto:${REPORT}?subject=${encodeURIComponent('Report a published page')}&amp;body=${encodeURIComponent(report)}">Report this page</a>` : '';
   return `<!doctype html>
 <html>
@@ -33,9 +36,9 @@ export function shell(title: string, head: string, main: string, report = ''): s
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${esc(title)}</title>
-${head}<link rel="stylesheet" href="/style.css">
+${head}<link rel="stylesheet" href="/style.css?v=${STYLE_VERSION}">
 </head>
-<body>
+<body${narrow ? ' class="narrow"' : ''}>
 ${main}
 <footer lang="en"><a href="${HOME}">Made with Thought Desk</a>${mail}</footer>
 </body>
@@ -155,30 +158,72 @@ footer a:hover { color: var(--text); }
 ${['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'indigo', 'purple', 'pink', 'gray']
   .map((c) => `[data-text-color="${c}"], svg[data-color="${c}"] { color: var(--c-${c}); }\nmark[data-color="${c}"] { background: color-mix(in srgb, var(--c-${c}) var(--tint), transparent); }`)
   .join('\n')}
-/* A database's form (form-page.ts). */
-form { margin: 0.5rem 0 0; }
-.intro { color: var(--text-2); margin: -0.6rem 0 1.6rem; }
+/* A database's form (form-page.ts): one narrower column, the footer under it as wide. */
+.narrow main, .narrow footer { max-width: 38rem; }
+.form-page h1 { font-size: 2.1rem; margin-bottom: 0.9rem; }
+form { margin: 2rem 0 0; }
+.intro { color: var(--text-2); }
 .intro p { margin: 0.3rem 0; }
-.q { margin: 0 0 1.5rem; border: 0; padding: 0; min-width: 0; }
-.q > label:not(.choice), .q > legend { display: block; font-weight: 600; margin: 0 0 0.4rem; padding: 0; }
+.q { margin: 0 0 1.75rem; border: 0; padding: 0; min-width: 0; }
+.q > label:not(.choice), .q > legend { display: block; font-weight: 600; line-height: 1.4; margin: 0 0 0.5rem; padding: 0; }
+.q > .help { color: var(--text-3); font-size: 0.9rem; line-height: 1.45; margin: -0.3rem 0 0.6rem; }
+.q > .choice + .help { margin: 0.1rem 0 0 1.65rem; }
 .req { color: var(--text-3); font-weight: 400; }
-.q input[type="text"], .q input[type="email"], .q input[type="url"], .q input[type="tel"], .q input[type="date"], .q textarea, .q select {
-  width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.75rem;
+.q input[type="text"], .q input[type="email"], .q input[type="url"], .q input[type="tel"], .q input[type="number"], .q input[type="date"], .q textarea, .q select {
+  display: block; width: 100%; min-height: 2.9rem; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
+  transition: border-color 0.15s ease;
 }
-.q textarea { min-height: 6.5rem; resize: vertical; }
-.q input:focus-visible, .q textarea:focus-visible, .q select:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-.choice { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0; font-weight: 400; cursor: pointer; }
-.choice input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--text); flex: none; }
+.q input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.q input[type="number"]::-webkit-inner-spin-button, .q input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.q input::placeholder, .q textarea::placeholder { color: var(--text-3); opacity: 1; }
+.q input:hover, .q textarea:hover, .q select:hover { border-color: var(--text-3); }
+.q textarea { min-height: 7rem; resize: vertical; }
+.q input:focus-visible, .q textarea:focus-visible, .q select:focus-visible, button:focus-visible, .summary a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.q input:focus-visible, .q textarea:focus-visible, .q select:focus-visible { border-color: var(--text); outline-offset: 1px; }
+.q [id], .q[id] { scroll-margin-top: 3rem; }
+.choice { display: flex; align-items: center; gap: 0.65rem; padding: 0.35rem 0; font-weight: 400; line-height: 1.4; cursor: pointer; }
+.choice input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--text); flex: none; }
 .q.bad input:not([type="checkbox"]):not([type="radio"]), .q.bad textarea, .q.bad select { border-color: var(--c-red); }
-.error { color: var(--c-red); font-size: 0.88rem; margin: 0.35rem 0 0; }
-button[type="submit"] { font: inherit; font-weight: 600; color: var(--bg); background: var(--text); border: 0; border-radius: 10px; padding: 0.65rem 1.4rem; cursor: pointer; }
+.error { color: var(--c-red); font-size: 0.88rem; margin: 0.4rem 0 0; }
+.summary { margin: 1.75rem 0 0; padding: 0.9rem 1.1rem; border: 1px solid var(--c-red); border-radius: 12px; }
+.summary p { margin: 0 0 0.25rem; font-weight: 600; }
+.summary ul { margin: 0; padding-left: 1.2rem; }
+.summary a { color: var(--c-red); }
+/* The field nobody sees (form-page.ts, TRAP): off the page rather than display: none, which some robots skip. */
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+button[type="submit"] { display: block; min-width: 8rem; min-height: 2.9rem; margin-top: 2.25rem; font: inherit; font-weight: 600; color: var(--bg); background: var(--text); border: 0; border-radius: 10px; padding: 0.65rem 1.5rem; cursor: pointer; transition: opacity 0.15s ease; }
+button[type="submit"]:hover { opacity: 0.85; }
+button[type="submit"]:active { opacity: 0.7; }
 .after { color: var(--text-2); }
+.after p { margin: 0.3rem 0; }
+.after .quiet { color: var(--text-3); font-size: 0.92rem; }
+.again { margin: 1.5rem 0 0; }
+.again a { color: var(--text); }
+.done .mark { display: block; width: 2.75rem; height: 2.75rem; margin: 4.5rem 0 0; color: var(--text-3); }
+.done .mark + header { padding-top: 1.25rem; }
 @media (max-width: 600px) {
   body { font-size: 16px; }
   header { padding-top: 2.5rem; }
   h1 { font-size: 1.9rem; }
+  .form-page h1 { font-size: 1.75rem; }
+  .done .mark { margin-top: 2.5rem; }
+  button[type="submit"] { width: 100%; }
 }
 @media print {
   footer { display: none; }
 }
 `;
+
+/**
+ * A short fingerprint of the stylesheet (FNV-1a), on its address in every page: a browser that kept
+ * an older copy (it may, for an hour) fetches the new one, so a page never meets styles older than
+ * it is. That matters for a form, whose hidden field (`.hp`) must never show.
+ */
+export const STYLE_VERSION = (() => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < STYLE.length; i++) {
+    h ^= STYLE.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36);
+})();

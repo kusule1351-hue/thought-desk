@@ -1,6 +1,7 @@
 // Share to web: publishing a page from its menu, updating, unpublishing, and the
-// error for too many pages. The relay's /publish routes are a small fake answering
-// at the app's own address (no cross-origin errors), signed in as Ana.
+// plan's limit on how many pages (and forms) are on the web. The relay's /publish,
+// /forms and /billing/plan routes are a small fake answering at the app's own
+// address (no cross-origin errors), signed in as Ana.
 import type { Page } from '@playwright/test';
 import { test, expect, open } from './fixtures';
 import { FakeCloud } from './fake-cloud';
@@ -24,9 +25,24 @@ interface Relay {
   gets: number;
   /** Answer the next PUT with this status and body. */
   refuse: { status: number; body: unknown } | null;
+  /** The plan the fake server counts by, and how many pages (and forms) it allows. */
+  plan: 'free' | 'pro';
+  limit: number;
+  /** Pro can be bought (the billing route's `on`). */
+  sold: boolean;
+  /** Forms already on the web, as the fake /forms lists them. */
+  forms: number;
 }
 
-const newRelay = (): Relay => ({ entries: {}, puts: [], deletes: [], gets: 0, refuse: null });
+const newRelay = (): Relay => ({ entries: {}, puts: [], deletes: [], gets: 0, refuse: null, plan: 'free', limit: 2, sold: false, forms: 0 });
+
+/** Other pages already on the web, to fill the plan. */
+function publishedAlready(relay: Relay, n: number) {
+  for (let i = 0; i < n; i++) {
+    const page = `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
+    relay.entries[page] = { page, id: `otherpage${String(i).padStart(11, '0')}`, url: `https://pages.example.org/otherpage${String(i).padStart(11, '0')}`, title: `Other ${i}`, publishedAt: 1, updatedAt: 1, bytes: 900 };
+  }
+}
 
 /** Multipart fields from a request body: the `page` text and each file's name. */
 function parseForm(body: Buffer, type: string) {
@@ -56,7 +72,7 @@ async function setup(page: Page, relay: Relay) {
     const json = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
     if (request.method() === 'GET') {
       relay.gets++;
-      return json({ pages: Object.values(relay.entries), limits: { pages: 20, bytes: 10485760 } });
+      return json({ pages: Object.values(relay.entries), plan: relay.plan, limits: { pages: relay.limit, bytes: 10485760, pro: 20 } });
     }
     if (request.method() === 'DELETE') {
       relay.deletes.push(id);
@@ -75,6 +91,13 @@ async function setup(page: Page, relay: Relay) {
     relay.entries[id] = { page: id, id: 'abcdefghij0123456789', url: 'https://pages.example.org/abcdefghij0123456789', title: sent.page.title, publishedAt: old?.publishedAt ?? now, updatedAt: now, bytes: 1200 };
     return json(relay.entries[id]);
   });
+  // The forms already on the web (only listed: no test here shares one through the fake).
+  await page.route('**/__pub/forms**', (route) => {
+    const forms = Array.from({ length: relay.forms }, (_, i) => ({ view: `other-view-${i}`, id: `otherform${String(i).padStart(11, '0')}`, url: `https://pages.example.org/f/otherform${String(i).padStart(11, '0')}`, database: `other-db-${i}`, title: `Other form ${i}`, open: true, digest: '', createdAt: 1, updatedAt: 1, waiting: 0 }));
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ forms, plan: relay.plan, limits: { forms: relay.limit, waiting: 1000, pro: 20 } }) });
+  });
+  // The plan as the billing routes say it: whether Pro is sold here.
+  await page.route('**/__pub/billing/plan**', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ on: relay.sold, plan: relay.plan, yearly: false, terms: '2026-11-27' }) }));
   await page.addInitScript(() => {
     const w = window as unknown as Record<string, unknown>;
     w.__publishBeta = true;
@@ -103,8 +126,22 @@ test.describe('share to web', () => {
     expect(relay.puts[0].page.title).toBe('Study plan');
     expect(relay.puts[0].page.doc.type).toBe('doc');
 
+    // The web copy matches the page: Update is a plain button until the page changes.
+    await expect(sheet(page).getByText('Up to date')).toBeVisible();
+    await expect(sheet(page).getByRole('button', { name: 'Update' })).toBeEnabled();
+    await expect(sheet(page).getByRole('button', { name: 'Update' })).not.toHaveClass(/primary/);
+    await page.keyboard.press('Escape');
+    await expect(sheet(page)).toHaveCount(0);
+    await page.locator('.scroller .ProseMirror').first().focus();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type(' Revised.');
+    await openShare(page);
+    await expect(sheet(page).getByText('Changes not published')).toBeVisible();
+    await expect(sheet(page).getByRole('button', { name: 'Update' })).toHaveClass(/primary/);
     await sheet(page).getByRole('button', { name: 'Update' }).click();
     await expect.poll(() => relay.puts.length).toBe(2);
+    await expect(sheet(page).getByText('Up to date')).toBeVisible();
+    await expect(sheet(page).getByRole('button', { name: 'Update' })).not.toHaveClass(/primary/);
 
     await sheet(page).getByRole('button', { name: 'Unpublish', exact: true }).click();
     await page.getByRole('alertdialog').or(page.getByRole('dialog', { name: 'Unpublish this page?' })).getByRole('button', { name: 'Unpublish' }).click();
@@ -112,16 +149,22 @@ test.describe('share to web', () => {
     expect(relay.deletes).toHaveLength(1);
   });
 
-  test('too many pages says so', async ({ page, errors }) => {
+  test('too many pages says so, as the plan’s limit and not as a failure', async ({ page, errors }) => {
     const relay = newRelay();
-    relay.refuse = { status: 409, body: { error: 'pages', limit: 20 } };
+    // The list said there was room; the server, counting a page published from another computer meanwhile, says there isn't.
+    relay.refuse = { status: 403, body: { error: 'publish_limit', limit: 2, used: 2, plan: 'free' } };
     await setup(page, relay);
     await open(page);
     await openShare(page);
     await sheet(page).getByRole('button', { name: 'Publish', exact: true }).click();
-    await expect(sheet(page).getByRole('alert')).toHaveText('You already have 20 published pages. Unpublish one to publish another.');
+    await expect(sheet(page).getByRole('status')).toHaveText('The free plan includes 2 published pages. Unpublish one to publish this page.');
+    await expect(sheet(page).getByRole('alert')).toHaveCount(0);
+    // Nothing is sold on this server: no Upgrade, and Publish can't be pressed again.
+    await expect(sheet(page).getByRole('button', { name: 'Upgrade to Pro' })).toHaveCount(0);
+    await expect(sheet(page).getByRole('button', { name: 'Publish', exact: true })).toBeDisabled();
+    expect(relay.puts).toHaveLength(0);
     // The browser logs every refused request; this one was meant.
-    errors.splice(0, errors.length, ...errors.filter((e) => !e.includes('409')));
+    errors.splice(0, errors.length, ...errors.filter((e) => !e.includes('403')));
   });
 
   test('with the flag off nothing shows and nothing is asked', async ({ page }) => {
@@ -134,6 +177,122 @@ test.describe('share to web', () => {
     await expect(page.getByRole('menuitem', { name: 'Invite a Friend…' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Share to Web…' })).toHaveCount(0);
     expect(relay.gets).toBe(0);
+  });
+});
+
+test.describe('the plan’s limit', () => {
+  test('one page left on the free plan: a quiet count, and Publish as before', async ({ page }) => {
+    const relay = newRelay();
+    publishedAlready(relay, 1);
+    await setup(page, relay);
+    await open(page);
+    await openShare(page);
+    await expect(sheet(page).getByText('1 of 2 pages published')).toBeVisible();
+    await expect(sheet(page).getByText('Make a web page from this page and get a link to share.', { exact: false })).toBeVisible();
+    await sheet(page).getByRole('button', { name: 'Publish', exact: true }).click();
+    await expect(sheet(page).getByLabel('Public link')).toBeVisible();
+    // On the web, the count goes: the foot has Unpublish.
+    await expect(sheet(page).getByText('2 of 2 pages published')).toHaveCount(0);
+    await expect(sheet(page).getByText('1 of 2 pages published')).toHaveCount(0);
+  });
+
+  test('at the free plan’s limit: what it includes, and Upgrade to Pro opens the Pro sheet', async ({ page }) => {
+    const relay = newRelay();
+    relay.sold = true;
+    publishedAlready(relay, 2);
+    await setup(page, relay);
+    await open(page);
+    await openShare(page);
+    await expect(sheet(page).getByRole('status')).toHaveText('The free plan includes 2 published pages. Unpublish one to publish this page, or upgrade to Pro for up to 20.');
+    await expect(sheet(page).getByRole('button', { name: 'Publish', exact: true })).toHaveCount(0);
+    // Not an error: nothing red, and the usual lead and notice make way.
+    await expect(sheet(page).getByRole('alert')).toHaveCount(0);
+    await expect(sheet(page).getByText('This makes a public copy that is not encrypted.', { exact: false })).toHaveCount(0);
+
+    await sheet(page).getByRole('button', { name: 'Upgrade to Pro' }).click();
+    await expect(sheet(page)).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Thought Desk Pro' })).toBeVisible();
+    expect(relay.puts).toHaveLength(0);
+  });
+
+  test('after Pro ended with more pages than the free plan has: how many to take down', async ({ page }) => {
+    const relay = newRelay();
+    relay.sold = true;
+    publishedAlready(relay, 5);
+    await setup(page, relay);
+    await open(page);
+    await openShare(page);
+    await expect(sheet(page).getByRole('status')).toHaveText('The free plan includes 2 published pages. Unpublish 4 pages to publish this one, or upgrade to Pro for up to 20.');
+  });
+
+  test('at Pro’s limit: no Upgrade, Publish waits', async ({ page }) => {
+    const relay = newRelay();
+    relay.plan = 'pro';
+    relay.limit = 20;
+    relay.sold = true;
+    publishedAlready(relay, 20);
+    await setup(page, relay);
+    await open(page);
+    await openShare(page);
+    await expect(sheet(page).getByRole('status')).toHaveText('Pro includes 20 published pages. Unpublish one to publish this page.');
+    await expect(sheet(page).getByRole('button', { name: 'Upgrade to Pro' })).toHaveCount(0);
+    await expect(sheet(page).getByRole('button', { name: 'Publish', exact: true })).toBeDisabled();
+  });
+
+  test('a page already on the web can still be updated at the limit', async ({ page }) => {
+    const relay = newRelay();
+    relay.sold = true;
+    publishedAlready(relay, 1);
+    await setup(page, relay);
+    await open(page);
+    await openShare(page);
+    await sheet(page).getByRole('button', { name: 'Publish', exact: true }).click();
+    await expect(sheet(page).getByLabel('Public link')).toBeVisible();
+    await sheet(page).getByRole('button', { name: 'Update' }).click();
+    await expect.poll(() => relay.puts.length).toBe(2);
+    await expect(sheet(page).getByRole('status')).toHaveCount(0);
+    await expect(sheet(page).getByRole('button', { name: 'Upgrade to Pro' })).toHaveCount(0);
+  });
+
+  test('a form at the free plan’s limit says so the same way', async ({ page }) => {
+    const relay = newRelay();
+    relay.sold = true;
+    relay.forms = 2;
+    await setup(page, relay);
+    await open(page);
+    await page.click('.section-head:has-text("Databases") .section-add', { force: true });
+    await page.click('.tile:has-text("Tasks")');
+    await page.waitForTimeout(500);
+    await page.keyboard.type('Homework');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    await page.click('.add-view');
+    await page.getByRole('menuitem', { name: /^Form/ }).click();
+    await page.getByRole('button', { name: 'Share to Web…' }).click();
+    const forms = page.getByRole('dialog', { name: 'Share form to web' });
+    await expect(forms.getByRole('status')).toHaveText('The free plan includes 2 shared forms. Stop sharing one to share this form, or upgrade to Pro for up to 20.');
+    await expect(forms.getByRole('button', { name: 'Share', exact: true })).toHaveCount(0);
+    await forms.getByRole('button', { name: 'Upgrade to Pro' }).click();
+    await expect(page.getByRole('dialog', { name: 'Thought Desk Pro' })).toBeVisible();
+  });
+
+  test('one form left: a quiet count', async ({ page }) => {
+    const relay = newRelay();
+    relay.forms = 1;
+    await setup(page, relay);
+    await open(page);
+    await page.click('.section-head:has-text("Databases") .section-add', { force: true });
+    await page.click('.tile:has-text("Tasks")');
+    await page.waitForTimeout(500);
+    await page.keyboard.type('Homework');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    await page.click('.add-view');
+    await page.getByRole('menuitem', { name: /^Form/ }).click();
+    await page.getByRole('button', { name: 'Share to Web…' }).click();
+    const forms = page.getByRole('dialog', { name: 'Share form to web' });
+    await expect(forms.getByText('1 of 2 forms shared')).toBeVisible();
+    await expect(forms.getByRole('button', { name: 'Share', exact: true })).toBeEnabled();
   });
 });
 

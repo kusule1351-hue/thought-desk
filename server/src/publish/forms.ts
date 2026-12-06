@@ -14,8 +14,8 @@
  * For anyone, on the pages' address (publish.ts):
  *
  *   GET  /f/<id>          the form
- *   POST /f/<id>          an answer
- *   GET  /f/<id>/done     "your answer was sent"
+ *   POST /f/<id>          an answer (one that filled in the field nobody sees is thanked for, and dropped)
+ *   GET  /f/<id>/done     "your answer was sent", or the owner's own thanks
  *
  * The notes are on their owner's computer, and what sync holds of them is encrypted, so the server
  * can't add a row. It keeps each answer, as it was sent, until the owner's app next asks: the app
@@ -26,18 +26,25 @@
  * the form for two minutes (`lease.json`, written only if nobody else wrote it meanwhile), and the
  * other is told it is busy and asks again later. So one answer doesn't become two rows.
  *
- * Forms share the published pages' bucket, the account's list and limits, who may use them
- * (PUBLISH_ACCESS) and takedown (publish.ts).
+ * Forms share the published pages' bucket, the account's list, its daily count of writes, who may
+ * use them (PUBLISH_ACCESS) and takedown (publish.ts). How many forms an account may share is counted
+ * apart from its pages, by its plan (FREE_FORMS, PRO_FORMS).
  */
 
 import { BadRequest } from '../mailbox';
 import { accountOf } from '../sync';
-import { BadForm, closedHtml, formHtml, parseForm, readAnswers, thanksHtml, type Answer, type FormDef } from './form-page';
-import { DAILY_WRITES, HTML, PAGE_HEADERS, PUBLIC_ID, Refused, changeIndex, deleteUnder, forApp, formPrefix, json, mayPublish, newId, readBytes, readIndex, served, today, type FormEntry, type Index, type PublishEnv } from './publish';
+import { BadForm, caught, closedHtml, formHtml, keptForm, parseForm, readAnswers, thanksHtml, type Answer, type FormDef } from './form-page';
+import { DAILY_WRITES, HTML, PAGE_HEADERS, PUBLIC_ID, Refused, changeIndex, deleteUnder, forApp, formPrefix, json, mayPublish, newId, planNameOf, readBytes, readIndex, served, today, withinPlan, type FormEntry, type Index, type PlanName, type PublishEnv } from './publish';
 import { missingHtml } from './template';
 
-/** Forms one account may have on the web at once. */
-export const MAX_FORMS = 20;
+/**
+ * Forms one account may have on the web at once, on the free plan and on Pro, counted apart from its
+ * pages. As for pages, only a new form is counted: one already shared can always be updated, closed,
+ * collected from or taken down, whatever the plan allows now.
+ */
+export const FREE_FORMS = 2;
+export const PRO_FORMS = 20;
+export const formLimit = (plan: PlanName) => (plan === 'pro' ? PRO_FORMS : FREE_FORMS);
 /** Answers one form holds for its owner. Past this it takes no more until some are collected. */
 export const MAX_WAITING = 1000;
 /** Answers handed over at a time. */
@@ -92,12 +99,14 @@ async function body(request: Request, max: number): Promise<Record<string, unkno
   return sent as Record<string, unknown>;
 }
 
-async function share(request: Request, bucket: R2Bucket, origin: string, sub: string, view: string): Promise<Response> {
+async function share(request: Request, env: PublishEnv, bucket: R2Bucket, origin: string, sub: string, view: string): Promise<Response> {
   const before = (await readIndex(bucket, sub)).index;
   const existing = before.forms?.[view];
+  // Only a form not on the web yet asks the plan (see publish.ts).
+  const plan = existing ? null : await planNameOf(sub, env);
   const check = (index: Index) => {
     if (index.blocked) throw new Refused(403, { error: 'blocked' });
-    if (!index.forms?.[view] && Object.keys(index.forms ?? {}).length >= MAX_FORMS) throw new Refused(409, { error: 'forms', limit: MAX_FORMS });
+    if (plan && !index.forms?.[view]) withinPlan(Object.keys(index.forms ?? {}).length, formLimit(plan), plan);
     if (index.day === today() && index.writes >= DAILY_WRITES) throw new Refused(429, { error: 'day', limit: DAILY_WRITES });
   };
   check(before);
@@ -224,13 +233,13 @@ async function answer(request: Request, env: PublishEnv): Promise<Response> {
   const only = (allowed: string) => new Response(null, { status: 405, headers: { Allow: allowed } });
   if (view === undefined) {
     if (method !== 'GET') return only('GET');
-    const { index } = await readIndex(bucket, sub);
+    const [{ index }, plan] = await Promise.all([readIndex(bucket, sub), planNameOf(sub, env)]);
     const forms = await Promise.all(Object.entries(index.forms ?? {}).map(async ([v, entry]) => ({ view: v, url: `${origin}/f/${entry.id}`, ...entry, waiting: await waiting(bucket, entry.id) })));
-    return json({ forms, limits: { forms: MAX_FORMS, waiting: MAX_WAITING }, ...(index.blocked ? { blocked: true } : {}) });
+    return json({ forms, plan, limits: { forms: formLimit(plan), waiting: MAX_WAITING, pro: PRO_FORMS }, ...(index.blocked ? { blocked: true } : {}) });
   }
   if (!APP_ID.test(view) || more.length) return new Response(null, { status: 404 });
   if (action === undefined) {
-    if (method === 'PUT') return share(request, bucket, origin, sub, view);
+    if (method === 'PUT') return share(request, env, bucket, origin, sub, view);
     if (method === 'DELETE') return unshare(bucket, sub, view);
     return only('PUT, DELETE');
   }
@@ -263,11 +272,15 @@ export async function handlePublicForm(request: Request, env: PublishEnv): Promi
   const kept = await bucket.get(formKey(id));
   if (!kept) return missing();
   const form = await kept.json<StoredForm>();
+  // Kept by this version or an older one, which had no help, placeholders, limits or thanks.
+  const def = keptForm(form.def);
   const url = `${origin}/f/${id}`;
   const action = `/f/${id}`;
-  if (tail === 'done') return page(thanksHtml(form.def, url, action));
-  if (!form.open) return page(closedHtml(form.def, url), method === 'POST' ? 403 : 200);
-  if (method !== 'POST') return page(formHtml(form.def, url, action));
+  // Sent on to a page of its own, so reloading it doesn't send the answer again.
+  const done = () => new Response(null, { status: 303, headers: { ...PAGE_HEADERS, Location: `${action}/done`, 'Cache-Control': 'no-store' } });
+  if (tail === 'done') return page(thanksHtml(def, url, action));
+  if (!form.open) return page(closedHtml(def, url), method === 'POST' ? 403 : 200);
+  if (method !== 'POST') return page(formHtml(def, url, action));
 
   let data: FormData;
   try {
@@ -277,14 +290,15 @@ export async function handlePublicForm(request: Request, env: PublishEnv): Promi
   } catch (e) {
     return served(e instanceof Refused ? 'That answer is too long.' : 'That was not an answer to this form.', e instanceof Refused ? 413 : 400, 'text/plain; charset=utf-8', 'no-store');
   }
-  const read = readAnswers(form.def, data);
-  if (Object.keys(read.errors).length) return page(formHtml(form.def, url, action, read), 422);
-  if ((await waiting(bucket, id)) >= MAX_WAITING) return page(closedHtml(form.def, url), 503);
+  // A robot that filled in the field nobody sees is thanked, as if it had worked, and nothing is kept.
+  if (caught(data)) return done();
+  const read = readAnswers(def, data);
+  if (Object.keys(read.errors).length) return page(formHtml(def, url, action, read), 422);
+  if ((await waiting(bucket, id)) >= MAX_WAITING) return page(closedHtml(def, url), 503);
 
   const now = Date.now();
   const answerId = `${String(now).padStart(13, '0')}-${crypto.randomUUID()}`;
   const stored: StoredAnswer = { id: answerId, at: now, values: read.values };
   await bucket.put(`${answersPrefix(id)}${answerId}.json`, JSON.stringify(stored), { httpMetadata: { contentType: 'application/json' } });
-  // Sent on to a page of its own, so reloading it doesn't send the answer again.
-  return new Response(null, { status: 303, headers: { ...PAGE_HEADERS, Location: `${action}/done`, 'Cache-Control': 'no-store' } });
+  return done();
 }

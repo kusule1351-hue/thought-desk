@@ -33,15 +33,16 @@
  * "everyone" (the same rule as sync's, access.ts).
  */
 
-import { listOf, type AuthEnv } from '../auth';
+import { listOf } from '../auth';
 import { BadRequest } from '../mailbox';
+import { planOf, type PlanEnv } from '../plan';
 import { accountOf } from '../sync';
 import { iconSvg } from './icons';
 import { mathHtml } from './math';
 import { esc, excerpt, iconHtml, renderPage } from './render';
 import { missingHtml, pageHtml, STYLE } from './template';
 
-export interface PublishEnv extends AuthEnv {
+export interface PublishEnv extends PlanEnv {
   /** The published pages' bucket. What is in it is public. Absent until publishing is set up. */
   PUBLISHED?: R2Bucket;
   /** Where published pages are read, e.g. https://pages.thoughtdesk.org. Unset: nothing is published or served. */
@@ -54,8 +55,14 @@ export interface PublishEnv extends AuthEnv {
   PUBLISH_ADMIN_KEY?: string;
 }
 
-/** Pages one account may have on the web at once. */
-export const MAX_PAGES = 20;
+/**
+ * Pages one account may have on the web at once: on the free plan, and on Pro (plan.ts says which).
+ * Only a new page is counted against it. One already on the web can always be updated or taken down,
+ * so an account whose Pro ended keeps everything it published; it publishes nothing new until it is
+ * under the free plan's number again.
+ */
+export const FREE_PAGES = 2;
+export const PRO_PAGES = 20;
 /** The most one published page may weigh, its pictures included. */
 export const MAX_BYTES = 10 * 1024 * 1024;
 /** Times a day one account may publish or update (each one is several writes to the bucket). */
@@ -150,6 +157,26 @@ export const today = () => new Date().toISOString().slice(0, 10);
 
 export function mayPublish(sub: string, env: PublishEnv): boolean {
   return env.PUBLISH_ACCESS === 'everyone' || listOf(env.PUBLISH_TESTERS).includes(sub);
+}
+
+export type PlanName = 'free' | 'pro';
+
+/**
+ * The account's plan, as the rest of the server knows it (plan.ts: kept beside the account's
+ * allowance, so Polar is asked only every few hours). Where nothing is sold, everyone is on the free plan.
+ */
+export async function planNameOf(sub: string, env: PublishEnv): Promise<PlanName> {
+  return (await planOf(sub, env)).pro ? 'pro' : 'free';
+}
+
+export const pageLimit = (plan: PlanName) => (plan === 'pro' ? PRO_PAGES : FREE_PAGES);
+
+/**
+ * Refuses one more page or form when the account already has as many as its plan allows. Pages and
+ * forms are counted apart, and the refusal says the same either way: how many, of how many, on which plan.
+ */
+export function withinPlan(used: number, limit: number, plan: PlanName): void {
+  if (used >= limit) throw new Refused(403, { error: 'publish_limit', limit, used, plan });
 }
 
 /** Twenty letters and digits nobody could guess (about 103 bits). */
@@ -276,13 +303,17 @@ async function parseSent(request: Request): Promise<Sent> {
   return { title: typeof title === 'string' ? title.trim().slice(0, MAX_TITLE) : '', icon: kept, doc, titles: names, files };
 }
 
-async function publish(request: Request, bucket: R2Bucket, origin: string, sub: string, page: string): Promise<Response> {
+async function publish(request: Request, env: PublishEnv, bucket: R2Bucket, origin: string, sub: string, page: string): Promise<Response> {
   // Refused before the body is read, where it can be. The same is checked again when the list is written.
   const before = (await readIndex(bucket, sub)).index;
   const existing = before.pages[page];
+  // The plan is asked only for a page that is not on the web yet: an update is always let through, even
+  // past what the plan allows now. (One unpublished meanwhile and put back by this update brings the
+  // count back to what it was, never past it.)
+  const plan = existing ? null : await planNameOf(sub, env);
   const check = (index: Index) => {
     if (index.blocked) throw new Refused(403, { error: 'blocked' });
-    if (!index.pages[page] && Object.keys(index.pages).length >= MAX_PAGES) throw new Refused(409, { error: 'pages', limit: MAX_PAGES });
+    if (plan && !index.pages[page]) withinPlan(Object.keys(index.pages).length, pageLimit(plan), plan);
     if (index.day === today() && index.writes >= DAILY_WRITES) throw new Refused(429, { error: 'day', limit: DAILY_WRITES });
   };
   check(before);
@@ -489,13 +520,14 @@ async function answer(request: Request, env: PublishEnv): Promise<Response> {
   const path = new URL(request.url).pathname;
   if (path === '/publish') {
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
-    const { index } = await readIndex(bucket, sub);
+    const [{ index }, plan] = await Promise.all([readIndex(bucket, sub), planNameOf(sub, env)]);
     const pages = Object.entries(index.pages).map(([page, entry]) => ({ page, url: `${origin}/${entry.id}`, ...entry }));
-    return json({ pages, limits: { pages: MAX_PAGES, bytes: MAX_BYTES }, ...(index.blocked ? { blocked: true } : {}) });
+    // The account's own limit, and Pro's, so the app can say "1 of 2" and what Pro would allow.
+    return json({ pages, plan, limits: { pages: pageLimit(plan), bytes: MAX_BYTES, pro: PRO_PAGES }, ...(index.blocked ? { blocked: true } : {}) });
   }
   const page = path.slice('/publish/'.length);
   if (!PAGE_ID.test(page)) return new Response(null, { status: 404 });
-  if (request.method === 'PUT') return publish(request, bucket, origin, sub, page);
+  if (request.method === 'PUT') return publish(request, env, bucket, origin, sub, page);
   if (request.method === 'DELETE') return unpublish(bucket, sub, page);
   return new Response(null, { status: 405, headers: { Allow: 'PUT, DELETE' } });
 }
