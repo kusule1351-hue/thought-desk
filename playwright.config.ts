@@ -40,7 +40,7 @@ export default defineConfig({
     {
       // The live-session relay (server/) in test mode: it lets the fake cloud's
       // sign-ins in, on localhost only. Port 8788, apart from one you run by hand.
-      command: RELAY === '8788' ? 'npm --prefix server run test-relay' : `npx wrangler dev --env dev --port ${RELAY} --var AUTH_MODE:test`,
+      command: RELAY === '8788' ? 'npm --prefix server run test-relay' : `npx wrangler dev --env dev --port ${RELAY} --var AUTH_MODE:test --var PAGES_ORIGIN:http://pages.localhost:${RELAY}`,
       cwd: RELAY === '8788' ? undefined : 'server',
       url: `http://localhost:${RELAY}`,
       reuseExistingServer: !CI,

@@ -16,11 +16,13 @@ import { handleAssistant, type AssistantEnv } from './assistant';
 import { handleAccount } from './account';
 import { handleBilling, type BillingEnv } from './billing';
 import { handleClerk, type ClerkEnv } from './clerk';
+import { handlePublish, handlePublished, isPagesHost, type PublishEnv } from './publish/publish';
+import { handleForms, handlePublicForm, isFormPath } from './publish/forms';
 
 export { Vault } from './vault';
 export { Budget } from './budget';
 
-interface Env extends SyncEnv, AssistantEnv, BillingEnv, ClerkEnv {
+interface Env extends SyncEnv, AssistantEnv, BillingEnv, ClerkEnv, PublishEnv {
   Page: DurableObjectNamespace<Page>;
 }
 
@@ -111,6 +113,10 @@ const ROOM = /^\/parties\/page\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    // Published pages have an address of their own, and it answers nothing else (publish/publish.ts).
+    if (isPagesHost(url, env)) return isFormPath(url.pathname) ? handlePublicForm(request, env) : handlePublished(request, env);
+    if (url.pathname === '/publish' || url.pathname.startsWith('/publish/')) return handlePublish(request, env);
+    if (url.pathname === '/forms' || url.pathname.startsWith('/forms/')) return handleForms(request, env);
     if (url.pathname === '/sync' || url.pathname.startsWith('/sync/')) return handleSync(request, env);
     if (url.pathname.startsWith('/assistant/')) return handleAssistant(request, env, ctx);
     if (url.pathname.startsWith('/billing/')) return handleBilling(request, env, ctx);

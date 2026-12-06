@@ -35,6 +35,9 @@
   import SyncMeter from '../ui/SyncMeter.svelte';
   import SyncSettings from '../ui/SyncSettings.svelte';
   import { syncAvailable } from '../sync/flag';
+  import PublishedSettings from '../ui/PublishedSettings.svelte';
+  import FormsWebSettings from '../ui/FormsWebSettings.svelte';
+  import { publishAvailable } from '../publish-flag';
   import { assistantAvailable } from '../assistant/flag';
   import { assistantName } from '../assistant/face.svelte';
   import { leftToday, monthly, percentUsed } from '../assistant/allowance';
@@ -501,6 +504,10 @@
                 </div>
               {/if}
             </div>
+            {#if account.user && publishAvailable()}
+              <PublishedSettings />
+              <FormsWebSettings />
+            {/if}
             {#if account.user}
               <!-- Leaving for good is here, in the open, and takes everything we hold with it. -->
               <h3 class="group-title">{t('settings.account.delete.heading')}</h3>

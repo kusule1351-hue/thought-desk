@@ -504,8 +504,14 @@ export interface ViewConfig {
   form?: {
     title?: string;
     intro?: string;
-    fields: { prop: string; required?: boolean }[];
+    fields: FormField[];
     submit?: string;
+    /** On the web: what the page after sending says ('' or unset: the default thanks). */
+    thanks?: string;
+    /** On the web: whether that page offers to send another answer (unset: yes). */
+    again?: boolean;
+    /** How many answers from the web this database has been given as rows, on any computer: a count, shown when sharing. */
+    collected?: number;
   };
   /** Chart: what to count. */
   chart?: {
@@ -516,6 +522,21 @@ export interface ViewConfig {
     agg: 'count' | 'sum' | 'average';
     y?: string;
   };
+}
+
+/** One question of a form view: a property, and how the form asks for it. */
+export interface FormField {
+  prop: string;
+  required?: boolean;
+  /** The question in the form's own words (unset or '': the property's name). */
+  label?: string;
+  /** A line under the question (unset: the property's description, if it has one). */
+  help?: string;
+  /** What an empty field shows (unset or '': the kind's own). */
+  placeholder?: string;
+  /** A number question's least and most (unset or null: no limit). */
+  min?: number | null;
+  max?: number | null;
 }
 
 export interface DbView {

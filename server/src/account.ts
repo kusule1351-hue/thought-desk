@@ -1,7 +1,7 @@
 /**
  * Deleting an account, the part that lives here.
  *
- *   DELETE /account   stops Pro renewing, removes the synced copy, forgets the assistant's counts
+ *   DELETE /account   stops Pro renewing, removes the synced copy, takes published pages off the web, forgets the assistant's counts
  *
  * The app calls this first, then deletes the profile (Supabase) and the
  * sign-in itself (Clerk), which only it can do. So this must be safe to run
@@ -21,10 +21,11 @@
 import { listOf } from './auth';
 import { stopRenewing, type BillingEnv } from './billing';
 import { PolarError } from './plan';
+import { forgetPublished, type PublishEnv } from './publish/publish';
 import { vaultsIn } from './region';
 import { freshAccountOf, type SyncEnv } from './sync';
 
-export interface AccountEnv extends BillingEnv, SyncEnv {}
+export interface AccountEnv extends BillingEnv, SyncEnv, PublishEnv {}
 
 const json = (body: unknown, status: number) => Response.json(body, { status });
 
@@ -78,6 +79,8 @@ export async function forgetAccount(sub: string, env: AccountEnv): Promise<void>
   // 2. The synced copy, wherever it is kept.
   const vaults = vaultsIn(env.VAULT, env.VAULT_JURISDICTION);
   await vaults.get(vaults.idFromName(sub)).purge(sub);
-  // 3. What the assistant counted, and the plan it remembered.
+  // 3. What they published to the web (publish/publish.ts).
+  await forgetPublished(sub, env);
+  // 4. What the assistant counted, and the plan it remembered.
   await env.BUDGET.get(env.BUDGET.idFromName(`account:${sub}`)).clear();
 }

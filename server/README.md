@@ -32,6 +32,55 @@ npx wrangler r2 bucket create thoughtdesk-sync --jurisdiction eu
 
 Both places sync keeps things are in Cloudflare's EU jurisdiction, stored and processed in the EU only: the bucket (made that way above, and bound that way in `wrangler.jsonc`) and each account's `Vault` (`VAULT_JURISDICTION`, `src/region.ts`). Neither can be moved later: a bucket's jurisdiction is fixed when it is made, and a vault's id comes from its jurisdiction. On this computer (`npm run dev`, the tests) the setting is off, since the local runtime has no jurisdictions.
 
+## Share to web
+
+The same Worker also publishes pages to the web (`src/publish/publish.ts`). The app sends a page as the editor keeps it, with the pictures it shows; the HTML is made here (`src/publish/render.ts`), so no markup an app sends is ever served; and anyone with the link reads the result. Unlike sync, a published page is **not encrypted**: it is a public copy, made when its owner pressed the button, in a bucket of its own.
+
+The pages have an address of their own (`PAGES_ORIGIN`), served by this Worker and answering nothing but pages, their pictures and one stylesheet. A page runs no script and loads nothing from elsewhere, and search engines are asked to leave it out.
+
+It is **off** in what `npm run deploy` deploys until all of this is done (until then `/publish` answers 404):
+
+```sh
+npx wrangler r2 bucket create thoughtdesk-published --jurisdiction eu
+```
+
+then, in the top level of `wrangler.jsonc`:
+
+- add `{ "binding": "PUBLISHED", "bucket_name": "thoughtdesk-published", "jurisdiction": "eu" }` to `r2_buckets`;
+- add `{ "pattern": "pages.thoughtdesk.org", "custom_domain": true }` to `routes`;
+- add `"PAGES_ORIGIN": "https://pages.thoughtdesk.org"` and `"PUBLISH_ACCESS": "testers"` to `vars`.
+
+- **Who may publish:** as with sync, closed is the default. With `PUBLISH_ACCESS` at `testers`, only the Clerk user ids in the `PUBLISH_TESTERS` secret may (`npx wrangler secret put PUBLISH_TESTERS`, comma-separated, no deploy needed); `everyone` opens it.
+- **The limits** (constants in `src/publish/publish.ts`): 2 pages on the web at once on the free plan and 20 on Pro (`FREE_PAGES`, `PRO_PAGES`), 10 MiB a page with its pictures, 100 pictures a page, 100 publishes or updates a day. A page's first 1000 formulas are typeset; the rest show as LaTeX, since typesetting takes the Worker's time.
+- **Which plan** is `planOf` in `src/plan.ts`, the same answer the assistant and sync use (Polar's, kept for a few hours beside the account's allowance). Where nothing is sold (no `POLAR_ACCESS_TOKEN`), everyone is on the free plan. Only a *new* page counts: past the limit, a new one is refused with `403 { "error": "publish_limit", "limit": 2, "used": 2, "plan": "free" }`, while a page already on the web can always be updated or unpublished. So when Pro ends, everything published stays on the web; the account publishes nothing new until it is under 2 again. `GET /publish` says the account's `plan`, its limit and Pro's (`limits.pro`).
+- **Taking a page down:** every page has a "Report this page" link that writes to support@thoughtdesk.org with the page's address. To act on a report, set a key once (`npx wrangler secret put PUBLISH_ADMIN_KEY`, a long random string) and then, with the 20 characters at the end of the page's address:
+
+  ```sh
+  # That page goes, from the web and from its publisher's list:
+  curl -X POST https://relay.thoughtdesk.org/publish/takedown -H "Authorization: Bearer $PUBLISH_ADMIN_KEY" -d '{"id":"<the 20 characters>"}'
+  # The same, and every page of whoever published it; they can publish nothing more:
+  curl -X POST https://relay.thoughtdesk.org/publish/takedown -H "Authorization: Bearer $PUBLISH_ADMIN_KEY" -d '{"id":"<the 20 characters>","block":true}'
+  # Letting them publish again (the account id is in the answer to the call above, and in the logs):
+  curl -X POST https://relay.thoughtdesk.org/publish/takedown -H "Authorization: Bearer $PUBLISH_ADMIN_KEY" -d '{"account":"<Clerk user id>","block":false}'
+  ```
+
+  Without the key set, the route is not there.
+- **Deleting an account** takes everything it published off the web (`forgetPublished`, called from `src/account.ts`).
+- **The icons** on published pages are the app's own (`src/publish/icons.ts`, made from `src/lib/page-icons-data.ts`): run `npm run icons` after the app's icons change, or `npm test` fails.
+
+On this computer (`npm run dev`) published pages are at `http://pages.localhost:8787`.
+
+### Forms
+
+A database's form view can be put on the web too (`src/publish/forms.ts`, the page in `src/publish/form-page.ts`): anyone with the link fills it in, at `/f/<id>` on the pages' address, and each answer becomes a row of the database. The form is plain HTML that posts to its own address, with no script; its policy lets it send to itself and nowhere else.
+
+The server can't add the row: the notes are on their owner's computer, and what sync holds is encrypted. So it keeps each answer, **not encrypted**, until the owner's app next asks (`POST /forms/<view>/collect`), makes the row, and says so (`POST /forms/<view>/collected`), which deletes the answer here. One of the owner's computers collects at a time (a two-minute lease), so one answer doesn't become two rows.
+
+- Forms need nothing set up beyond what published pages need, and are open to the same accounts (`PUBLISH_ACCESS`).
+- **The limits** (constants in `src/publish/forms.ts` and `form-page.ts`): 2 forms on the web at once on the free plan and 20 on Pro (`FREE_FORMS`, `PRO_FORMS`, counted apart from pages, with the same `publish_limit` refusal and the same rule after Pro ends: shared forms stay up and keep taking answers, only a new one is refused), 50 questions a form, 200 choices a question, 1000 answers waiting a form (past that the form says it isn't taking answers until some are collected), 64 KiB an answer. Sharing or changing a form counts towards the account's 100 writes a day.
+- **Not there yet:** nothing limits how fast answers may be sent to a form, and nothing tells a person from a program. Add both before this is open to everyone.
+- **Taking a form down** is the same call as for a page, with the 20 characters at the end of the form's address; blocking the account takes its forms as well as its pages, and deleting an account takes its forms and the answers that waited.
+
 ## The assistant
 
 The same Worker is also the assistant's way to its model, under `/assistant` (`src/assistant.ts`). The app holds no key: it sends the conversation and the tools it offers, and this asks Claude with a key kept here and passes the answer back as it is written. The tools run in the app, on the person's own computer. Nothing that passes through is stored or logged; only what it cost is counted.

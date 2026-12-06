@@ -1,0 +1,242 @@
+{
+  "title": "Share to web",
+  "@title": "title of the sheet that puts a page on the web, and its screen-reader name",
+  "lead": "Make a web page from this page and get a link to share. Your notes here stay as they are.",
+  "notice": "This makes a public copy that is not encrypted. Anyone with the link can read it.",
+  "needAccount": "Sharing to the web needs an account.",
+  "signIn": "Sign In",
+  "@signIn": "button that opens the sign-in sheet, in the Share to web sheet",
+  "leftOut": {
+    "databases": {
+      "one": "{count} database",
+      "other": "{count} databases"
+    },
+    "@databases": "part of a sentence listing what a published page leaves out, e.g. “1 database and 2 files won’t be shown”",
+    "files": {
+      "one": "{count} file",
+      "other": "{count} files"
+    },
+    "@files": "part of a sentence listing what a published page leaves out (attached files; only their names are shown)",
+    "pictures": {
+      "one": "{count} picture",
+      "other": "{count} pictures"
+    },
+    "@pictures": "part of a sentence listing what a published page leaves out (pictures of a kind the web page cannot show)",
+    "line": "{items} won't be shown.",
+    "@line": "sentence under the notice; {items} is a list like “1 database, 2 files”"
+  },
+  "skipped": {
+    "one": "{count} picture couldn't be included.",
+    "other": "{count} pictures couldn't be included."
+  },
+  "@skipped": "quiet line after publishing when some pictures were left out",
+  "link": "Public link",
+  "@link": "screen-reader name of the box that shows a published page’s link",
+  "copy": "Copy",
+  "@copy": "button that copies the link of a published page",
+  "copied": "Link copied",
+  "@copied": "toast after copying a published page’s link",
+  "copyLink": "Copy link",
+  "@copyLink": "tooltip and screen-reader name of the icon button beside a published page’s or form’s link that copies it",
+  "copyDone": "Copied",
+  "@copyDone": "shown for a moment on that copy button (tooltip and screen-reader name) right after the link was copied",
+  "open": "Open",
+  "@open": "button that opens the link of a published page in the browser",
+  "openLink": "Open in browser",
+  "@openLink": "tooltip and screen-reader name of the icon button beside a published page’s or form’s link that opens it in the browser",
+  "notPublished": "Not published",
+  "@notPublished": "status under the page’s name in the Share to web sheet, before the page is on the web",
+  "publish": "Publish",
+  "@publish": "button that puts a page on the web",
+  "publishing": "Publishing…",
+  "@publishing": "button label while a page is being put on the web",
+  "update": "Update",
+  "@update": "button that replaces the web copy with the page as it is now",
+  "updating": "Updating…",
+  "@updating": "button label while the web copy is being replaced",
+  "unpublish": "Unpublish",
+  "@unpublish": "button that takes a page off the web",
+  "unpublishing": "Unpublishing…",
+  "@unpublishing": "button label while a page is being taken off the web",
+  "publishedOn": "Published {time}",
+  "@publishedOn": "when a page was first put on the web; {time} is a date and time",
+  "updatedOn": "Last updated {time}",
+  "@updatedOn": "when the web copy was last replaced; {time} is a date and time",
+  "changed": "Changes not published",
+  "@changed": "status under the page’s name in the Share to web sheet: the page was edited after its web copy was made, and Update puts the changes on the web",
+  "upToDate": "Up to date · updated {time}",
+  "@upToDate": "status under the page’s name in the Share to web sheet: the web copy matches the page; {time} is when the web copy was last updated, a time for today (3:10 PM), otherwise a date (Dec 6)",
+  "unpublished": "Page unpublished",
+  "@unpublished": "toast after a page was taken off the web",
+  "unpublishConfirm": {
+    "title": "Unpublish this page?",
+    "message": "The link will stop working. Publishing it again makes a new link.",
+    "confirm": "Unpublish",
+    "@confirm": "confirmation button that takes a page off the web"
+  },
+  "usage": {
+    "one": "{used} of {count} page published",
+    "other": "{used} of {count} pages published"
+  },
+  "@usage": "quiet line at the foot of the Share to web sheet when few pages are left on the account's plan; {used} is how many pages are on the web, {count} how many the plan allows (“1 of 2 pages published”)",
+  "upgrade": "Upgrade to Pro",
+  "@upgrade": "button in the Share to web sheets when the free plan has no room for another page or form; opens the sheet about Pro",
+  "full": {
+    "free": {
+      "one": "The free plan includes {count} published page.",
+      "other": "The free plan includes {count} published pages."
+    },
+    "@free": "first sentence in the Share to web sheet when the account already has as many pages on the web as the free plan allows; {count} is that number",
+    "pro": {
+      "one": "Pro includes {count} published page.",
+      "other": "Pro includes {count} published pages."
+    },
+    "@pro": "the same on Pro; {count} is how many pages Pro allows",
+    "unpublish": {
+      "=1": "Unpublish one to publish this page.",
+      "one": "Unpublish {count} page to publish this one.",
+      "other": "Unpublish {count} pages to publish this one."
+    },
+    "@unpublish": "second sentence, after what the plan includes; {count} is how many published pages must come off the web first (more than one only after Pro ended)",
+    "unpublishOrUpgrade": {
+      "=1": "Unpublish one to publish this page, or upgrade to Pro for up to {pro}.",
+      "one": "Unpublish {count} page to publish this one, or upgrade to Pro for up to {pro}.",
+      "other": "Unpublish {count} pages to publish this one, or upgrade to Pro for up to {pro}."
+    },
+    "@unpublishOrUpgrade": "the same on the free plan where Pro can be bought; {pro} is how many pages Pro allows",
+    "line": "{fact} {action}",
+    "@line": "the two sentences put together: {fact} is what the plan includes, {action} what would make room (pages or forms)"
+  },
+  "errors": {
+    "signedOut": "You need to sign in to publish.",
+    "closed": "Publishing isn't open to your account yet.",
+    "blocked": "Publishing is turned off for this account. Write to support@thoughtdesk.org if you think this is a mistake.",
+    "off": "Publishing isn't available right now. Try again later.",
+    "tooBig": "This page is too big to publish. Its text and pictures can add up to {size} MB.",
+    "@tooBig": "{size} is a number of megabytes",
+    "pictures": "This page shows more than {limit} pictures. Remove some and try again.",
+    "@pictures": "{limit} is the most pictures one published page may have",
+    "type": "The picture {name} isn't a kind that can be shown on the web.",
+    "@type": "{name} is a file name",
+    "day": "You've published {limit} times today, which is the most. Try again tomorrow.",
+    "@day": "{limit} is the most publishes one account may make in a day",
+    "bad": "This page couldn't be published.",
+    "offline": "Can't reach the server. Check your connection and try again.",
+    "failed": "Something went wrong. Try again in a moment."
+  },
+  "settings": {
+    "title": "Published pages",
+    "@title": "heading in Settings over the list of pages put on the web",
+    "count": "{count} of {limit}",
+    "@count": "how many pages are published out of how many are allowed",
+    "empty": "Nothing is published. Use “Share to Web” in a page's menu.",
+    "failed": "Couldn't load your published pages."
+  },
+  "forms": {
+    "title": "Share form to web",
+    "@title": "title of the sheet that puts a database form on the web, and its screen-reader name",
+    "button": "Share to Web…",
+    "@button": "tooltip and screen-reader name of the globe button beside Edit form that opens the sheet that puts the form on the web",
+    "lead": "Put this form on the web. Anyone with the link can fill it in, and each answer becomes a row in the database.",
+    "notice": "Anyone with the link can answer. Answers are kept on the server, not encrypted, until this app adds them to the database.",
+    "needAccount": "Forms on the web need an account.",
+    "leftOut": {
+      "one": "{count} question can't be asked on the web.",
+      "other": "{count} questions can't be asked on the web."
+    },
+    "@leftOut": "quiet line about questions of kinds a web form can't ask (links to other rows, courses, files)",
+    "waiting": {
+      "=0": "No answers waiting",
+      "one": "{count} answer waiting",
+      "other": "{count} answers waiting"
+    },
+    "@waiting": "how many answers sit on the server until this app collects them",
+    "collected": {
+      "one": "{count} answer added to the database so far",
+      "other": "{count} answers added to the database so far"
+    },
+    "@collected": "quiet line under the answers waiting: how many answers from the web have become rows of the database, on any of the owner's computers",
+    "collectNow": "Collect now",
+    "@collectNow": "button that adds the waiting answers to the database as rows",
+    "collecting": "Collecting…",
+    "@collecting": "button label while answers are being added",
+    "accepting": "Accepting answers",
+    "@accepting": "switch: when off, the link stays but the page says it isn't taking answers",
+    "closedNote": "The link still works, but the page says it isn't taking answers.",
+    "notShared": "Not shared",
+    "@notShared": "status under the form’s name in the Share form to web sheet, before the form is on the web",
+    "sharedOn": "Shared {time}",
+    "@sharedOn": "when a form was first put on the web, in the tooltip of its status line; {time} is a date and time",
+    "changed": "Changes not shared",
+    "@changed": "status under the form’s name in the Share form to web sheet: the form was edited after it was shared, and Update puts the changes on the web",
+    "upToDate": "Up to date · updated {time}",
+    "@upToDate": "status under the form’s name in the Share form to web sheet: the web form matches this form; {time} is when the web form was last updated, a time for today (3:10 PM), otherwise a date (Dec 6)",
+    "share": "Share",
+    "@share": "button that puts the form on the web",
+    "sharing": "Sharing…",
+    "@sharing": "button label while the form is being put on the web",
+    "stop": "Stop sharing",
+    "@stop": "button that takes the form off the web",
+    "stopping": "Stopping…",
+    "@stopping": "button label while the form is being taken off the web",
+    "stopped": "Form is no longer shared",
+    "@stopped": "toast after a form was taken off the web",
+    "noneNew": "No new answers",
+    "@noneNew": "toast when collecting found nothing",
+    "arrived": {
+      "one": "{count} new answer added to {database}",
+      "other": "{count} new answers added to {database}"
+    },
+    "@arrived": "toast after answers from the web became rows; {database} is the database's name",
+    "stopConfirm": {
+      "title": "Stop sharing this form?",
+      "message": "Answers still waiting are added to the database first. Then the link stops working.",
+      "confirm": "Stop sharing",
+      "@confirm": "confirmation button that takes a form off the web"
+    },
+    "usage": {
+      "one": "{used} of {count} form shared",
+      "other": "{used} of {count} forms shared"
+    },
+    "@usage": "quiet line at the foot of the Share form to web sheet when few forms are left on the account's plan; {used} is how many forms are on the web, {count} how many the plan allows (“1 of 2 forms shared”)",
+    "full": {
+      "free": {
+        "one": "The free plan includes {count} shared form.",
+        "other": "The free plan includes {count} shared forms."
+      },
+      "@free": "first sentence in the Share form to web sheet when the account already has as many forms on the web as the free plan allows; {count} is that number",
+      "pro": {
+        "one": "Pro includes {count} shared form.",
+        "other": "Pro includes {count} shared forms."
+      },
+      "@pro": "the same on Pro; {count} is how many forms Pro allows",
+      "stop": {
+        "=1": "Stop sharing one to share this form.",
+        "one": "Stop sharing {count} form to share this one.",
+        "other": "Stop sharing {count} forms to share this one."
+      },
+      "@stop": "second sentence, after what the plan includes; {count} is how many shared forms must come off the web first (more than one only after Pro ended)",
+      "stopOrUpgrade": {
+        "=1": "Stop sharing one to share this form, or upgrade to Pro for up to {pro}.",
+        "one": "Stop sharing {count} form to share this one, or upgrade to Pro for up to {pro}.",
+        "other": "Stop sharing {count} forms to share this one, or upgrade to Pro for up to {pro}."
+      },
+      "@stopOrUpgrade": "the same on the free plan where Pro can be bought; {pro} is how many forms Pro allows"
+    },
+    "errors": {
+      "signedOut": "You need to sign in to share a form.",
+      "closed": "Forms on the web aren't open to your account yet.",
+      "blocked": "Forms on the web are turned off for this account. Write to support@thoughtdesk.org if you think this is a mistake.",
+      "off": "Forms on the web aren't available right now. Try again later.",
+      "busy": "Another of your computers is collecting answers. Try again in a moment.",
+      "empty": "This form has no question that can be asked on the web.",
+      "bad": "This form couldn't be shared."
+    },
+    "settings": {
+      "title": "Forms on the web",
+      "@title": "heading in Settings over the list of forms put on the web",
+      "empty": "No forms are shared. Use “Share to Web” in a form view.",
+      "failed": "Couldn't load your forms."
+    }
+  }
+}

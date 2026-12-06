@@ -49,6 +49,7 @@
   import InviteSheet from './lib/components/InviteSheet.svelte';
   import AccountSheet from './lib/components/AccountSheet.svelte';
   import { account } from './lib/account.svelte';
+  import { formsWeb } from './lib/forms-web.svelte';
   import { friends } from './lib/friends.svelte';
   import { cowork } from './lib/cowork.svelte';
   import Toasts from './lib/components/Toasts.svelte';
@@ -99,6 +100,20 @@
     if (!ui.proSheet || ProSheet) return;
     void import('./lib/assistant/ui/ProSheet.svelte').then((m) => (ProSheet = m.default)).catch(ui.error);
   });
+  // The sheet that puts a page on the web is read the first time it opens.
+  let ShareWebSheet = $state.raw<Component<{ pageId: string }> | null>(null);
+  $effect(() => {
+    if (!ui.shareWebSheet || ShareWebSheet) return;
+    void import('./lib/sheets/ShareWebSheet.svelte').then((m) => (ShareWebSheet = m.default)).catch(ui.error);
+  });
+
+  // The sheet that puts a form on the web, the same way.
+  let ShareFormSheet = $state.raw<Component<{ dbId: string; viewId: string }> | null>(null);
+  $effect(() => {
+    if (!ui.shareFormSheet || ShareFormSheet) return;
+    void import('./lib/sheets/ShareFormSheet.svelte').then((m) => (ShareFormSheet = m.default)).catch(ui.error);
+  });
+
   // The sheet that brings notes in from another app is read the first time it opens.
   let ImportNotesSheet = $state.raw<Component | null>(null);
   $effect(() => {
@@ -343,6 +358,7 @@
         friends.init();
         cowork.init();
         initSync();
+        formsWeb.start();
         void cards.load();
         void warnIfFolderMissing();
         void backupNotices();
@@ -629,6 +645,8 @@
 {#if ui.liveSheet}<LiveSheet pageId={ui.liveSheet} />{/if}
 {#if ui.inviteSheet}<InviteSheet pageId={ui.inviteSheet} />{/if}
 {#if ui.accountSheet}<AccountSheet />{/if}
+{#if ui.shareWebSheet && ShareWebSheet}<ShareWebSheet pageId={ui.shareWebSheet} />{/if}
+{#if ui.shareFormSheet && ShareFormSheet}<ShareFormSheet dbId={ui.shareFormSheet.dbId} viewId={ui.shareFormSheet.viewId} />{/if}
 {#if ui.proSheet && ProSheet}<ProSheet />{/if}
 {#if ui.importNotes !== false && ImportNotesSheet}<ImportNotesSheet />{/if}
 {#if ui.newDatabase}<NewDatabaseSheet parentId={ui.newDatabase.parentId} onCreated={ui.newDatabase.onCreated} />{/if}

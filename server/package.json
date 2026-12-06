@@ -6,14 +6,16 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --env dev --port 8787",
-    "test-relay": "wrangler dev --env dev --port 8788 --var AUTH_MODE:test",
+    "test-relay": "wrangler dev --env dev --port 8788 --var AUTH_MODE:test --var PAGES_ORIGIN:http://pages.localhost:8788",
     "deploy": "wrangler deploy --env=\"\"",
     "check": "tsc --noEmit",
+    "icons": "node scripts/icons.mjs",
     "test": "node --experimental-strip-types --test test/*.test.ts && vitest run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",
     "jose": "^6.2.13",
+    "katex": "^0.18.10",
     "partyserver": "^0.5.10",
     "y-partyserver": "^2.2.0",
     "yjs": "^13.6.33"
