@@ -325,6 +325,7 @@
     favorites: 'settings.sidebar.show.favorites',
     courses: 'settings.sidebar.show.courses',
     databases: 'settings.sidebar.show.databases',
+    canvases: 'canvas.sidebar.show',
     tags: 'settings.sidebar.show.tags',
   } as const satisfies Record<SidebarItem, MessageKey>;
 

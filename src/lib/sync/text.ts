@@ -101,6 +101,14 @@ export function docsEqual(a: Json, b: Json, schema: Schema): boolean | null {
 export function textOf(node: Json): string {
   if (node.text) return node.text;
   const inner = (node.content ?? []).map(textOf);
+  // A canvas's item (canvas/nodes.ts): its blocks a line each, a link's or embed's title and
+  // address ("youtube": an embed saved before every site could be shown), a picture's or video's description.
+  if (node.type === 'canvasItem') {
+    const a = node.attrs ?? {};
+    const words = a.kind === 'link' || a.kind === 'embed' || a.kind === 'youtube' ? [a.title, a.url] : a.kind === 'image' || a.kind === 'video' ? [a.title] : [];
+    return [...words.filter((w): w is string => typeof w === 'string' && !!w), ...inner.filter(Boolean)].join('\n');
+  }
+  if (node.type === 'canvasEdge') return typeof node.attrs?.label === 'string' ? node.attrs.label : '';
   return node.type === 'doc' || node.type?.endsWith('List') || node.type === 'listItem' || node.type === 'taskItem' ? inner.join('\n') : inner.join('');
 }
 

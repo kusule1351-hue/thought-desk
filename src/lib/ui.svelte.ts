@@ -4,6 +4,7 @@ import { t } from './i18n';
 import type { AssignmentPatch, EventPatch, FileMeta, TrashTable } from './types';
 import type { IcsItem } from './ics';
 import type { Card } from './types';
+import { pressedToClose, triggerOf } from './trigger';
 
 export type MenuItem =
   | {
@@ -27,6 +28,8 @@ export interface MenuState {
   /** Align the menu's right edge to x instead of its left edge. */
   alignRight?: boolean;
   onClose?: () => void;
+  /** The button that opened it: pressing it again closes the menu (trigger.ts). */
+  trigger?: Element | null;
 }
 
 export interface IconPickerState {
@@ -170,7 +173,15 @@ class UI {
     this.menu = state;
   }
 
+  /**
+   * A menu under a button. The button is a toggle: used again (a click, Enter or
+   * Space) while its menu is open, it closes the menu instead of opening it again.
+   */
   openMenuAt(anchor: Element, items: MenuItem[], opts: { alignRight?: boolean; onClose?: () => void } = {}) {
+    const trigger = triggerOf(anchor);
+    // The press that's opening it again just closed it (Menu.svelte), or it's open: close.
+    if (pressedToClose(trigger)) return;
+    if (trigger && this.menu?.trigger === trigger) return this.closeMenu();
     const r = anchor.getBoundingClientRect();
     this.openMenu({
       x: opts.alignRight ? r.right : r.left,
@@ -178,6 +189,7 @@ class UI {
       items,
       alignRight: opts.alignRight,
       onClose: opts.onClose,
+      trigger,
     });
   }
 

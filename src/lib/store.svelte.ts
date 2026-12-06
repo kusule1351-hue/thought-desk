@@ -3,6 +3,7 @@
 import { untrack } from 'svelte';
 import { api } from './api';
 import { assistantAvailable } from './assistant/flag';
+import { canvasAvailable } from './canvas-flag';
 import { t } from './i18n';
 import { prefs } from './prefs.svelte';
 import { ui } from './ui.svelte';
@@ -263,6 +264,7 @@ class Store {
   /** The line icon of a page without one of its own: a page with pages under it shows a branch. */
   defaultIcon(p: { id: string; kind?: string } | undefined): string {
     if (p?.kind === 'database') return 'database';
+    if (p?.kind === 'canvas' && canvasAvailable()) return 'canvas';
     return p && this.hasChildren(p.id) ? 'page-tree' : 'page';
   }
 
@@ -501,10 +503,10 @@ class Store {
 
   async create(
     parentId: string | null = null,
-    opts: { index?: number; open?: boolean; title?: string; icon?: string; content?: unknown[] } = {},
+    opts: { index?: number; open?: boolean; title?: string; icon?: string; content?: unknown[]; kind?: 'canvas' } = {},
   ) {
     try {
-      const meta = await api.createPage(parentId, opts.index ?? null, opts.title ?? '', opts.icon ?? '');
+      const meta = await api.createPage(parentId, opts.index ?? null, opts.title ?? '', opts.icon ?? '', opts.kind ?? '');
       // Starter blocks (a flashcard deck, lecture notes…).
       if (opts.content?.length) await api.updatePage(meta.id, { content: JSON.stringify({ type: 'doc', content: opts.content }) });
       await this.refresh();

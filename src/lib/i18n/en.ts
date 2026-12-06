@@ -24,6 +24,7 @@ import dbAuto from '../../locales/en/dbAuto.json';
 import assistant from '../../locales/en/assistant.json';
 import assistantTools from '../../locales/en/assistantTools.json';
 import publish from '../../locales/en/publish.json';
+import canvas from '../../locales/en/canvas.json';
 
-export const en = { common, app, shell, settings, onboarding, pages, editor, blocks, planner, sheets, library, social, database, dbTable, dbViews, dbEdit, dbAuto, assistant, assistantTools, publish };
+export const en = { common, app, shell, settings, onboarding, pages, editor, blocks, planner, sheets, library, social, database, dbTable, dbViews, dbEdit, dbAuto, assistant, assistantTools, publish, canvas };
 export type Messages = typeof en;

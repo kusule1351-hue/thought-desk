@@ -10,6 +10,7 @@ import { databases } from '../databases.svelte';
 import { insertFiles, insertImage, pickImageFile } from './images';
 import { rank, suggestionRenderer, type MenuEntry } from './suggestion.svelte';
 import { iconText } from '../page-icon';
+import { canvasAvailable } from '../canvas-flag';
 import { searchText, t } from '../i18n';
 import { fmt } from '../i18n/format';
 
@@ -262,6 +263,27 @@ const ITEMS: (MenuEntry & { group: SlashGroup })[] = [
       });
     },
   },
+  // A canvas inside this page, linked from where "/" was typed (only in builds with canvases).
+  ...(canvasAvailable()
+    ? [
+        {
+          id: 'canvas',
+          group: 'pages' as const,
+          title: t('canvas.slash.title'),
+          description: t('canvas.slash.description'),
+          icon: 'canvas',
+          keywords: searchText('canvas.slash.title', 'canvas.slash.keywords'),
+          run: (e: Editor, r: Range) => {
+            clear(e, r).run();
+            void store.create(store.currentId, { open: false, kind: 'canvas' }).then((meta) => {
+              if (!meta || e.isDestroyed) return;
+              e.chain().focus().insertContent({ type: 'pageLink', attrs: { id: meta.id } }).run();
+              store.open(meta.id);
+            });
+          },
+        },
+      ]
+    : []),
   {
     id: 'database',
     group: 'pages',

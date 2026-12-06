@@ -6,6 +6,7 @@
   import { prefs } from '../prefs.svelte';
   import { shownInSidebar, sidebarItemMenu } from '../sidebar-items';
   import { assistantAvailable } from '../assistant/flag';
+  import { canvasAvailable } from '../canvas-flag';
   import { assistantName, face } from '../assistant/face.svelte';
   import Face from '../assistant/ui/Face.svelte';
   import { tabs } from '../tabs.svelte';
@@ -140,6 +141,21 @@
     if (anchor) ui.openMenuAt(anchor, items, { onClose });
     else ui.openMenu({ x: e.clientX, y: e.clientY, items, onClose });
   }
+
+  /** Live canvases, in the order they were made; worked out when pages come, go or move, not as titles are typed. */
+  const canvasIds = $derived(
+    canvasAvailable()
+      ? [...store.placed.values()]
+          .filter((p) => p.kind === 'canvas' && !p.deletedAt)
+          .sort((a, b) => a.createdAt - b.createdAt)
+          .map((p) => p.id)
+      : [],
+  );
+  const canvases = $derived.by(() => {
+    const byId = store.byId;
+    return canvasIds.flatMap((id) => byId.get(id) ?? []);
+  });
+  const newCanvas = () => void store.create(null, { kind: 'canvas' });
 
   async function addCourse() {
     const c = await planner.promptCourse();
@@ -337,6 +353,33 @@
               </button>
             {/each}
           </div>
+        {/if}
+      </section>
+    {/if}
+
+    {#if canvasAvailable() && store.loaded && shownInSidebar('canvases')}
+      <!-- Canvases are pages (they stay in the tree below too); this lists them all in one place, like Favorites. -->
+      <section class="canvases">
+        <div class="section-head">
+          <button class="section-title" onclick={() => toggleSection('canvases')} oncontextmenu={(e) => sidebarItemMenu(e, 'canvases')} aria-expanded={!prefs.sections.canvases}>
+            {t('canvas.sidebar.title')}
+            <span class="caret" class:closed={prefs.sections.canvases}><Icon name="chevron-down" size={11} stroke={2.4} /></span>
+          </button>
+          <button class="section-add" onclick={newCanvas} data-tip={t('canvas.new')} data-tip-key={shortcuts.label('newCanvas')} aria-label={t('canvas.new')}><Icon name="plus" size={14} stroke={2} /></button>
+        </div>
+        {#if !prefs.sections.canvases}
+          {#if canvases.length}
+            <div role="tree" aria-label={t('canvas.sidebar.title')}>
+              {#each canvases as p (p.id)}
+                <TreeItem page={p} favorite />
+              {/each}
+            </div>
+          {:else}
+            <button class="row-btn muted" onclick={newCanvas}>
+              <span class="lead"><Icon name="plus" /></span>
+              <span class="label">{t('canvas.sidebar.add')}</span>
+            </button>
+          {/if}
         {/if}
       </section>
     {/if}
@@ -566,12 +609,30 @@
       background-color var(--dur-fast) var(--ease),
       color var(--dur-fast) var(--ease);
   }
-  .section-head:hover .section-add {
+  /* Shown on hover, and whenever the keyboard is in its header (Tab always reaches it). */
+  .section-head:hover .section-add,
+  .section-head:has(:focus-visible) .section-add {
     opacity: 1;
   }
   .section-add:hover {
     background: var(--fill-2);
     color: var(--text);
+  }
+  /* Touch: nothing hovers, so it always shows, with a 44px target around its small face. */
+  @media (pointer: coarse) {
+    .section-add {
+      position: relative;
+      opacity: 1;
+    }
+    .section-add::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%, -50%);
+    }
   }
 
   /* Navigation rows share the tree rows' metrics: a 30px row

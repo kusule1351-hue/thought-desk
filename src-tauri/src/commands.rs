@@ -45,12 +45,14 @@ pub fn create_page(
     index: Option<usize>,
     title: Option<String>,
     icon: Option<String>,
+    kind: Option<String>,
 ) -> Result<PageMeta> {
-    db.create_page(
+    db.create_page_of(
         parent_id.as_deref(),
         index,
         title.as_deref().unwrap_or(""),
         icon.as_deref().unwrap_or(""),
+        kind.as_deref().unwrap_or(""),
     )
 }
 
@@ -403,7 +405,7 @@ pub fn export_document(app: AppHandle, request: tauri::ipc::Request<'_>) -> Resu
         request.headers().get(key).and_then(|v| v.to_str().ok()).map(percent_decode).unwrap_or_default()
     };
     let ext = header("x-ext");
-    if !matches!(ext.as_str(), "docx" | "md" | "html" | "csv") {
+    if !matches!(ext.as_str(), "docx" | "md" | "html" | "csv" | "png" | "canvas") {
         return Err(Error("Unsupported export format".into()));
     }
     let dir = app.path().download_dir()?;

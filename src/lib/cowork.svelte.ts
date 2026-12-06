@@ -572,6 +572,8 @@ class Cowork {
     const page = store.byId.get(pageId);
     if (!page || page.deletedAt) throw new Error(t('social.session.errors.pageGone'));
     if (page.kind === 'database') throw new Error(t('social.session.errors.database'));
+    // Writing together works through the page editor; a canvas has none.
+    if (page.kind === 'canvas') throw new Error(t('canvas.cantWriteTogether'));
     if (page.sharedRoom) throw new Error(t('social.session.errors.thisPageLive'));
     if (Object.values(prefs.coworkPages).includes(pageId)) throw new Error(t('social.session.errors.alreadyInvited'));
     const row = await (await cloud()).createSession({ kind: 'invite', friendId: friend.profile.id, title: page.title || t('common.untitled') });
@@ -595,6 +597,7 @@ class Cowork {
   async share(row: LiveSession, pageId: string) {
     const page = store.byId.get(pageId);
     if (!page) throw new Error(t('social.session.errors.pageGone'));
+    if (page.kind === 'canvas') throw new Error(t('canvas.cantWriteTogether'));
     if (page.sharedRoom) throw new Error(t('social.session.errors.thatPageLive'));
     prefs.coworkPages = { ...prefs.coworkPages, [row.id]: pageId };
     await (await cloud()).respondSession(row.id, true, page.title || t('common.untitled'));

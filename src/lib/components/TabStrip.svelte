@@ -13,6 +13,8 @@
     live?: boolean;
     /** The page it shows: dragged off the row, it can go to the other pane. */
     pageId?: string;
+    /** It shows a canvas: the active tab takes the board's colour. */
+    canvas?: boolean;
   }
 </script>
 
@@ -303,6 +305,7 @@
         class:dragging
         class:off={dragging && tabDrag.off}
         data-tab={tab.id}
+        style:--tab-active-bg={tab.canvas ? 'var(--canvas-bg)' : undefined}
         role="tab"
         tabindex="0"
         aria-selected={active}

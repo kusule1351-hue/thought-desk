@@ -215,6 +215,8 @@ function read(): Stored {
       if (!('textSize' in parsed)) stored.textSize = parsed.smallText ? 'small' : 'default';
       if (!['small', 'default', 'large', 'xlarge'].includes(stored.textSize)) stored.textSize = 'default';
       delete (stored as { smallText?: boolean }).smallText;
+      // A "Show Canvas" switch existed in canvas test builds; the build flag alone decides now.
+      delete (stored as { canvasOn?: boolean }).canvasOn;
       if (typeof stored.zoom !== 'number' || !(stored.zoom >= 0.5 && stored.zoom <= 3)) stored.zoom = 1;
       return stored;
     }

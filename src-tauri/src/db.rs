@@ -767,6 +767,8 @@ impl Db {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// A plain page; the tests' shorthand for `create_page_of(…, "")`.
+    #[cfg(test)]
     pub fn create_page(
         &self,
         parent_id: Option<&str>,
@@ -774,6 +776,22 @@ impl Db {
         title: &str,
         icon: &str,
     ) -> Result<PageMeta> {
+        self.create_page_of(parent_id, index, title, icon, "")
+    }
+
+    /// Makes a page of a kind: "" (a page) or "canvas" (a board, see docs/canvas.md).
+    /// Databases are made with `create_database`, never here.
+    pub fn create_page_of(
+        &self,
+        parent_id: Option<&str>,
+        index: Option<usize>,
+        title: &str,
+        icon: &str,
+        kind: &str,
+    ) -> Result<PageMeta> {
+        if !matches!(kind, "" | "canvas") {
+            return err("Unknown kind of page");
+        }
         let mut conn = self.conn();
         let tx = conn.transaction()?;
         if let Some(pid) = parent_id {
@@ -788,6 +806,9 @@ impl Db {
             }
         }
         let id = insert_page(&tx, parent_id, title, icon, "", "")?;
+        if !kind.is_empty() {
+            tx.execute("UPDATE pages SET kind = ?1 WHERE id = ?2", params![kind, id])?;
+        }
         place(&tx, &id, parent_id, index)?;
         let meta = meta_by_id(&tx, &id)?;
         tx.commit()?;
@@ -1574,6 +1595,19 @@ mod tests {
         let mut want = vec![(a.id, "one".to_string()), (b.id, "two".to_string())];
         want.sort();
         assert_eq!(got, want);
+    }
+
+    #[test]
+    fn creates_a_canvas_and_refuses_other_kinds() {
+        let db = temp_db();
+        let board = db.create_page_of(None, None, "Board", "", "canvas").unwrap();
+        assert_eq!(board.kind, "canvas");
+        // A page inside a canvas is an ordinary page, and copies keep the kind.
+        let inside = db.create_page(Some(&board.id), None, "Inside", "").unwrap();
+        assert_eq!(inside.kind, "");
+        assert_eq!(db.duplicate_page(&board.id).unwrap().kind, "canvas");
+        assert!(db.create_page_of(None, None, "X", "", "database").is_err(), "databases are made with create_database");
+        assert!(db.create_page_of(None, None, "X", "", "whatever").is_err());
     }
 
     #[test]

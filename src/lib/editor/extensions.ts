@@ -25,6 +25,7 @@ import { ColorHighlight, TextColor } from './text-color';
 import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import { RemoteGlow } from './remote-glow';
+import { CanvasEdgeNode, CanvasItemNode } from '../canvas/nodes';
 import type { Doc as YDoc } from 'yjs';
 import { normalizeFileUrl, storedName } from '../api';
 import { ui } from '../ui.svelte';
@@ -309,5 +310,8 @@ export function buildExtensions(handle: BlockHandleOptions, collab?: CollabSetup
     Shortcuts,
     BlockHandle.configure(handle),
     FloatSafe,
+    // A canvas's items and connectors (canvas/nodes.ts): in the schema so sync and search read a canvas like a page.
+    CanvasItemNode,
+    CanvasEdgeNode,
   ];
 }

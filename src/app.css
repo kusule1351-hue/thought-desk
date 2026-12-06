@@ -496,6 +496,55 @@
   --check: var(--check-black);
 }
 
+/* Canvas (lib/canvas, docs/canvas.md). Light: the board is recessed so white
+   cards rise; dark: the page colour, cards lift to the elevated gray. Dots are
+   decoration and stay quiet. --sel-ink draws selection, guides and the
+   canvas's focus ring: the accent, except light accents that would miss 3:1
+   on the light board, which fall back to the text colour. */
+:root {
+  --canvas-bg: var(--bg-grouped);
+  --canvas-dot: color-mix(in srgb, var(--text) 26%, transparent);
+  --shadow-card: 0 0 0 0.5px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px -3px rgba(0, 0, 0, 0.09);
+  --sel-ink: var(--accent);
+  /* Sticky notes: six muted colours, one lightness and chroma across hues
+     (OKLCH). A note stores the colour's name, so it re-tints with the theme. */
+  --st-l: 0.915;
+  --st-c: 0.036;
+  --st-text-l: 0.26;
+  --st-text-c: 0.03;
+}
+:root[data-theme='dark'] {
+  --canvas-bg: var(--bg);
+  --canvas-dot: color-mix(in srgb, var(--text) 22%, transparent);
+  --shadow-card: 0 0 0 0.5px var(--hairline), 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px -4px rgba(0, 0, 0, 0.5);
+  --st-l: 0.34;
+  --st-c: 0.028;
+  --st-text-l: 0.945;
+  --st-text-c: 0.012;
+}
+:root:not([data-theme='dark'])[data-accent='orange'],
+:root:not([data-theme='dark'])[data-accent='yellow'],
+:root:not([data-theme='dark'])[data-accent='green'],
+:root:not([data-theme='dark'])[data-accent='teal'] {
+  --sel-ink: var(--text);
+}
+/* A note's colour: set on the note (or a swatch), the fill and text follow. */
+[data-sticky] {
+  --st-h: 92;
+  --st-fill: oklch(var(--st-l) var(--st-c) var(--st-h));
+  --st-text: oklch(var(--st-text-l) var(--st-text-c) var(--st-h));
+  --shadow-sticky: 0 0 0 0.5px color-mix(in srgb, var(--st-text) 10%, transparent), 0 1px 2px rgba(0, 0, 0, 0.08), 0 5px 14px -4px rgba(0, 0, 0, 0.14);
+}
+:root[data-theme='dark'] [data-sticky] {
+  --shadow-sticky: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+}
+[data-sticky='sand'] { --st-h: 92; }
+[data-sticky='sage'] { --st-h: 152; }
+[data-sticky='sky'] { --st-h: 235; }
+[data-sticky='lilac'] { --st-h: 300; }
+[data-sticky='blush'] { --st-h: 12; }
+[data-sticky='stone'] { --st-h: 270; --st-c: 0.005; --st-text-c: 0.005; }
+
 :root[data-font='serif'] {
   --font-page: var(--font-serif);
 }

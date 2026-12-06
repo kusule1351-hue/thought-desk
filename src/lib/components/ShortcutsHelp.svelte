@@ -6,12 +6,12 @@
    */
   import Icon from './Icon.svelte';
   import Modal from './Modal.svelte';
-  import { EDITOR_KEYS, MARKDOWN_KEYS, SHORTCUTS, SHORTCUT_GROUPS, SHORTCUT_GROUP_LABELS, comboKeys, keyName, shortcuts } from '../shortcuts.svelte';
+  import { EDITOR_KEYS, MARKDOWN_KEYS, SHORTCUTS, SHORTCUT_GROUPS, SHORTCUT_GROUP_LABELS, comboKeys, groupShown, keyName, shortcuts } from '../shortcuts.svelte';
   import { ui } from '../ui.svelte';
   import { t } from '../i18n';
   import Rich from '../i18n/Rich.svelte';
 
-  const groups = SHORTCUT_GROUPS.map((g) => ({ id: g, items: SHORTCUTS.filter((s) => s.group === g) }));
+  const groups = $derived(SHORTCUT_GROUPS.filter(groupShown).map((g) => ({ id: g, items: SHORTCUTS.filter((s) => s.group === g) })));
   const TABLE_KEYS: { label: string; keys: string[][] }[] = [
     { label: t('settings.help.tableKeys.save'), keys: [[keyName('Enter')]] },
     { label: t('settings.help.tableKeys.next'), keys: [[keyName('Tab')]] },

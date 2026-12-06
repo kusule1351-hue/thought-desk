@@ -7,14 +7,14 @@
    */
   import Icon from './Icon.svelte';
   import { prefs } from '../prefs.svelte';
-  import { EDITOR_KEYS, SHORTCUTS, SHORTCUT_GROUPS, SHORTCUT_GROUP_LABELS, comboKeys, comboLabel, comboOf, keyName, shortcuts, type ShortcutDef, type ShortcutId } from '../shortcuts.svelte';
+  import { EDITOR_KEYS, SHORTCUTS, SHORTCUT_GROUPS, SHORTCUT_GROUP_LABELS, comboKeys, comboLabel, comboOf, groupShown, keyName, shortcuts, type ShortcutDef, type ShortcutId } from '../shortcuts.svelte';
   import { t } from '../i18n';
 
   let recording = $state<ShortcutId | null>(null);
   /** A note under the row just changed (a clash, or what moved). */
   let note = $state<{ id: ShortcutId; text: string; error?: boolean } | null>(null);
 
-  const groups = SHORTCUT_GROUPS.map((g) => ({ id: g, items: SHORTCUTS.filter((s) => s.group === g) }));
+  const groups = $derived(SHORTCUT_GROUPS.filter(groupShown).map((g) => ({ id: g, items: SHORTCUTS.filter((s) => s.group === g) })));
 
   function start(id: ShortcutId) {
     recording = recording === id ? null : id;

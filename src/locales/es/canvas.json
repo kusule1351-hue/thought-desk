@@ -1,0 +1,198 @@
+{
+  "kinds": {
+    "text": "Texto",
+    "sticky": "Nota adhesiva",
+    "rect": "Rectángulo",
+    "ellipse": "Elipse",
+    "image": "Imagen",
+    "video": "Vídeo",
+    "embed": "Página web",
+    "page": "Página",
+    "database": "Base de datos",
+    "link": "Enlace"
+  },
+  "itemLabel": "{kind}: {text}",
+  "emptyItem": "vacío",
+  "placeholder": "Escribe algo…",
+  "editing": "Editando {kind}",
+  "inTrash": "“{title}” está en la papelera",
+  "pageMissing": "Esta página se eliminó",
+  "databaseMissing": "Esta base de datos se eliminó",
+  "shortcutGroup": "Lienzo",
+  "tools": {
+    "label": "Herramientas del lienzo",
+    "select": "Seleccionar",
+    "hand": "Mano",
+    "text": "Texto",
+    "sticky": "Nota adhesiva",
+    "rect": "Rectángulo",
+    "ellipse": "Elipse",
+    "connector": "Conector",
+    "image": "Imagen",
+    "video": "Vídeo",
+    "page": "Página",
+    "database": "Base de datos",
+    "link": "Enlace",
+    "embed": "Insertar"
+  },
+  "zoom": {
+    "in": "Acercar",
+    "out": "Alejar",
+    "actual": "Zoom al 100 %",
+    "fit": "Ajustar a la ventana",
+    "selection": "Zoom a la selección",
+    "label": "Zoom",
+    "menu": "Zoom {zoom}, más opciones",
+    "title": "Zoom",
+    "snap": "Ajustar a los elementos",
+    "background": "Fondo",
+    "dots": "Puntos",
+    "plain": "Liso"
+  },
+  "colors": {
+    "sand": "Arena",
+    "sage": "Salvia",
+    "sky": "Cielo",
+    "lilac": "Lila",
+    "blush": "Rubor",
+    "stone": "Piedra"
+  },
+  "pick": {
+    "page": "Añadir una página",
+    "database": "Añadir una base de datos",
+    "findPage": "Buscar una página",
+    "findDatabase": "Buscar una base de datos",
+    "noPages": "No se encontraron páginas",
+    "noDatabases": "No se encontraron bases de datos"
+  },
+  "link": {
+    "title": "Enlace",
+    "address": "Dirección web",
+    "name": "Título (opcional)",
+    "place": "Añadir enlace"
+  },
+  "onlyMedia": "Aquí solo se pueden añadir imágenes y vídeos.",
+  "video": {
+    "file": "Archivo de vídeo…",
+    "web": "Enlace de vídeo…",
+    "cantPlay": "Este vídeo no se puede reproducir aquí."
+  },
+  "embed": {
+    "title": "Insertar",
+    "address": "Dirección web",
+    "place": "Insertar",
+    "notEmbeddable": "Solo se pueden mostrar en una tarjeta direcciones https de la web pública.",
+    "videoTitle": "Enlace de vídeo",
+    "videoAddress": "Dirección de YouTube, Vimeo o Loom",
+    "notVideo": "No es la dirección de un vídeo de YouTube, Vimeo o Loom.",
+    "placeVideo": "Añadir vídeo",
+    "load": "Cargar",
+    "play": "Reproducir",
+    "loadNamed": "Cargar {title}",
+    "playNamed": "Reproducir {title}",
+    "clickToLoad": "Haz clic para cargar",
+    "clickToPlay": "Haz clic para reproducir",
+    "loading": "Cargando…",
+    "reload": "Volver a cargar",
+    "openBrowser": "Abrir en el navegador",
+    "refused": "{host} no permite mostrarse dentro de otras apps.",
+    "slow": "{host} no ha cargado a tiempo.",
+    "invalid": "Esta dirección no se puede mostrar dentro de una tarjeta.",
+    "showAsLink": "Mostrar como enlace",
+    "showAsEmbed": "Mostrar insertado",
+    "stillFile": "{name} (miniatura)"
+  },
+  "describe": {
+    "title": "Describir imagen",
+    "message": "Los lectores de pantalla leen en voz alta la descripción, que también se muestra bajo la imagen.",
+    "placeholder": "Qué muestra la imagen"
+  },
+  "describeVideo": {
+    "title": "Describir vídeo",
+    "message": "Los lectores de pantalla leen en voz alta la descripción, que también se muestra bajo el vídeo.",
+    "placeholder": "Qué muestra el vídeo"
+  },
+  "deleted": {
+    "one": "Se eliminó {count} elemento",
+    "other": "Se eliminaron {count} elementos"
+  },
+  "deletedConnector": "Se eliminó un conector",
+  "connected": "{from} conectado con {to}",
+  "connecting": "Conectando desde {item}. Ve hasta un destino y pulsa Intro. Escape cancela.",
+  "connectTarget": "Destino: {item}",
+  "connectCancelled": "Conexión cancelada",
+  "menu": {
+    "edit": "Editar",
+    "openSide": "Abrir al lado",
+    "front": "Traer al frente",
+    "back": "Enviar al fondo",
+    "editLabel": "Editar etiqueta",
+    "addLabel": "Añadir etiqueta",
+    "arrows": "Flechas",
+    "arrowNone": "Sin puntas de flecha",
+    "arrowEnd": "Flecha al final",
+    "arrowBoth": "Flechas en ambos extremos",
+    "reverse": "Invertir dirección",
+    "addText": "Añadir texto aquí",
+    "addSticky": "Añadir nota adhesiva aquí",
+    "paste": "Pegar",
+    "selectAll": "Seleccionar todo"
+  },
+  "ctx": {
+    "label": "Acciones del elemento",
+    "duplicate": "Duplicar",
+    "connect": "Conectar",
+    "delete": "Eliminar",
+    "describe": "Describir",
+    "editLink": "Editar enlace"
+  },
+  "label": "Lienzo: {title}",
+  "roleDescription": "lienzo",
+  "connectors": "Conectores",
+  "connector": "Conector de {from} a {to}",
+  "connectorLabelled": "Conector de {from} a {to}: {label}",
+  "labelField": "Etiqueta del conector",
+  "empty": {
+    "title": "Un lienzo en blanco",
+    "body": "Pon notas, páginas e imágenes una al lado de otra y dibuja flechas entre las ideas que van juntas.",
+    "addNote": "Añadir una nota",
+    "addPage": "Añadir una página",
+    "hint": "Haz doble clic en cualquier sitio para escribir. Arrastra imágenes, enlaces o páginas."
+  },
+  "unavailable": "Los lienzos no están disponibles en esta versión. Este se conserva y se abre en una versión que los tenga.",
+  "new": "Nuevo lienzo",
+  "command": "Nuevo lienzo",
+  "commandWords": "tablero pizarra diagrama mapa mental boceto dibujo",
+  "newNamed": "Nuevo lienzo “{query}”",
+  "kind": "Lienzo",
+  "sidebar": {
+    "title": "Lienzos",
+    "add": "Añadir un lienzo",
+    "show": "Mostrar Lienzos en la barra lateral",
+    "hidden": "Lienzos está oculto. Ajustes → Barra lateral lo muestra de nuevo."
+  },
+  "slash": {
+    "title": "Lienzo",
+    "description": "Un tablero para notas, páginas y flechas, dentro de esta página",
+    "keywords": "tablero pizarra diagrama mapa mental"
+  },
+  "addInside": "Añadir lienzo dentro",
+  "io": {
+    "exportPng": "Exportar como PNG",
+    "exportSelection": {
+      "=1": "Exportar selección como PNG",
+      "one": "Exportar {count} seleccionado como PNG",
+      "other": "Exportar {count} seleccionados como PNG"
+    },
+    "exportCanvas": "Exportar como JSON Canvas",
+    "importCanvas": "Importar JSON Canvas…",
+    "info": "Creado {date}",
+    "notCanvas": "“{name}” no es un archivo JSON Canvas.",
+    "nothing": "“{name}” no tiene nada que añadir.",
+    "imported": {
+      "one": "Se añadió {count} elemento",
+      "other": "Se añadieron {count} elementos"
+    }
+  },
+  "cantWriteTogether": "Los lienzos todavía no se pueden compartir para escribir juntos."
+}

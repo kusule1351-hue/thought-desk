@@ -51,8 +51,9 @@ export interface ImportFolder {
 export const api = {
   listPages: () => invoke<PageMeta[]>('list_pages'),
   getPage: (id: string) => invoke<Page>('get_page', { id }),
-  createPage: (parentId: string | null, index: number | null = null, title = '', icon = '') =>
-    invoke<PageMeta>('create_page', { parentId, index, title, icon }),
+  /** `kind`: '' for a page, 'canvas' for a board (docs/canvas.md). */
+  createPage: (parentId: string | null, index: number | null = null, title = '', icon = '', kind: '' | 'canvas' = '') =>
+    invoke<PageMeta>('create_page', kind ? { parentId, index, title, icon, kind } : { parentId, index, title, icon }),
   updatePage: (id: string, patch: PagePatch) => invoke<number>('update_page', { id, patch }),
   movePage: (id: string, parentId: string | null, index: number) =>
     invoke<void>('move_page', { id, parentId, index }),
@@ -167,7 +168,7 @@ export const api = {
   forgetReview: (pageId: string, cardId: string) => invoke<void>('forget_review', { pageId, cardId }),
   resetReviews: (pageId: string) => invoke<void>('reset_reviews', { pageId }),
   /** Saves an exported document to Downloads; returns its path. */
-  exportDocument: (name: string, ext: 'docx' | 'md' | 'html' | 'csv', bytes: Uint8Array) =>
+  exportDocument: (name: string, ext: 'docx' | 'md' | 'html' | 'csv' | 'png' | 'canvas', bytes: Uint8Array) =>
     invoke<string>('export_document', bytes, {
       headers: { 'x-name': encodeURIComponent(name), 'x-ext': ext },
     }),
@@ -175,6 +176,13 @@ export const api = {
   exportPdf: (title: string) => invoke<string>('export_pdf', { title }),
   /** Frees graphics memory right away (after closing something heavy to draw). */
   trimMemory: () => invoke<void>('trim_memory'),
+  /**
+   * Whether a web page may be shown in a canvas card (embed.rs): one request,
+   * made only after the card is clicked, for a public https address.
+   */
+  embedCheck: (url: string) => invoke<{ verdict: 'allowed' | 'blocked' | 'unknown'; reason: string }>('embed_check', { url }),
+  /** A video's still from YouTube or Vimeo (embed.rs allows only those addresses): its bytes. */
+  thumbnailFetch: (url: string) => invoke<ArrayBuffer>('thumbnail_fetch', { url }),
   /** `accelerator` like "CmdOrCtrl+Shift+Space". */
   setCaptureShortcut: (enabled: boolean, accelerator: string) => invoke<void>('set_capture_shortcut', { enabled, accelerator }),
 
