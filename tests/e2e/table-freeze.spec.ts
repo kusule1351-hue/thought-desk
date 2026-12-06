@@ -3,7 +3,7 @@
 // rectangles, not class names alone, so a strip that paints but does not line
 // up with its header, cells and summary fails.
 import type { Page } from '@playwright/test';
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -83,6 +83,7 @@ async function seed(page: Page) {
 }
 
 async function openDatabase(page: Page) {
+  await sidebarList(page, 'Databases');
   await page.locator('.sidebar .db-row .nav-main', { hasText: 'Synthetic probe' }).first().click();
   await expect(page.locator('.table .grid')).toBeVisible();
   await page.waitForTimeout(250);
@@ -114,6 +115,7 @@ async function seedBare(page: Page, opts: { title: string; rows: number; props?:
   await page.reload();
   await page.locator('.sidebar').waitFor();
   await page.waitForTimeout(500);
+  await sidebarList(page, 'Databases');
   await page.locator('.sidebar .db-row .nav-main', { hasText: title }).first().click();
   await expect(page.locator('.table .grid')).toBeVisible();
   await page.waitForTimeout(300);
@@ -385,6 +387,7 @@ async function seedSized(page: Page, opts: { title: string; widths: Record<strin
   await page.reload();
   await page.locator('.sidebar').waitFor();
   await page.waitForTimeout(400);
+  await sidebarList(page, 'Databases');
   await page.locator('.sidebar .db-row .nav-main', { hasText: opts.title }).first().click();
   await expect(page.locator('.table .grid')).toBeVisible();
   await page.waitForTimeout(300);
@@ -423,6 +426,7 @@ test('a prefix that just fits keeps one pixel of the next real column, with no 1
   await page.reload();
   await page.locator('.sidebar').waitFor();
   await page.waitForTimeout(400);
+  await sidebarList(page, 'Databases');
   await page.locator('.sidebar .db-row .nav-main', { hasText: 'Sliver probe' }).first().click();
   await expect(page.locator('.table .grid')).toBeVisible();
   await page.waitForTimeout(300);

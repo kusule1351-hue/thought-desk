@@ -3,7 +3,8 @@
   import PageIcon from './PageIcon.svelte';
   import Icon from './Icon.svelte';
   import TreeItem, { drag, pageDragImage } from './TreeItem.svelte';
-  import { prefs } from '../prefs.svelte';
+  import Segmented from '../ui/Segmented.svelte';
+  import { prefs, type SidebarList } from '../prefs.svelte';
   import { shownInSidebar, sidebarItemMenu } from '../sidebar-items';
   import { assistantAvailable } from '../assistant/flag';
   import { canvasAvailable } from '../canvas-flag';
@@ -16,13 +17,11 @@
   import { tags } from '../tags.svelte';
   import { planner } from '../planner.svelte';
   import { library } from '../library.svelte';
-  import { cards } from '../cards.svelte';
   import { databases } from '../databases.svelte';
   import { pageMenuItems } from '../page-actions';
   import { itemsByDay } from '../calendar.svelte';
   import { clock } from '../clock.svelte';
   import { dueState } from '../dates';
-  import { colorVar } from '../colors';
   import { comboKeys, shortcuts, type ShortcutId } from '../shortcuts.svelte';
   import { Progressive, sliceKeeping } from '../progressive.svelte';
   import { ui } from '../ui.svelte';
@@ -85,48 +84,44 @@
     return d ? d.allDay.length + d.timed.length : 0;
   });
 
-  /** The assistant's row sits right after Home, and exists only while the assistant does. Its label is its name and its icon its face (`face`), not an icon from the set. */
+  /**
+   * The places at the top. The assistant's row sits right after Home, and exists only while the assistant does.
+   * Its label is its name and its icon its face (`face`), not an icon from the set. The Study Hub holds Assignments,
+   * Flashcards and Courses; it opens on its last tab, and stays marked inside a course's own page too.
+   */
   const nav = $derived.by(() => {
     const rows: { view: AppView; label: string; icon: string; face?: boolean; key?: ShortcutId }[] = [
       { view: 'home', label: t('common.views.home'), icon: 'home', key: 'goHome' },
       ...(assistantAvailable() && prefs.assistantShown ? [{ view: 'assistant' as const, label: assistantName(), icon: 'callout', face: true }] : []),
-      { view: 'assignments', label: t('common.views.assignments'), icon: 'assignment', key: 'goAssignments' },
+      { view: 'study', label: t('common.views.studyHub'), icon: 'graduation-cap' },
       { view: 'calendar', label: t('common.views.calendar'), icon: 'calendar', key: 'goCalendar' },
       { view: 'files', label: t('common.views.files'), icon: 'files', key: 'goFiles' },
-      { view: 'cards', label: t('common.views.flashcards'), icon: 'cards', key: 'goCards' },
       { view: 'friends', label: t('common.views.friends'), icon: 'users', key: 'goFriends' },
-      { view: 'galaxy', label: t('common.views.galaxy'), icon: 'galaxy', key: 'goGalaxy' },
     ];
     return rows;
   });
   const shownNav = $derived(nav.filter((n) => shownInSidebar(n.view)));
+  const isHere = (view: AppView) => store.view === view || (view === 'study' && store.view === 'course');
   const searchKeys = $derived(shortcuts.combos('search')[0] ? comboKeys(shortcuts.combos('search')[0]).join(' ') : '');
   /** Friend requests and invites to write together, waiting for an answer. */
   const waiting = $derived(friends.incoming.length + cowork.incoming.length);
   const counts = $derived<Record<string, number>>({
-    assignments: planner.dueSoon.length,
+    study: planner.dueSoon.length,
     calendar: todayEvents,
     files: library.live.length,
-    cards: cards.dueCount,
     friends: waiting,
   });
   const countTips = $derived<Record<string, string>>({
-    assignments: t(overdue ? 'shell.sidebar.dueSoonOverdue' : 'shell.sidebar.dueSoon', { count: planner.dueSoon.length }),
+    study: t(overdue ? 'shell.sidebar.dueSoonOverdue' : 'shell.sidebar.dueSoon', { count: planner.dueSoon.length }),
     calendar: t('shell.sidebar.eventsToday', { count: todayEvents }),
     files: t('shell.sidebar.fileCount', { count: library.live.length }),
-    cards: t('shell.sidebar.cardsToStudy', { count: cards.dueCount }),
     friends: t('shell.sidebar.waiting', { count: waiting }),
   });
   /** A count at the end of a row: the locale's digits, no thousands separator (there's little room). */
   const badge = (n: number) => fmt.number(n, { useGrouping: false });
 
-
-  /** Open assignments per course. */
-  const courseOpen = $derived.by(() => {
-    const map = new Map<string, number>();
-    for (const a of planner.live) if (a.courseId && a.status !== 'done') map.set(a.courseId, (map.get(a.courseId) ?? 0) + 1);
-    return map;
-  });
+  /** A place in a new tab, without leaving this one (Ctrl+click or a middle click). The Study Hub opens on its last tab. */
+  const openInTab = (view: AppView) => tabs.open({ view, id: view === 'study' ? prefs.studyTab : null }, { focus: false });
 
   /** The database open, or the one whose row is open. */
   const openDb = $derived(store.current?.kind === 'database' ? store.current.id : databases.dbOf(store.currentId));
@@ -155,46 +150,27 @@
     const byId = store.byId;
     return canvasIds.flatMap((id) => byId.get(id) ?? []);
   });
+  /** Makes a canvas and opens it, as Ctrl+Shift+N does. */
   const newCanvas = () => void store.create(null, { kind: 'canvas' });
-
-  async function addCourse() {
-    const c = await planner.promptCourse();
-    if (c) store.openCourse(c.id);
+  /** The New Database sheet, where every way of making one starts (empty, a template or a spreadsheet); it opens what it makes. */
+  function newDatabase() {
+    ui.newDatabase = { parentId: null };
   }
 
-  // Courses go in any order: dragged, or moved with their menu (which a keyboard reaches too).
-  let courseDrag = $state<string | null>(null);
-  let courseDrop = $state<{ id: string; after: boolean } | null>(null);
-
-  function courseDragOver(e: DragEvent, id: string) {
-    if (!courseDrag) return;
-    e.preventDefault();
-    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    courseDrop = { id, after: e.clientY > r.top + r.height / 2 };
-  }
-
-  function courseDropped(e: DragEvent) {
-    e.preventDefault();
-    const [id, at] = [courseDrag, courseDrop];
-    courseDrag = courseDrop = null;
-    if (!id || !at || at.id === id) return;
-    const i = planner.courses.filter((c) => c.id !== id).findIndex((c) => c.id === at.id);
-    planner.moveCourse(id, i + (at.after ? 1 : 0));
-  }
-
-  function courseMenu(e: MouseEvent, id: string) {
-    e.preventDefault();
-    const i = planner.courses.findIndex((c) => c.id === id);
-    const items = [
-      { label: t('shell.sidebar.moveCourseUp'), icon: 'arrow-up', disabled: i <= 0, action: () => planner.moveCourse(id, i - 1) },
-      { label: t('shell.sidebar.moveCourseDown'), icon: 'arrow-down', disabled: i === planner.courses.length - 1, action: () => planner.moveCourse(id, i + 1) },
-    ];
-    // From the keyboard (the menu key) there's no pointer to open at.
-    if (!e.clientX && !e.clientY) ui.openMenuAt(e.currentTarget as Element, items);
-    else ui.openMenu({ x: e.clientX, y: e.clientY, items });
-  }
-
+  /**
+   * Favorites, Databases and Canvases share one place under the top rows: a
+   * switcher of separate buttons, then the chosen list (docs/sidebar-tidy.md).
+   * Each can still be hidden from the sidebar; Canvases only with the build flag.
+   */
+  const lists = $derived(
+    [
+      { value: 'favorites' as const, label: t('shell.sidebar.sections.favorites'), icon: 'star' },
+      { value: 'databases' as const, label: t('shell.sidebar.sections.databases'), icon: 'database' },
+      ...(canvasAvailable() ? [{ value: 'canvases' as const, label: t('canvas.sidebar.title'), icon: 'canvas' }] : []),
+    ].filter((l) => shownInSidebar(l.value)),
+  );
+  /** The list showing: the one chosen, or the first while that one is hidden or not in this build (the choice is kept for when it's back). */
+  const list = $derived<SidebarList | null>(lists.some((l) => l.value === prefs.sidebarList) ? prefs.sidebarList : (lists[0]?.value ?? null));
 </script>
 
 <aside class="sidebar" class:resizing style:width="{prefs.sidebarWidth}px">
@@ -220,167 +196,127 @@
     {#if searchKeys}<kbd>{searchKeys}</kbd>{/if}
   </button>
 
-  {#if shownNav.length}
-  <nav class="views" aria-label={t('shell.sidebar.views')}>
-    {#each shownNav as n (n.view)}
-      <div class="nav-row" class:active={store.view === n.view}>
-        <button class="nav-main" onclick={(e) => (e.ctrlKey || e.metaKey ? tabs.open({ view: n.view, id: null }, { focus: false }) : store.go(n.view))} onmousedown={(e) => e.button === 1 && e.preventDefault()} onauxclick={(e) => e.button === 1 && (e.preventDefault(), tabs.open({ view: n.view, id: null }, { focus: false }))} oncontextmenu={(e) => n.view !== 'assistant' && sidebarItemMenu(e, n.view)} aria-current={store.view === n.view ? 'page' : undefined} data-tip={n.label} data-tip-key={n.key ? shortcuts.label(n.key) : undefined}>
-          {#if n.face}
-            <span class="lead face-lead"><Face mood={face.mood} size={18} /></span>
-          {:else}
-            <span class="lead tinted"><Icon name={n.icon} /></span>
-          {/if}
-          <span class="label">{n.label}</span>
+  <div class="top">
+    {#if shownNav.length}
+      <nav class="views" aria-label={t('shell.sidebar.views')}>
+        {#each shownNav as n (n.view)}
+          <div class="nav-row" class:active={isHere(n.view)}>
+            <button class="nav-main" onclick={(e) => (e.ctrlKey || e.metaKey ? openInTab(n.view) : store.go(n.view))} onmousedown={(e) => e.button === 1 && e.preventDefault()} onauxclick={(e) => e.button === 1 && (e.preventDefault(), openInTab(n.view))} oncontextmenu={(e) => n.view !== 'assistant' && sidebarItemMenu(e, n.view)} aria-current={isHere(n.view) ? 'page' : undefined} data-tip={n.label} data-tip-key={n.key ? shortcuts.label(n.key) : undefined}>
+              {#if n.face}
+                <span class="lead face-lead"><Face mood={face.mood} size={18} /></span>
+              {:else}
+                <span class="lead tinted"><Icon name={n.icon} /></span>
+              {/if}
+              <span class="label">{n.label}</span>
+            </button>
+            {#if counts[n.view]}
+              <span class="count" class:alert={n.view === 'study' && overdue} class:news={n.view === 'friends'} data-tip={countTips[n.view]}>{badge(counts[n.view])}</span>
+            {/if}
+          </div>
+        {/each}
+      </nav>
+    {/if}
+    <!-- Making something new: drawn as rows of the list above (their own kind's icon), but actions, not places: never marked current, no counts. -->
+    <div class="create" role="group" aria-label={t('shell.sidebar.create')}>
+      {#if canvasAvailable()}
+        <div class="nav-row">
+          <button class="nav-main" onclick={newCanvas} data-tip={t('canvas.new')} data-tip-key={shortcuts.label('newCanvas')}>
+            <span class="lead tinted"><Icon name="canvas" /></span>
+            <span class="label">{t('canvas.new')}</span>
+          </button>
+        </div>
+      {/if}
+      <div class="nav-row">
+        <button class="nav-main" onclick={newDatabase} data-tip={t('shell.sidebar.newDatabase')}>
+          <span class="lead tinted"><Icon name="database" /></span>
+          <span class="label">{t('shell.sidebar.newDatabase')}</span>
         </button>
-        {#if counts[n.view]}
-          <span class="count" class:alert={n.view === 'assignments' && overdue} class:news={n.view === 'friends'} data-tip={countTips[n.view]}>{badge(counts[n.view])}</span>
-        {/if}
       </div>
-    {/each}
-  </nav>
-  {/if}
+    </div>
+  </div>
 
   <div class="scroll">
-    {#if store.favorites.length && shownInSidebar('favorites')}
-      <section>
-        <div class="section-head">
-          <button class="section-title" onclick={() => toggleSection('favorites')} oncontextmenu={(e) => sidebarItemMenu(e, 'favorites')} aria-expanded={!prefs.sections.favorites}>
-            {t('shell.sidebar.sections.favorites')}
-            <span class="caret" class:closed={prefs.sections.favorites}><Icon name="chevron-down" size={11} stroke={2.4} /></span>
-          </button>
+    {#if list}
+      <!-- One list at a time: the switcher's tabs choose it, and starring or making something turns it to that list (prefs.revealList). -->
+      <section class="lists">
+        <div class="switcher">
+          <Segmented
+            options={lists}
+            value={list}
+            onchange={(v) => (prefs.sidebarList = v)}
+            label={t('shell.sidebar.lists')}
+            tabs={{ id: 'sidebar-list', panel: 'sidebar-list-panel' }}
+            iconOnly="auto"
+            fill
+            plain
+            oncontext={(v, e) => sidebarItemMenu(e, v)}
+          />
         </div>
-        {#if !prefs.sections.favorites}
-          <div role="tree" aria-label={t('shell.sidebar.sections.favorites')}>
-            {#each store.favorites as p (p.id)}
-              <TreeItem page={p} favorite />
-            {/each}
-          </div>
-        {/if}
-      </section>
-    {/if}
-
-    {#if planner.loaded && shownInSidebar('courses')}
-      <section>
-        <div class="section-head">
-          <button class="section-title" onclick={() => toggleSection('courses')} oncontextmenu={(e) => sidebarItemMenu(e, 'courses')} aria-expanded={!prefs.sections.courses}>
-            {t('shell.sidebar.sections.courses')}
-            <span class="caret" class:closed={prefs.sections.courses}><Icon name="chevron-down" size={11} stroke={2.4} /></span>
-          </button>
-          <button class="section-add" onclick={addCourse} data-tip={t('shell.sidebar.newCourse')}><Icon name="plus" size={14} stroke={2} /></button>
-        </div>
-        {#if !prefs.sections.courses}
-          <div class="tag-list" role="list">
-            {#each planner.courses as c (c.id)}
-              {@const open = courseOpen.get(c.id) ?? 0}
-              <div
-                class="nav-row"
-                role="listitem"
-                class:active={store.view === 'course' && store.courseId === c.id}
-                class:dragging={courseDrag === c.id}
-                class:drop-before={courseDrop?.id === c.id && !courseDrop.after}
-                class:drop-after={courseDrop?.id === c.id && courseDrop.after}
-                ondragover={(e) => courseDragOver(e, c.id)}
-                ondrop={courseDropped}
-              >
-                <button
-                  class="nav-main"
-                  draggable="true"
-                  onclick={() => store.openCourse(c.id)}
-                  oncontextmenu={(e) => courseMenu(e, c.id)}
-                  ondragstart={(e) => {
-                    courseDrag = c.id;
-                    if (e.dataTransfer) {
-                      e.dataTransfer.effectAllowed = 'move';
-                      e.dataTransfer.setData('text/plain', c.name || t('common.untitled'));
-                    }
-                  }}
-                  ondragend={() => (courseDrag = courseDrop = null)}
-                >
-                  <span class="lead"><span class="dot" style:--dot={colorVar(c.color)}></span></span>
-                  <span class="label">{c.name || t('common.untitled')}</span>
-                </button>
-                {#if open}<span class="count" data-tip={t('shell.sidebar.openAssignments', { count: open })}>{badge(open)}</span>{/if}
+        <div class="panel" id="sidebar-list-panel" role="tabpanel" aria-labelledby="sidebar-list-{list}" data-list={list}>
+          {#if list === 'favorites'}
+            {#if store.favorites.length}
+              <div role="tree" aria-label={t('shell.sidebar.sections.favorites')}>
+                {#each store.favorites as p (p.id)}
+                  <TreeItem page={p} favorite />
+                {/each}
+              </div>
+            {:else if store.loaded}
+              <!-- Nothing to make here: starring happens on a page (its star, or its menu). -->
+              <p class="empty">
+                <span class="lead"><Icon name="star" /></span>
+                <span class="label">{t('shell.sidebar.noFavorites')}</span>
+              </p>
+            {/if}
+          {:else if list === 'databases'}
+            {#if databases.loaded}
+              <div class="tag-list">
+                {#each databases.list as d (d.id)}
+                  {@const n = databases.rowCount(d.id)}
+                  <div class="nav-row db-row" class:active={openDb === d.id} class:menu-open={dbMenuFor === d.id}>
+                    <button
+                      class="nav-main"
+                      draggable="true"
+                      onclick={() => store.open(d.id)}
+                      onpointerenter={() => void databases.ensure([d.id])}
+                      oncontextmenu={(e) => dbMenu(e, d.id)}
+                      ondragstart={(e) => {
+                        drag.id = d.id;
+                        drag.from = undefined;
+                        e.dataTransfer?.setData('text/plain', d.title || t('common.untitledDatabase'));
+                        pageDragImage(e, d);
+                      }}
+                      ondragend={() => (drag.id = null)}
+                    >
+                      <span class="lead">{#if d.icon}<span class="emoji"><PageIcon icon={d.icon} /></span>{:else}<Icon name="database" />{/if}</span>
+                      <span class="label">{d.title || t('common.untitledDatabase')}</span>
+                    </button>
+                    <button class="row-more" onclick={(e) => dbMenu(e, d.id, e.currentTarget as Element)} aria-label={t('common.actions.more')} data-tip={t('common.actions.more')}><Icon name="more" size={15} /></button>
+                    {#if n}<span class="count" data-tip={t('shell.rowCount', { count: n })}>{badge(n)}</span>{/if}
+                  </div>
+                {:else}
+                  <button class="row-btn muted" onclick={newDatabase}>
+                    <span class="lead"><Icon name="plus" /></span>
+                    <span class="label">{t('shell.sidebar.addDatabase')}</span>
+                  </button>
+                {/each}
+              </div>
+            {/if}
+          {:else if store.loaded}
+            <!-- Canvases are pages (they stay in the tree below too); this lists them all in one place, like Favorites. -->
+            {#if canvases.length}
+              <div role="tree" aria-label={t('canvas.sidebar.title')}>
+                {#each canvases as p (p.id)}
+                  <TreeItem page={p} favorite />
+                {/each}
               </div>
             {:else}
-              <button class="row-btn muted" onclick={addCourse}>
+              <button class="row-btn muted" onclick={newCanvas}>
                 <span class="lead"><Icon name="plus" /></span>
-                <span class="label">{t('shell.sidebar.addCourse')}</span>
+                <span class="label">{t('canvas.sidebar.add')}</span>
               </button>
-            {/each}
-          </div>
-        {/if}
-      </section>
-    {/if}
-
-    {#if databases.loaded && shownInSidebar('databases')}
-      <section>
-        <div class="section-head">
-          <button class="section-title" onclick={() => toggleSection('databases')} oncontextmenu={(e) => sidebarItemMenu(e, 'databases')} aria-expanded={!prefs.sections.databases}>
-            {t('shell.sidebar.sections.databases')}
-            <span class="caret" class:closed={prefs.sections.databases}><Icon name="chevron-down" size={11} stroke={2.4} /></span>
-          </button>
-          <button class="section-add" onclick={() => (ui.newDatabase = { parentId: null })} data-tip={t('shell.sidebar.newDatabase')}><Icon name="plus" size={14} stroke={2} /></button>
-        </div>
-        {#if !prefs.sections.databases}
-          <div class="tag-list">
-            {#each databases.list as d (d.id)}
-              {@const n = databases.rowCount(d.id)}
-              <div class="nav-row db-row" class:active={openDb === d.id} class:menu-open={dbMenuFor === d.id}>
-                <button
-                  class="nav-main"
-                  draggable="true"
-                  onclick={() => store.open(d.id)}
-                  onpointerenter={() => void databases.ensure([d.id])}
-                  oncontextmenu={(e) => dbMenu(e, d.id)}
-                  ondragstart={(e) => {
-                    drag.id = d.id;
-                    drag.from = undefined;
-                    e.dataTransfer?.setData('text/plain', d.title || t('common.untitledDatabase'));
-                    pageDragImage(e, d);
-                  }}
-                  ondragend={() => (drag.id = null)}
-                >
-                  <span class="lead">{#if d.icon}<span class="emoji"><PageIcon icon={d.icon} /></span>{:else}<Icon name="database" />{/if}</span>
-                  <span class="label">{d.title || t('common.untitledDatabase')}</span>
-                </button>
-                <button class="row-more" onclick={(e) => dbMenu(e, d.id, e.currentTarget as Element)} aria-label={t('common.actions.more')} data-tip={t('common.actions.more')}><Icon name="more" size={15} /></button>
-                {#if n}<span class="count" data-tip={t('shell.rowCount', { count: n })}>{badge(n)}</span>{/if}
-              </div>
-            {:else}
-              <button class="row-btn muted" onclick={() => (ui.newDatabase = { parentId: null })}>
-                <span class="lead"><Icon name="plus" /></span>
-                <span class="label">{t('shell.sidebar.addDatabase')}</span>
-              </button>
-            {/each}
-          </div>
-        {/if}
-      </section>
-    {/if}
-
-    {#if canvasAvailable() && store.loaded && shownInSidebar('canvases')}
-      <!-- Canvases are pages (they stay in the tree below too); this lists them all in one place, like Favorites. -->
-      <section class="canvases">
-        <div class="section-head">
-          <button class="section-title" onclick={() => toggleSection('canvases')} oncontextmenu={(e) => sidebarItemMenu(e, 'canvases')} aria-expanded={!prefs.sections.canvases}>
-            {t('canvas.sidebar.title')}
-            <span class="caret" class:closed={prefs.sections.canvases}><Icon name="chevron-down" size={11} stroke={2.4} /></span>
-          </button>
-          <button class="section-add" onclick={newCanvas} data-tip={t('canvas.new')} data-tip-key={shortcuts.label('newCanvas')} aria-label={t('canvas.new')}><Icon name="plus" size={14} stroke={2} /></button>
-        </div>
-        {#if !prefs.sections.canvases}
-          {#if canvases.length}
-            <div role="tree" aria-label={t('canvas.sidebar.title')}>
-              {#each canvases as p (p.id)}
-                <TreeItem page={p} favorite />
-              {/each}
-            </div>
-          {:else}
-            <button class="row-btn muted" onclick={newCanvas}>
-              <span class="lead"><Icon name="plus" /></span>
-              <span class="label">{t('canvas.sidebar.add')}</span>
-            </button>
+            {/if}
           {/if}
-        {/if}
+        </div>
       </section>
     {/if}
 
@@ -523,7 +459,8 @@
     align-items: center;
     gap: 8px;
     height: var(--h-md);
-    margin: 0 8px 16px;
+    /* 6px to the first place: close, as one list with it, yet clear of a highlighted Home. */
+    margin: 0 8px 6px;
     padding: 0 6px 0 8px;
     border-radius: var(--r-sm);
     background: var(--fill);
@@ -638,31 +575,6 @@
   /* Navigation rows share the tree rows' metrics: a 30px row
      inset 10px from the edges, a 20px icon slot, and trailing accessories
      that sit 4px from the right edge, like a tree row's actions. */
-  .nav-row.dragging {
-    opacity: 0.4;
-  }
-  /* Where a dragged course will go: a line above or below a row, as in the page tree. */
-  .nav-row.drop-before,
-  .nav-row.drop-after {
-    position: relative;
-  }
-  .nav-row.drop-before::before,
-  .nav-row.drop-after::after {
-    content: '';
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--text);
-    pointer-events: none;
-  }
-  .nav-row.drop-before::before {
-    top: -1px;
-  }
-  .nav-row.drop-after::after {
-    bottom: -1px;
-  }
   .nav-row {
     display: flex;
     align-items: center;
@@ -739,12 +651,26 @@
     color: var(--accent);
     font-weight: var(--fw-600);
   }
-  .views {
+  /* The top: one list, the places and then the rows that make something,
+     at the same 2px rhythm (two groups only for screen readers). */
+  .top {
     flex: none;
     display: flex;
     flex-direction: column;
     gap: 2px;
     margin-bottom: 16px;
+  }
+  .views,
+  .create {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* Touch: the top's rows grow to a 44px target. */
+  @media (pointer: coarse) {
+    .top .nav-row {
+      height: 44px;
+    }
   }
   .tinted {
     color: var(--tint);
@@ -757,6 +683,35 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+  }
+
+  /* Favorites, Databases, Canvases: the switcher on the rows' 8px inset,
+     then the list it shows, 6px below (as Home is below Search). */
+  .switcher {
+    margin: 0 8px 6px;
+  }
+  /* Touch: its buttons grow to a 44px target, like the top rows. */
+  @media (pointer: coarse) {
+    .switcher :global(.segmented) {
+      height: 44px;
+    }
+  }
+  /* No favorites yet: a quiet line where they'll be, drawn like a row but not one. */
+  .empty {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 8px;
+    padding: 6px 8px;
+    font-size: var(--fs-body-ui);
+    line-height: 20px;
+    color: var(--text-3);
+  }
+  .empty .lead {
+    color: var(--text-3);
+  }
+  .empty .label {
+    white-space: normal;
   }
 
   .row-btn {

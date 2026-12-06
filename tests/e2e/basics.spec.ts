@@ -1,5 +1,5 @@
 // Home, capture, tags, backlinks, the slash menu and moving between views.
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 
 test('Home, capture, tags and backlinks', async ({ page }) => {
   const wait = (ms = 300) => page.waitForTimeout(ms);
@@ -205,9 +205,11 @@ test('new page, slash menu, events and history', async ({ page }) => {
     await expect(page.locator('.prose .chip.event', { hasText: 'Team sync' })).toBeVisible();
   });
 
-  await test.step('favorites', async () => {
+  await test.step('favorites: starring turns the sidebar to its Favorites list, where the page shows', async () => {
+    await sidebarList(page, 'Databases');
     await page.click('[data-tip="Add to Favorites"]');
-    await expect(page.locator('.sidebar section', { hasText: 'Favorites' })).toBeVisible();
+    await expect(page.locator('.sidebar').getByRole('tab', { name: 'Favorites', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.sidebar [role=tree][aria-label=Favorites] .row', { hasText: 'Weekly plan' })).toBeVisible();
   });
 
   await test.step('back and forward across views', async () => {

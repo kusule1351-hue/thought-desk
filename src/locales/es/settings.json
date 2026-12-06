@@ -222,13 +222,11 @@
     "@title": "Configuración: el panel que elige qué muestra la barra lateral, en su lista y como título de ese panel (que sea corto)",
     "show": {
       "home": "Mostrar Inicio en la barra lateral",
-      "assignments": "Mostrar tareas en la barra lateral",
+      "study": "Mostrar Centro de estudio en la barra lateral",
       "calendar": "Mostrar Calendario en la barra lateral",
       "files": "Mostrar Archivos en la barra lateral",
-      "cards": "Mostrar Flashcards en la barra lateral",
       "friends": "Mostrar Cowork en la barra lateral",
       "favorites": "Mostrar Favoritos en la barra lateral",
-      "courses": "Mostrar Cursos en la barra lateral",
       "databases": "Mostrar Bases de Datos en la barra lateral",
       "tags": "Mostrar Etiquetas en la barra lateral"
     },

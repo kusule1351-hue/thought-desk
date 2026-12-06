@@ -33,6 +33,13 @@ export type RemindAssignments = 'off' | 'evening' | 'morning';
 /** Minutes before a timed event (0 = off). */
 export type RemindEvents = 0 | 5 | 10 | 15 | 30;
 
+/**
+ * The lists under the sidebar's places, one at a time behind a switcher
+ * (Sidebar.svelte), in its order. Canvases only in builds that have them.
+ */
+export const SIDEBAR_LISTS = ['favorites', 'databases', 'canvases'] as const;
+export type SidebarList = (typeof SIDEBAR_LISTS)[number];
+
 /** A tab as remembered between runs: where it is, and the live session it's in. */
 export interface SavedTab {
   id: string;
@@ -55,8 +62,12 @@ interface Stored {
   /** Sidebar items turned off (see SIDEBAR_ITEMS): true = hidden. */
   sidebarHidden: Record<string, boolean>;
   lastPageId: string | null;
-  /** Last place the user was ("page", "assignments", "calendar", "files"). */
+  /** Last place the user was ("page", "study", "calendar", "files"). */
   lastView: string;
+  /** The Study Hub's tab last shown: "assignments", "cards" or "courses". */
+  studyTab: string;
+  /** The list the sidebar's switcher shows: Favorites, Databases or Canvases. */
+  sidebarList: SidebarList;
   weekStart: WeekStart;
   calendarMode: CalendarMode;
   filesLayout: FilesLayout;
@@ -71,8 +82,6 @@ interface Stored {
   inboxId: string | null;
   /** The "Get set up" card on Home was closed. */
   setupHidden: boolean;
-  /** The Galaxy was turned on. It asks first: it's new, and it costs memory while open. */
-  galaxyOn: boolean;
   /** The assistant was turned on. It asks first: what it reads leaves this computer. */
   assistantOn: boolean;
   /** The assistant's entries (title bar, sidebar, panel) are showing. Off hides them; the search palette still opens it. */
@@ -139,6 +148,57 @@ function localeWeekStart(): WeekStart {
 
 const KEY = 'thoughtdesk.prefs.v1';
 
+/** Views that became tabs of the Study Hub (docs/sidebar-tidy.md), and the tab each one is now. */
+const STUDY_VIEWS = new Map([
+  ['assignments', 'assignments'],
+  ['cards', 'cards'],
+  ['courses', 'courses'],
+]);
+const STUDY_TABS = new Set(STUDY_VIEWS.values());
+
+/**
+ * Saved before the Study Hub, when Assignments and Flashcards were views of
+ * their own and the Galaxy still existed: their tabs and last place open the
+ * hub on the matching tab now, and the Galaxy's are let go. The hub is hidden
+ * from the sidebar only if both Assignments and Flashcards were. Quiet, and
+ * nothing here can stop the app from starting.
+ */
+function retireOldViews(stored: Stored) {
+  stored.tabs = stored.tabs.flatMap((tab) => {
+    if (!tab || typeof tab !== 'object' || tab.view === 'galaxy') return [];
+    const study = STUDY_VIEWS.get(tab.view);
+    return [study ? { ...tab, view: 'study', target: study } : tab];
+  });
+  if (stored.activeTab && !stored.tabs.some((tab) => tab.id === stored.activeTab)) stored.activeTab = null;
+  const study = STUDY_VIEWS.get(stored.lastView);
+  if (study) {
+    stored.lastView = 'study';
+    stored.studyTab = study;
+  } else if (stored.lastView === 'galaxy') stored.lastView = 'home';
+  if (!STUDY_TABS.has(stored.studyTab)) stored.studyTab = 'assignments';
+
+  const hidden = stored.sidebarHidden;
+  if (!('study' in hidden) && hidden.assignments && hidden.cards) hidden.study = true;
+  for (const key of ['assignments', 'cards', 'courses', 'galaxy']) delete hidden[key];
+  if (stored.sections && typeof stored.sections === 'object') delete stored.sections.courses;
+  if (stored.shortcuts && typeof stored.shortcuts === 'object') delete (stored.shortcuts as Record<string, unknown>).goGalaxy;
+  delete (stored as { galaxyOn?: boolean }).galaxyOn;
+}
+
+/**
+ * Favorites, Databases and Canvases were sections, each folded on its own;
+ * they are one switcher now. Saved before it: it starts on the first of them
+ * that was left open, since a folded one was set aside (Favorites if all were
+ * folded), and their folded states go. Quiet, like the migration above.
+ */
+function sectionsToSwitcher(stored: Stored, parsed: Record<string, unknown>) {
+  if (!stored.sections || typeof stored.sections !== 'object' || Array.isArray(stored.sections)) stored.sections = {};
+  const sections = stored.sections;
+  if (!('sidebarList' in parsed)) stored.sidebarList = SIDEBAR_LISTS.find((list) => !sections[list]) ?? 'favorites';
+  for (const list of SIDEBAR_LISTS) delete sections[list];
+  if (!SIDEBAR_LISTS.includes(stored.sidebarList)) stored.sidebarList = 'favorites';
+}
+
 const defaults: Stored = {
   theme: 'system',
   palette: 'default',
@@ -153,6 +213,8 @@ const defaults: Stored = {
   sections: {},
   lastPageId: null,
   lastView: 'home',
+  studyTab: 'assignments',
+  sidebarList: 'favorites',
   weekStart: localeWeekStart(),
   calendarMode: 'month',
   filesLayout: 'grid',
@@ -162,7 +224,6 @@ const defaults: Stored = {
   globalCapture: true,
   inboxId: null,
   setupHidden: false,
-  galaxyOn: false,
   assistantOn: false,
   assistantShown: true,
   assistantName: '',
@@ -218,6 +279,17 @@ function read(): Stored {
       // A "Show Canvas" switch existed in canvas test builds; the build flag alone decides now.
       delete (stored as { canvasOn?: boolean }).canvasOn;
       if (typeof stored.zoom !== 'number' || !(stored.zoom >= 0.5 && stored.zoom <= 3)) stored.zoom = 1;
+      // On its own: should it ever fail, only it is skipped, not every other preference.
+      try {
+        retireOldViews(stored);
+      } catch {
+        stored.studyTab = 'assignments';
+      }
+      try {
+        sectionsToSwitcher(stored, parsed);
+      } catch {
+        stored.sidebarList = 'favorites';
+      }
       return stored;
     }
   } catch {
@@ -249,6 +321,8 @@ class Prefs {
   sidebarHidden = $state<Record<string, boolean>>(this.#initial.sidebarHidden);
   lastPageId = $state<string | null>(this.#initial.lastPageId);
   lastView = $state(this.#initial.lastView);
+  studyTab = $state(this.#initial.studyTab);
+  sidebarList = $state<SidebarList>(this.#initial.sidebarList);
   weekStart = $state<WeekStart>(this.#initial.weekStart);
   calendarMode = $state<CalendarMode>(this.#initial.calendarMode);
   filesLayout = $state<FilesLayout>(this.#initial.filesLayout);
@@ -258,7 +332,6 @@ class Prefs {
   globalCapture = $state(this.#initial.globalCapture);
   inboxId = $state<string | null>(this.#initial.inboxId);
   setupHidden = $state(this.#initial.setupHidden);
-  galaxyOn = $state(this.#initial.galaxyOn);
   assistantOn = $state(this.#initial.assistantOn);
   assistantShown = $state(this.#initial.assistantShown);
   assistantName = $state(this.#initial.assistantName);
@@ -289,6 +362,14 @@ class Prefs {
     this.theme = this.resolvedTheme === 'dark' ? 'light' : 'dark';
   }
 
+  /**
+   * Turns the sidebar's switcher to a list, so what was just starred or made
+   * shows there. Not to one hidden from the sidebar: the choice is kept as it was.
+   */
+  revealList(list: SidebarList) {
+    if (!this.sidebarHidden[list]) this.sidebarList = list;
+  }
+
   snapshot(): Stored {
     return {
       theme: this.theme,
@@ -304,6 +385,8 @@ class Prefs {
       sidebarHidden: $state.snapshot(this.sidebarHidden),
       lastPageId: this.lastPageId,
       lastView: this.lastView,
+      studyTab: this.studyTab,
+      sidebarList: this.sidebarList,
       weekStart: this.weekStart,
       calendarMode: this.calendarMode,
       filesLayout: this.filesLayout,
@@ -313,7 +396,6 @@ class Prefs {
       globalCapture: this.globalCapture,
       inboxId: this.inboxId,
       setupHidden: this.setupHidden,
-      galaxyOn: this.galaxyOn,
       assistantOn: this.assistantOn,
       assistantShown: this.assistantShown,
       assistantName: this.assistantName,

@@ -3,7 +3,7 @@
 // visibility rules, range matching, echo guarding, bidirectional synchronization,
 // dynamic resizing, and instance independence.
 import type { Page } from '@playwright/test';
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -89,6 +89,7 @@ test('top rail is hidden in full-page views and narrow embedded tables', async (
   await page.waitForTimeout(300);
 
   // 1. Full-page view of wide database -> no top rail
+  await sidebarList(page, 'Databases');
   await page.locator('.sidebar .db-row .nav-main', { hasText: 'Wide Probe' }).first().click();
   await expect(page.locator('.table .grid')).toBeVisible();
   await page.waitForTimeout(200);

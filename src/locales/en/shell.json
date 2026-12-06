@@ -16,14 +16,12 @@
     "hide": "Hide sidebar",
     "@hide": "tooltip of the button that hides the sidebar",
     "views": "Views",
-    "@views": "screen-reader name of the sidebar's list of places (Home, Assignments, Calendar…)",
+    "@views": "screen-reader name of the sidebar's list of places (Home, Study Hub, Calendar…)",
     "sections": {
       "favorites": "Favorites",
-      "@favorites": "sidebar heading over the pages someone starred",
-      "courses": "Courses",
-      "@courses": "sidebar heading over the school courses (Biology, History)",
+      "@favorites": "a button in the sidebar's bar of lists that shows the pages someone starred (a star icon beside it); a narrow sidebar shows only the icon, with this as its tooltip, so keep it short",
       "databases": "Databases",
-      "@databases": "sidebar heading over the databases (tables of rows)",
+      "@databases": "a button in the sidebar's bar of lists that shows the databases (tables of rows); a narrow sidebar shows only its icon, with this as its tooltip, so keep it short",
       "pages": "Pages",
       "@pages": "sidebar heading over every page, in a tree"
     },
@@ -31,7 +29,7 @@
       "one": "{count} due within a week",
       "other": "{count} due within a week"
     },
-    "@dueSoon": "tooltip of the number beside Assignments; {count} is how many assignments are due in the next 7 days",
+    "@dueSoon": "tooltip of the number beside Study Hub in the sidebar and on its Assignments tab; {count} is how many assignments are due in the next 7 days",
     "dueSoonOverdue": {
       "one": "{count} due within a week, some overdue",
       "other": "{count} due within a week, some overdue"
@@ -51,45 +49,35 @@
       "one": "{count} card to study today",
       "other": "{count} cards to study today"
     },
-    "@cardsToStudy": "tooltip of the number beside Flashcards; {count} is how many flashcards are due today",
+    "@cardsToStudy": "tooltip of the number on the Study Hub's Flashcards tab; {count} is how many flashcards are due today",
     "waiting": {
       "one": "{count} waiting for you",
       "other": "{count} waiting for you"
     },
     "@waiting": "tooltip of the number beside Friends; {count} is how many friend requests and invitations to write together await an answer",
-    "openAssignments": {
-      "one": "{count} open assignment",
-      "other": "{count} open assignments"
-    },
-    "@openAssignments": "tooltip of the number beside a course in the sidebar; {count} is how many of its assignments aren't done",
-    "newCourse": "New course",
-    "addCourse": "Add a course",
-    "@addCourse": "button shown under Courses when there are none yet",
-    "moveCourseUp": "Move Up",
-    "@moveCourseUp": "menu command on a course in the sidebar: moves it above the course before it (courses can also be dragged into order)",
-    "moveCourseDown": "Move Down",
-    "@moveCourseDown": "menu command on a course in the sidebar: moves it below the course after it",
     "newDatabase": "New database",
     "addDatabase": "Add a database",
     "@addDatabase": "button shown under Databases when there are none yet",
+    "create": "Create",
+    "@create": "screen-reader name of the sidebar's New canvas and New database buttons, under its list of places",
+    "lists": "Lists",
+    "@lists": "screen-reader name of the sidebar's bar of buttons (Favorites, Databases, Canvases) that picks which list shows under it",
+    "noFavorites": "Star a page to keep it here",
+    "@noFavorites": "shown in the sidebar's Favorites list while no page is starred; “star” means adding a page to Favorites (its star button, or Add to Favorites in its menu)",
     "addPage": "Add a page",
     "@addPage": "button shown under Pages when there are none yet",
     "hideItem": "Hide from Sidebar",
-    "@hideItem": "right-click menu command on a sidebar item (Home, Courses…) that stops showing it in the sidebar",
+    "@hideItem": "right-click menu command on a sidebar item (Home, Tags…) that stops showing it in the sidebar",
     "customize": "Customize Sidebar…",
     "@customize": "right-click menu command that opens Settings, where the sidebar's items are turned on and off",
     "hidden": {
       "@home": "message after Home was hidden from the sidebar. “Settings → Sidebar” names the Sidebar section of Settings: use the same words as there. Same for the others in this group",
       "home": "Home is hidden. Settings → Sidebar shows it again.",
-      "assignments": "Assignments is hidden. Settings → Sidebar shows it again.",
+      "study": "Study Hub is hidden. Settings → Sidebar shows it again.",
       "calendar": "Calendar is hidden. Settings → Sidebar shows it again.",
       "files": "Files is hidden. Settings → Sidebar shows it again.",
-      "flashcards": "Flashcards is hidden. Settings → Sidebar shows it again.",
       "friends": "Cowork is hidden. Settings → Sidebar shows it again.",
-      "galaxy": "Galaxy is hidden. Settings → Sidebar shows it again.",
-      "@galaxy": "message after Galaxy was hidden from the sidebar, worded like the others in this group",
       "favorites": "Favorites is hidden. Settings → Sidebar shows it again.",
-      "courses": "Courses is hidden. Settings → Sidebar shows it again.",
       "databases": "Databases is hidden. Settings → Sidebar shows it again.",
       "tags": "Tags is hidden. Settings → Sidebar shows it again."
     }

@@ -25,7 +25,7 @@ test('a language chosen in Settings applies after the window restarts, and Syste
     await page.keyboard.press('Escape');
     // The rest of the interface, not only Settings: the sidebar's views, the window's language.
     await expect(page.locator('.sidebar nav.views')).toContainText('⟦Ħǿḿḗ');
-    await expect(page.locator('.sidebar nav.views')).not.toContainText('Assignments');
+    await expect(page.locator('.sidebar nav.views')).not.toContainText('Study Hub');
     expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
   });
 

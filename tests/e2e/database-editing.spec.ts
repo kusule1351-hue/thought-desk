@@ -2,7 +2,7 @@
 // table — pickers, numbers and sums, formulas, pasting from a spreadsheet,
 // keyboard editing, changing a property's type, and undo.
 import type { Page } from '@playwright/test';
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -12,7 +12,7 @@ const colOf = async (page: Page, name: string) =>
 
 /** Makes a database from one of the templates in the new-database sheet. */
 async function newDatabase(page: Page, template: string, name?: string) {
-  await page.click('.section-head:has-text("Databases") .section-add', { force: true });
+  await page.locator('.sidebar .create').getByRole('button', { name: 'New database' }).click();
   await page.click(`.tile:has-text("${template}")`);
   await page.waitForTimeout(500);
   if (name) await page.keyboard.type(name);
@@ -199,6 +199,7 @@ test('board, numbers, sums, formulas, pasting and undo', async ({ page }) => {
 
 test('keyboard editing, copying, fill down, types and grouping', async ({ page }) => {
   await open(page);
+  await sidebarList(page, 'Databases');
   await page.click('.sidebar >> text=Reading list');
   await page.click('.tab:has-text("Table")');
 

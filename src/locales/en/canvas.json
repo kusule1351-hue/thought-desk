@@ -274,11 +274,11 @@
   "@kind": "what a search palette row makes, shown at its end: a canvas",
   "sidebar": {
     "title": "Canvases",
-    "@title": "sidebar heading over the list of canvases",
+    "@title": "a button in the sidebar's bar of lists (beside Favorites and Databases) that shows every canvas; a narrow sidebar shows only its icon, with this as its tooltip, so keep it short",
     "add": "Add a canvas",
     "show": "Show Canvases in the sidebar",
     "hidden": "Canvases is hidden. Settings → Sidebar shows it again.",
-    "@hidden": "toast after hiding the Canvases section of the sidebar"
+    "@hidden": "toast after hiding the Canvases list (its button in the sidebar's bar of lists) from the sidebar"
   },
   "slash": {
     "title": "Canvas",

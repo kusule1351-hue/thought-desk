@@ -2,7 +2,7 @@
 // Verifies horizontal scroll synchronization between the header strip (.head-wrap)
 // and the table body (.body) in both full-page and embedded layouts.
 import type { Page } from '@playwright/test';
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -71,6 +71,7 @@ async function openSyncProbe(page: Page) {
   await page.reload();
   await page.locator('.sidebar').waitFor();
   await page.waitForTimeout(300);
+  await sidebarList(page, 'Databases');
   await page.locator('.sidebar .db-row .nav-main', { hasText: 'Sync probe' }).first().click();
   await expect(page.locator('.table .grid')).toBeVisible();
   await page.waitForTimeout(300);
@@ -409,6 +410,7 @@ test('split pane: table maintains header alignment', async ({ page }) => {
   await page.waitForTimeout(300);
 
   // Open Sync probe in main view
+  await sidebarList(page, 'Databases');
   await page.locator('.sidebar .db-row .nav-main', { hasText: 'Sync probe' }).first().click();
   await expect(page.locator('.table .grid')).toBeVisible();
 
@@ -512,6 +514,7 @@ test('view switching preserves header and rows alignment', async ({ page }) => {
   await page.waitForTimeout(200);
 
   // Switch back to Sync probe
+  await sidebarList(page, 'Databases');
   await page.locator('.sidebar .db-row .nav-main', { hasText: 'Sync probe' }).first().click();
   await expect(page.locator('.table .grid')).toBeVisible();
   await page.waitForTimeout(200);

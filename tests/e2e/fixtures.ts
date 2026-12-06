@@ -30,5 +30,15 @@ export async function open(page: Page, query = '') {
   await page.waitForTimeout(300);
 }
 
+/**
+ * Shows one of the sidebar's lists with its switcher's tab (docs/sidebar-tidy.md):
+ * Favorites shows first, so a test that opens a database from the sidebar picks Databases.
+ */
+export async function sidebarList(page: Page, name: 'Favorites' | 'Databases' | 'Canvases') {
+  const tab = page.locator('.sidebar').getByRole('tab', { name, exact: true });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+}
+
 /** The mod key as Playwright names it: shortcuts use Ctrl on Windows and Linux. */
 export const MOD = 'Control';

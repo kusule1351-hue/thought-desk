@@ -267,6 +267,6 @@ mod tests {
         assert!(out.iter().any(|o| o.record.contains("0123abcd")));
         assert!(db.sync_set_install("").is_err());
         let device: String = db.conn().query_row("SELECT value FROM sync_meta WHERE key = 'device'", [], |r| r.get(0)).unwrap();
-        assert!(!device.is_empty(), "the notes folder keeps its own name for Galaxy");
+        assert!(!device.is_empty(), "the notes folder keeps its own name");
     }
 }

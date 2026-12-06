@@ -260,7 +260,7 @@ test.describe('the plan’s limit', () => {
     relay.forms = 2;
     await setup(page, relay);
     await open(page);
-    await page.click('.section-head:has-text("Databases") .section-add', { force: true });
+    await page.locator('.sidebar .create').getByRole('button', { name: 'New database' }).click();
     await page.click('.tile:has-text("Tasks")');
     await page.waitForTimeout(500);
     await page.keyboard.type('Homework');
@@ -281,7 +281,7 @@ test.describe('the plan’s limit', () => {
     relay.forms = 1;
     await setup(page, relay);
     await open(page);
-    await page.click('.section-head:has-text("Databases") .section-add', { force: true });
+    await page.locator('.sidebar .create').getByRole('button', { name: 'New database' }).click();
     await page.click('.tile:has-text("Tasks")');
     await page.waitForTimeout(500);
     await page.keyboard.type('Homework');

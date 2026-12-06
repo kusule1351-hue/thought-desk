@@ -12,14 +12,19 @@ import type { PageMeta, PagePatch } from './types';
 const SAVE_DELAY = 400;
 
 /** What fills the main area: a page, a tag's items, a course, or an app view. */
-export type View = 'page' | 'tag' | 'course' | 'home' | 'assignments' | 'calendar' | 'files' | 'cards' | 'friends' | 'galaxy' | 'assistant';
+export type View = 'page' | 'tag' | 'course' | 'home' | 'study' | 'calendar' | 'files' | 'friends' | 'assistant';
 export type AppView = Exclude<View, 'page' | 'tag' | 'course'>;
-export const VIEWS: AppView[] = ['home', 'assignments', 'calendar', 'files', 'cards', 'friends', 'galaxy', 'assistant'];
+export const VIEWS: AppView[] = ['home', 'study', 'calendar', 'files', 'friends', 'assistant'];
+
+/** The Study Hub's tabs (views/StudyHub.svelte). */
+export type StudyTab = 'assignments' | 'cards' | 'courses';
+export const STUDY_TABS: StudyTab[] = ['assignments', 'cards', 'courses'];
+export const isStudyTab = (v: unknown): v is StudyTab => STUDY_TABS.includes(v as StudyTab);
 
 /** A place in the app (one step of back/forward history). */
 export interface Entry {
   view: View;
-  /** The page id, tag name or course id. */
+  /** The page id, tag name or course id; the Study Hub's tab. */
   id: string | null;
 }
 
@@ -77,6 +82,8 @@ class Store {
   tag = $state<string | null>(null);
   /** The course whose hub is showing (view "course"). */
   courseId = $state<string | null>(null);
+  /** The Study Hub's tab while it's showing (view "study"). */
+  studyTab = $state<StudyTab>(isStudyTab(prefs.studyTab) ? prefs.studyTab : 'assignments');
   saving = $state(false);
   #history = $state<Entry[]>([]);
   #historyIndex = $state(-1);
@@ -371,8 +378,9 @@ class Store {
     if (push) this.#push({ view: 'page', id });
   }
 
-  /** Shows Home, Assignments, Calendar, Files, Flashcards, Friends, the Galaxy or the assistant. */
+  /** Shows Home, the Study Hub (on its last tab), Calendar, Files, Friends or the assistant. */
   go(view: AppView, { push = true }: { push?: boolean } = {}) {
+    if (view === 'study') return this.openStudy(null, { push });
     // The assistant's page exists only while the assistant does: a remembered or restored place
     // there (the flag was turned off since) shows Home instead of an empty window.
     if (view === 'assistant' && !assistantAvailable()) view = 'home';
@@ -383,6 +391,29 @@ class Store {
     this.courseId = null;
     prefs.lastView = view;
     if (push) this.#push({ view, id: null });
+  }
+
+  /**
+   * Shows the Study Hub on `tab` (Assignments, Flashcards or Courses), or on
+   * the tab it was last on. Changing tabs inside the hub isn't a new place:
+   * the history entry follows it, so Back leaves the hub.
+   */
+  openStudy(tab: string | null = null, { push = true }: { push?: boolean } = {}) {
+    const next: StudyTab = isStudyTab(tab) ? tab : isStudyTab(prefs.studyTab) ? prefs.studyTab : 'assignments';
+    prefs.studyTab = next;
+    prefs.lastView = 'study';
+    if (this.view === 'study') {
+      if (this.studyTab === next) return;
+      this.studyTab = next;
+      this.#replace({ view: 'study', id: next });
+      return;
+    }
+    this.view = 'study';
+    this.studyTab = next;
+    this.currentId = null;
+    this.tag = null;
+    this.courseId = null;
+    if (push) this.#push({ view: 'study', id: next });
   }
 
   /** Shows everything tagged `name`. */
@@ -423,6 +454,14 @@ class Store {
     this.#historyIndex = next.length - 1;
   }
 
+  /** Changes the current history entry in place (or starts the history with it). */
+  #replace(entry: Entry) {
+    if (this.#historyIndex < 0) return this.#push(entry);
+    const next = this.#history.slice();
+    next[this.#historyIndex] = entry;
+    this.#history = next;
+  }
+
   back() {
     this.#step(-1);
   }
@@ -446,7 +485,8 @@ class Store {
   #usable(entry: Entry | undefined): entry is Entry {
     if (!entry) return false;
     if (entry.view === 'assistant') return assistantAvailable();
-    if (entry.view !== 'page') return true;
+    // A view this version doesn't have (one that was removed) is passed over.
+    if (entry.view !== 'page') return entry.view === 'tag' || entry.view === 'course' || VIEWS.includes(entry.view);
     const p = entry.id ? this.byId.get(entry.id) : undefined;
     return !!p && !p.deletedAt;
   }
@@ -456,12 +496,14 @@ class Store {
     if (entry.view === 'tag') this.openTag(entry.id ?? '', { push: false });
     else if (entry.view === 'course') this.openCourse(entry.id ?? '', { push: false });
     else if (entry.view === 'page') this.open(entry.id ?? '', { push: false });
+    else if (entry.view === 'study') this.openStudy(entry.id, { push: false });
     else this.go(entry.view, { push: false });
   }
 
   /** The place showing now. */
   get place(): Entry {
-    return { view: this.view, id: this.view === 'page' ? this.currentId : this.view === 'tag' ? this.tag : this.view === 'course' ? this.courseId : null };
+    const v = this.view;
+    return { view: v, id: v === 'page' ? this.currentId : v === 'tag' ? this.tag : v === 'course' ? this.courseId : v === 'study' ? this.studyTab : null };
   }
 
   /** The active tab's history, to keep while another tab is showing. */
@@ -511,6 +553,8 @@ class Store {
       if (opts.content?.length) await api.updatePage(meta.id, { content: JSON.stringify({ type: 'doc', content: opts.content }) });
       await this.refresh();
       if (parentId) prefs.expanded[parentId] = true;
+      // However it was made (the sidebar, the palette, Ctrl+Shift+N, "/"), a new canvas shows in the sidebar's Canvases.
+      if (opts.kind === 'canvas' && canvasAvailable()) prefs.revealList('canvases');
       if (opts.open !== false) {
         this.open(meta.id);
         ui.focusTitle = meta.id;
@@ -628,7 +672,11 @@ class Store {
 
   toggleFavorite(id: string) {
     const page = this.byId.get(id);
-    if (page) this.update(id, { favorite: !page.favorite }, { immediate: true });
+    if (!page) return;
+    const starring = !page.favorite;
+    this.update(id, { favorite: starring }, { immediate: true });
+    // The sidebar turns to Favorites, so a newly starred page is seen landing there.
+    if (starring) prefs.revealList('favorites');
   }
 }
 

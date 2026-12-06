@@ -1,11 +1,17 @@
 // Views lay themselves out for the width of their pane, not the window: in
 // split view or a narrow window, nothing spills out sideways.
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 import type { Page } from '@playwright/test';
+
+/** The Study Hub on one of its tabs (Assignments, Flashcards or Courses). */
+const study = async (p: Page, tab: string) => {
+  await p.click('.sidebar >> text=Study Hub');
+  await p.locator('.hub-bar').getByRole('radio', { name: new RegExp(`^${tab}`) }).click();
+};
 
 const VIEWS: [string, (page: Page) => Promise<unknown>][] = [
   ['Home', (p) => p.click('.sidebar >> text=Home')],
-  ['Assignments', (p) => p.click('.sidebar >> text=Assignments')],
+  ['Assignments', (p) => study(p, 'Assignments')],
   ['the month calendar', (p) => p.click('.sidebar >> text=Calendar')],
   [
     'the week calendar',
@@ -15,11 +21,23 @@ const VIEWS: [string, (page: Page) => Promise<unknown>][] = [
     },
   ],
   ['Files', (p) => p.click('.sidebar >> text=Files')],
-  ['Flashcards', (p) => p.click('.sidebar >> text=Flashcards')],
-  ['Galaxy', (p) => p.click('.sidebar >> text=Galaxy')],
-  ['a course', (p) => p.click('.sidebar >> text=Biology')],
+  ['Flashcards', (p) => study(p, 'Flashcards')],
+  ['Courses', (p) => study(p, 'Courses')],
+  [
+    'a course',
+    async (p) => {
+      await study(p, 'Courses');
+      await p.click('.scroller .courses >> text=Biology');
+    },
+  ],
   ['a tag', (p) => p.click('.sidebar >> text=#exam')],
-  ['a database', (p) => p.click('.sidebar .db-row >> text=Reading list')],
+  [
+    'a database',
+    async (p) => {
+      await sidebarList(p, 'Databases');
+      await p.click('.sidebar .db-row >> text=Reading list');
+    },
+  ],
 ];
 
 const CASES = [

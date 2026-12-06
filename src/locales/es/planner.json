@@ -82,6 +82,21 @@
     },
     "deleteUnused": "“{name}” se eliminará."
   },
+  "courses": {
+    "summary": {
+      "one": "{count} curso",
+      "other": "{count} cursos"
+    },
+    "openAssignments": {
+      "one": "{count} tarea pendiente",
+      "other": "{count} tareas pendientes"
+    },
+    "new": "Nuevo curso",
+    "emptyTitle": "Aún no hay cursos",
+    "emptyText": "Añade tus clases para tener juntas sus tareas, horario, apuntes y tarjetas.",
+    "moveUp": "Subir",
+    "moveDown": "Bajar"
+  },
   "sessionNotes": {
     "title": "{title} — {date}",
     "untitled": "Clase — {date}"

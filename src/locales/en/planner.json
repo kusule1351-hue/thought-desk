@@ -133,6 +133,26 @@
     "deleteUnused": "“{name}” will be deleted.",
     "@deleteUnused": "message of the dialog that asks before deleting a course nothing is in; {name} is the course's name"
   },
+  "courses": {
+    "summary": {
+      "one": "{count} course",
+      "other": "{count} courses"
+    },
+    "@summary": "under the Courses title in the Study Hub, and the tooltip of its tab's number; {count} is how many courses there are",
+    "openAssignments": {
+      "one": "{count} open assignment",
+      "other": "{count} open assignments"
+    },
+    "@openAssignments": "the number beside a course in the Study Hub's Courses tab, and part of the line under its title; {count} is how many of its assignments aren't done",
+    "new": "New Course",
+    "@new": "button in the Study Hub's Courses tab that adds a school course",
+    "emptyTitle": "No courses yet",
+    "emptyText": "Add your classes to keep their assignments, schedule, notes and flashcards together.",
+    "moveUp": "Move Up",
+    "@moveUp": "menu command on a course in the Courses tab: moves it above the course before it (courses can also be dragged into order)",
+    "moveDown": "Move Down",
+    "@moveDown": "menu command on a course in the Courses tab: moves it below the course after it"
+  },
   "sessionNotes": {
     "title": "{title} — {date}",
     "@title": "the title of a new page of notes for one class or event (“Biology lecture — Oct 14”), written into the person's notes; {title} is the event's title, {date} its date",

@@ -6,7 +6,7 @@
 // and the build flag are in canvas-sidebar.spec.ts; videos in canvas-video.spec.ts.
 import type { Page } from '@playwright/test';
 import { test, expect, open, MOD } from './fixtures';
-import { camera, canvasesSection, centre, enableCanvas, items, newCanvas, storedBoard, tool, viewport } from './canvas-kit';
+import { camera, centre, enableCanvas, items, newCanvas, storedBoard, tool, viewport } from './canvas-kit';
 
 const PNG_1PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -482,7 +482,7 @@ test.describe('keeping and finding', () => {
     expect(json.nodes.find((n: { text: string }) => n.text.includes('Export me')).color).toBe('3');
 
     // Into a new canvas: the file brings both items back.
-    await canvasesSection(page).getByRole('button', { name: 'New canvas' }).click();
+    await newCanvas(page, { open: false });
     await expect(items(page)).toHaveCount(0);
     const chooser = page.waitForEvent('filechooser');
     await pageMenu(page, 'Import JSON Canvas…');
