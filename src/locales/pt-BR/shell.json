@@ -1,0 +1,166 @@
+{
+  "newPage": "Nova página",
+  "newTab": "Nova aba",
+  "splitView": "Visualização dividida",
+  "closeSplitView": "Fechar visualização dividida",
+  "rowCount": {
+    "one": "{count} linha",
+    "other": "{count} linhas"
+  },
+  "sidebar": {
+    "hide": "Ocultar barra lateral",
+    "views": "Visualizações",
+    "sections": {
+      "favorites": "Favoritos",
+      "courses": "Disciplinas",
+      "databases": "Bancos de dados",
+      "pages": "Páginas"
+    },
+    "dueSoon": {
+      "one": "{count} vence em até uma semana",
+      "other": "{count} vencem em até uma semana"
+    },
+    "dueSoonOverdue": {
+      "one": "{count} vence em até uma semana, alguma atrasada",
+      "other": "{count} vencem em até uma semana, algumas atrasadas"
+    },
+    "eventsToday": {
+      "one": "{count} evento hoje",
+      "other": "{count} eventos hoje"
+    },
+    "fileCount": {
+      "one": "{count} arquivo",
+      "other": "{count} arquivos"
+    },
+    "cardsToStudy": {
+      "one": "{count} cartão para estudar hoje",
+      "other": "{count} cartões para estudar hoje"
+    },
+    "waiting": {
+      "one": "{count} esperando por você",
+      "other": "{count} esperando por você"
+    },
+    "openAssignments": {
+      "one": "{count} atividade em aberto",
+      "other": "{count} atividades em aberto"
+    },
+    "newCourse": "Nova disciplina",
+    "addCourse": "Adicionar uma disciplina",
+    "moveCourseUp": "Mover para cima",
+    "moveCourseDown": "Mover para baixo",
+    "newDatabase": "Novo banco de dados",
+    "addDatabase": "Adicionar um banco de dados",
+    "addPage": "Adicionar uma página",
+    "hideItem": "Ocultar da barra lateral",
+    "customize": "Personalizar barra lateral…",
+    "hidden": {
+      "home": "Início está oculto. Configurações → Barra lateral mostra de novo.",
+      "assignments": "Atividades está oculto. Configurações → Barra lateral mostra de novo.",
+      "calendar": "Calendário está oculto. Configurações → Barra lateral mostra de novo.",
+      "files": "Arquivos está oculto. Configurações → Barra lateral mostra de novo.",
+      "flashcards": "Flashcards está oculto. Configurações → Barra lateral mostra de novo.",
+      "friends": "Cowork está oculto. Configurações → Barra lateral mostra de novo.",
+      "galaxy": "Galáxia está oculta. Configurações → Barra lateral mostra de novo.",
+      "favorites": "Favoritos está oculto. Configurações → Barra lateral mostra de novo.",
+      "courses": "Disciplinas está oculto. Configurações → Barra lateral mostra de novo.",
+      "databases": "Bancos de dados está oculto. Configurações → Barra lateral mostra de novo.",
+      "tags": "Tags está oculto. Configurações → Barra lateral mostra de novo."
+    }
+  },
+  "titleBar": {
+    "showSidebar": "Mostrar barra lateral",
+    "back": "Voltar",
+    "forward": "Avançar",
+    "live": {
+      "offline": "Offline",
+      "connecting": "Conectando…",
+      "with": "Ao vivo com {name}",
+      "withPaused": "Ao vivo com {name} · pausado",
+      "withAway": "Ao vivo com {name} · ausente",
+      "withFriend": "Ao vivo com um amigo",
+      "withFriendPaused": "Ao vivo com um amigo · pausado",
+      "withFriendAway": "Ao vivo com um amigo · ausente",
+      "withYourFriend": "Ao vivo com Seu amigo",
+      "withYourFriendPaused": "Ao vivo com Seu amigo · pausado",
+      "withYourFriendAway": "Ao vivo com Seu amigo · ausente",
+      "tip": "Escrevendo juntos: quem está aqui, e Encerrar sessão"
+    },
+    "saving": "Salvando…",
+    "created": {
+      "now": "Criada agora mesmo",
+      "relative": "Criada {when}",
+      "date": "Criada em {date}"
+    },
+    "edited": {
+      "now": "Editada agora mesmo",
+      "relative": "Editada {when}",
+      "date": "Editada em {date}"
+    },
+    "study": {
+      "=0": "Estudar",
+      "one": "Estudar {count}",
+      "other": "Estudar {count}"
+    },
+    "studyTip": {
+      "one": "Estudar o {count} flashcard desta página",
+      "other": "Estudar os {count} flashcards desta página"
+    },
+    "addFavorite": "Adicionar aos Favoritos",
+    "removeFavorite": "Remover dos Favoritos",
+    "appearance": {
+      "system": "Aparência: Sistema",
+      "dark": "Aparência: Escura",
+      "light": "Aparência: Clara"
+    },
+    "trashTip": {
+      "=0": "Lixeira",
+      "one": "Lixeira · {count} item",
+      "other": "Lixeira · {count} itens"
+    },
+    "badgeOverflow": "{max}+"
+  },
+  "tabs": {
+    "label": "Abas",
+    "sideLabel": "Abas da página lateral",
+    "liveSession": "Sessão ao vivo",
+    "close": "Fechar aba",
+    "moved": "{title} movida para a posição {position} de {total}"
+  },
+  "syncStatus": {
+    "synced": "Sincronizado",
+    "settingUp": "Configurando a sincronização…",
+    "gone": "A cópia sincronizada foi excluída"
+  },
+  "tree": {
+    "collapse": "Recolher",
+    "expand": "Expandir",
+    "addInside": "Adicionar uma página dentro"
+  },
+  "splitPane": {
+    "label": "Página lateral",
+    "swapSides": "Trocar lados",
+    "openInMain": "Abrir na visualização principal",
+    "openOnLeft": "Esta página está aberta à esquerda.",
+    "chooseAnother": "Escolher outra página",
+    "pickTitle": "Abrir uma página ao lado desta",
+    "pickHint": "Escolha uma abaixo, ou use Alt+clique em qualquer página da barra lateral ou em um link nas suas notas.",
+    "findPage": "Encontrar uma página",
+    "noMatches": "Nenhuma página corresponde."
+  },
+  "splitDrop": {
+    "label": "Solte para abrir {title}",
+    "moveHere": "Mover para cá",
+    "openHere": "Abrir aqui",
+    "moveToSide": "Mover para o lado",
+    "openBeside": "Abrir ao lado"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "restore": "Restaurar",
+    "restoreDown": "Restaurar tamanho"
+  },
+  "toasts": {
+    "dismiss": "Dispensar"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "kinds": {
+    "image": "Imagem",
+    "pdf": "PDF",
+    "document": "Documento",
+    "spreadsheet": "Planilha",
+    "presentation": "Apresentação",
+    "audio": "Áudio",
+    "video": "Vídeo",
+    "archive": "Arquivo compactado",
+    "code": "Código",
+    "text": "Texto",
+    "file": "Arquivo"
+  },
+  "files": {
+    "subtitle": {
+      "one": "{count} arquivo · {size}",
+      "other": "{count} arquivos · {size}"
+    },
+    "emptySubtitle": "Tudo o que você anexa e solta aqui, em um só lugar",
+    "addFiles": "Adicionar arquivos",
+    "layout": "Layout",
+    "grid": "Grade",
+    "list": "Lista",
+    "kindFilter": "Tipo",
+    "filter": {
+      "all": "Todos",
+      "images": "Imagens",
+      "documents": "Documentos",
+      "media": "Mídia",
+      "otherKinds": "Outros",
+      "unused": "Sem uso"
+    },
+    "sortBy": "Ordenar por",
+    "sort": {
+      "dateAdded": "Data de inclusão",
+      "name": "Nome",
+      "size": "Tamanho"
+    },
+    "search": "Buscar arquivos",
+    "missing": "Ausente",
+    "usedInPlaces": {
+      "one": "Usado em {count} lugar",
+      "other": "Usado em {count} lugares"
+    },
+    "uses": {
+      "=0": "Sem uso",
+      "one": "Usado em {count}",
+      "other": "Usado em {count}"
+    },
+    "noMatches": "Nenhum resultado",
+    "noMatchesText": "Tente um nome diferente.",
+    "nothingHere": "Nada aqui",
+    "nothingHereText": "Nenhum arquivo deste tipo.",
+    "empty": "Nenhum arquivo ainda",
+    "emptyText": "Solte arquivos aqui, anexe-os a atividades ou arraste-os para uma página. Eles ficam guardados neste computador.",
+    "dropToAdd": "Solte para adicionar a Arquivos",
+    "addedFile": "“{name}” adicionado",
+    "addedFiles": {
+      "one": "{count} arquivo adicionado",
+      "other": "{count} arquivos adicionados"
+    },
+    "tooLarge": "“{name}” é maior que {limit}",
+    "trashTitle": "Mover para a Lixeira?",
+    "trashInUse": {
+      "one": "“{name}” é usado em {count} lugar. Ele continua funcionando lá até você esvaziar a Lixeira.",
+      "other": "“{name}” é usado em {count} lugares. Ele continua funcionando lá até você esvaziar a Lixeira."
+    },
+    "movedToTrash": "“{name}” movido para a Lixeira",
+    "savedToDownloads": "{name} salvo em Downloads"
+  },
+  "preview": {
+    "label": "Pré-visualização do arquivo",
+    "unreadable": "Não foi possível ler este arquivo.",
+    "missing": "Este arquivo não está mais na pasta do Thought Desk.",
+    "noPreview": "Sem pré-visualização para este tipo de arquivo.",
+    "openInDefaultApp": "Abrir no app padrão",
+    "details": "Detalhes",
+    "kind": "Tipo",
+    "size": "Tamanho",
+    "added": "Adicionado",
+    "usedIn": "Usado em",
+    "notUsed": "Não é usado em nenhuma página ou atividade",
+    "gone": "Este arquivo não está mais na sua biblioteca."
+  },
+  "flashcards": {
+    "emptySubtitle": "Crie cartões em qualquer página e estude-os aqui",
+    "dueToday": {
+      "=0": "Tudo em dia",
+      "one": "{count} para estudar hoje",
+      "other": "{count} para estudar hoje"
+    },
+    "cardsInDeck": {
+      "one": "{count} cartão em {decks} baralho",
+      "other": "{count} cartões em {decks} baralho"
+    },
+    "cardsInDecks": {
+      "one": "{count} cartão em {decks} baralhos",
+      "other": "{count} cartões em {decks} baralhos"
+    },
+    "study": {
+      "=0": "Estudar",
+      "one": "Estudar {count}",
+      "other": "Estudar {count}"
+    },
+    "allDecks": "Todos os baralhos",
+    "decks": "Baralhos",
+    "otherDecks": "Outros baralhos",
+    "studyDue": "Estudar cartões pendentes",
+    "studyAll": "Estudar todos os cartões",
+    "openPage": "Abrir página",
+    "resetProgress": "Redefinir progresso",
+    "empty": "Nenhum flashcard ainda",
+    "emptyText": "Digite /flashcard em qualquer página. Escreva a frente, pressione Enter para o verso, e Enter de novo para o próximo cartão.",
+    "startDeck": "Começar um baralho",
+    "cardCount": {
+      "one": "{count} cartão",
+      "other": "{count} cartões"
+    },
+    "due": {
+      "one": "{count} a revisar",
+      "other": "{count} a revisar"
+    },
+    "new": {
+      "=0": "{count} novos",
+      "one": "{count} novo",
+      "other": "{count} novos"
+    },
+    "mastered": "{percent}% dominado",
+    "nothingDue": "Nada pendente. Volte amanhã.",
+    "noCards": "Nenhum flashcard ainda. Digite /flashcard em uma página.",
+    "resetTitle": "Redefinir progresso?",
+    "resetMessage": "Todos os cartões de “{title}” voltarão a ser novos.",
+    "reset": "Redefinir"
+  },
+  "study": {
+    "label": "Estudar {title}",
+    "shuffle": "Embaralhar",
+    "shuffled": "Embaralhado",
+    "answerFirst": "Resposta primeiro",
+    "answerFirstOn": "Resposta primeiro (ativado)",
+    "progress": "{learned} de {total}",
+    "review": "Revisão",
+    "new": "Novo",
+    "reviewAnswerFirst": "Revisão · Resposta primeiro",
+    "newAnswerFirst": "Novo · Resposta primeiro",
+    "nothingWritten": "Nada escrito neste lado",
+    "noAnswer": "(Nenhuma resposta escrita)",
+    "complete": "Sessão concluída",
+    "summary": {
+      "one": "{count} cartão · {percent}% lembrados · {duration}",
+      "other": "{count} cartões · {percent}% lembrados · {duration}"
+    },
+    "breakdown": "Como os cartões foram na primeira vez",
+    "neededAnotherLook": {
+      "one": "{count} precisou de outra olhada.",
+      "other": "{count} precisaram de outra olhada."
+    },
+    "moreDue": {
+      "=0": "Nada mais pendente hoje.",
+      "one": "Mais {count} pendente hoje.",
+      "other": "Mais {count} pendentes hoje."
+    },
+    "twoSentences": "{first} {second}",
+    "seconds": {
+      "one": "{count} s",
+      "other": "{count} s"
+    },
+    "minutes": {
+      "one": "{count} min",
+      "other": "{count} min"
+    },
+    "hoursMinutes": "{hours} h {minutes} min",
+    "undoTip": "Desfazer a última resposta",
+    "undo": "Desfazer",
+    "howWell": "Quão bem você sabia?",
+    "spaceToShow": "Espaço para mostrar a resposta",
+    "done": "Concluído",
+    "showAnswer": "Mostrar resposta"
+  },
+  "grades": {
+    "again": "De novo",
+    "hard": "Difícil",
+    "good": "Bom",
+    "easy": "Fácil"
+  },
+  "gaps": {
+    "now": "Agora",
+    "days": {
+      "one": "{count} dia",
+      "other": "{count} dias"
+    },
+    "weeks": {
+      "one": "{count} sem",
+      "other": "{count} sem"
+    },
+    "months": {
+      "one": "{count} mês",
+      "other": "{count} meses"
+    },
+    "years": {
+      "one": "{count} ano",
+      "other": "{count} anos"
+    }
+  },
+  "controls": {
+    "filter": "Filtrar",
+    "color": "Cor",
+    "custom": "Personalizada",
+    "customColor": "Cor personalizada",
+    "hueStrength": "Matiz {hue}°, intensidade {strength}%"
+  }
+}

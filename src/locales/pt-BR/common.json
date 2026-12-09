@@ -1,0 +1,53 @@
+{
+  "untitled": "Sem título",
+  "untitledDatabase": "Banco de dados sem título",
+  "today": "Hoje",
+  "tomorrow": "Amanhã",
+  "yesterday": "Ontem",
+  "yes": "Sim",
+  "no": "Não",
+  "loading": "Carregando…",
+  "name": "Nome",
+  "course": "Disciplina",
+  "tags": "Tags",
+  "notes": "Notas",
+  "views": {
+    "home": "Início",
+    "assignments": "Atividades",
+    "calendar": "Calendário",
+    "files": "Arquivos",
+    "flashcards": "Flashcards",
+    "friends": "Cowork",
+    "galaxy": "Galáxia",
+    "trash": "Lixeira",
+    "settings": "Configurações",
+    "search": "Buscar"
+  },
+  "actions": {
+    "add": "Adicionar",
+    "cancel": "Cancelar",
+    "clear": "Limpar",
+    "close": "Fechar",
+    "delete": "Excluir",
+    "done": "Concluído",
+    "duplicate": "Duplicar",
+    "edit": "Editar",
+    "more": "Mais",
+    "moveToTrash": "Mover para a Lixeira",
+    "new": "Novo",
+    "open": "Abrir",
+    "openToTheSide": "Abrir ao lado",
+    "remove": "Remover",
+    "rename": "Renomear",
+    "restore": "Restaurar",
+    "save": "Salvar",
+    "show": "Mostrar",
+    "undo": "Desfazer"
+  },
+  "units": {
+    "bytes": "{size} B",
+    "kilobytes": "{size} KB",
+    "megabytes": "{size} MB",
+    "gigabytes": "{size} GB"
+  }
+}

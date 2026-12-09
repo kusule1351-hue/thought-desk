@@ -1,0 +1,125 @@
+{
+  "mention": {
+    "groups": {
+      "pages": "Páginas",
+      "assignments": "Atividades",
+      "events": "Eventos",
+      "files": "Arquivos",
+      "create": "Criar"
+    },
+    "eventRepeats": "{date} · repete",
+    "newPage": "Nova página “{query}”",
+    "newPageHint": "Criar dentro desta página",
+    "newAssignment": "Nova atividade “{query}”",
+    "newAssignmentHint": "Adicionar a Atividades",
+    "nothingFound": "Nada encontrado"
+  },
+  "chip": {
+    "notHere": {
+      "page": "Página não está aqui",
+      "assignment": "Atividade não está aqui",
+      "event": "Evento não está aqui",
+      "file": "Arquivo não está aqui"
+    },
+    "deleted": {
+      "page": "Página excluída",
+      "assignment": "Atividade excluída",
+      "event": "Evento excluído",
+      "file": "Arquivo excluído"
+    },
+    "markDone": "Marcar como concluída",
+    "markNotDone": "Marcar como não concluída"
+  },
+  "file": {
+    "fallbackName": "Arquivo",
+    "missing": "Ausente",
+    "openInDefaultApp": "Abrir no app padrão",
+    "deleted": "Arquivo excluído",
+    "restoreFromTrash": "Restaure-o da Lixeira"
+  },
+  "database": {
+    "fallbackTitle": "Banco de dados"
+  },
+  "callout": {
+    "changeIcon": "Alterar ícone"
+  },
+  "flashcard": {
+    "front": "Frente",
+    "back": "Verso"
+  },
+  "images": {
+    "tooLarge": "As imagens precisam ter menos de {size}"
+  },
+  "math": {
+    "emptyBlock": "Adicionar uma equação",
+    "emptyInline": "Nova equação",
+    "field": "Equação (LaTeX)",
+    "placeholder": "{example}   (digite \\ para comandos)",
+    "commands": "Comandos",
+    "symbols": "Símbolos",
+    "hintBlock": "<kbd>{mod}</kbd><kbd>Enter</kbd> concluir · <kbd>Tab</kbd> próximo espaço",
+    "hintInline": "<kbd>Enter</kbd> concluir · <kbd>Tab</kbd> próximo espaço",
+    "palette": {
+      "structures": "Estruturas",
+      "greek": "Grego",
+      "operators": "Operadores",
+      "relations": "Relações",
+      "arrows": "Setas"
+    },
+    "casesIf": "se",
+    "casesOtherwise": "caso contrário",
+    "search": {
+      "frac": "fracao dividir sobre",
+      "sqrt": "raiz quadrada radical",
+      "nroot": "raiz enesima raiz cubica",
+      "sup": "potencia expoente sobrescrito",
+      "sub": "subscrito indice",
+      "sum": "sigma somatorio serie",
+      "prod": "produtorio pi",
+      "int": "integral",
+      "iint": "integral dupla",
+      "oint": "integral de linha contorno",
+      "lim": "limite",
+      "dv": "derivada",
+      "pdv": "derivada parcial",
+      "vec": "vetor seta",
+      "hat": "versor vetor unitario operador",
+      "bar": "media conjugado",
+      "dot": "derivada temporal",
+      "ddot": "derivada segunda aceleracao",
+      "overline": "segmento de reta",
+      "binom": "combinacao binomial",
+      "abs": "valor absoluto modulo",
+      "norm": "norma comprimento",
+      "paren": "parenteses colchetes",
+      "pmatrix": "matriz",
+      "bmatrix": "matriz colchetes",
+      "vmatrix": "determinante",
+      "cases": "por partes casos",
+      "aligned": "alinhar passos deducao equacoes",
+      "text": "texto palavras unidades",
+      "mathbb": "reais naturais inteiros conjunto",
+      "mathbf": "negrito vetor",
+      "mathrm": "romano reto",
+      "ce": "quimica formula quimica reacao",
+      "pu": "unidade fisica",
+      "greek": "letra grega",
+      "operators": "operador",
+      "symbols": "simbolo",
+      "logic": "logica conjunto",
+      "relations": "relacao",
+      "setRelations": "relacao conjunto",
+      "arrows": "seta",
+      "functions": "funcao",
+      "dots": "reticencias pontos espaco",
+      "langle": "bra ket valor esperado",
+      "brackets": "parenteses",
+      "overrightarrow": "vetor",
+      "underbrace": "chave rotulo",
+      "boxed": "caixa resposta",
+      "cancel": "riscar cancelar",
+      "mathcal": "caligrafico",
+      "operatorname": "nome de funcao"
+    }
+  }
+}

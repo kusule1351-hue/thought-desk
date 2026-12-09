@@ -1,0 +1,293 @@
+{
+  "justNow": "agora mesmo",
+  "markDone": "Marcar como concluída",
+  "markNotDone": "Marcar como não concluída",
+  "dueDate": "Prazo",
+  "newAssignment": "Nova atividade",
+  "newEvent": "Novo evento",
+  "untitledEvent": "Novo evento",
+  "dueThisWeek": {
+    "one": "{count} com prazo esta semana",
+    "other": "{count} com prazo esta semana"
+  },
+  "overdue": {
+    "one": "{count} atrasada",
+    "other": "{count} atrasadas"
+  },
+  "dates": {
+    "noDueDate": "Sem prazo",
+    "todayAt": "Hoje, {time}",
+    "tomorrowAt": "Amanhã, {time}",
+    "yesterdayAt": "Ontem, {time}",
+    "dateAt": "{date}, {time}",
+    "range": "{from} – {to}",
+    "untilTime": "Até {time}",
+    "allDay": "Dia inteiro"
+  },
+  "repeat": {
+    "never": "Nunca",
+    "daily": "Todo dia",
+    "weekly": "Toda semana",
+    "monthly": "Todo mês"
+  },
+  "repeats": {
+    "never": "Não se repete",
+    "daily": "Repete todo dia",
+    "weekly": "Repete toda semana",
+    "monthly": "Repete todo mês"
+  },
+  "repeatsUntil": {
+    "daily": "Repete todo dia até {date}",
+    "weekly": "Repete toda semana até {date}",
+    "monthly": "Repete todo mês até {date}"
+  },
+  "inboxTitle": "Caixa de entrada",
+  "capture": {
+    "addedToInbox": "Adicionado à Caixa de entrada",
+    "noteSaved": "Nota salva na Caixa de entrada",
+    "assignmentAdded": "Atividade adicionada",
+    "eventAdded": "Evento adicionado",
+    "kindLabel": "Capturar como",
+    "kind": {
+      "todo": "Tarefa",
+      "note": "Nota",
+      "assignment": "Atividade",
+      "event": "Evento"
+    },
+    "placeholder": {
+      "todo": "Algo para fazer…",
+      "note": "Uma ideia — a primeira linha vira o título",
+      "assignment": "O que precisa entregar?",
+      "event": "O que vai acontecer?"
+    },
+    "eventDateTip": "Data (hoje, se vazio)",
+    "date": "Data",
+    "time": "Hora",
+    "timeTip": "Hora (opcional)",
+    "hint": "Pressione <kbd>{mod}</kbd><kbd>Shift</kbd><kbd>Espaço</kbd> em qualquer lugar para capturar sem abrir o app antes."
+  },
+  "course": {
+    "newTitle": "Nova disciplina",
+    "namePlaceholder": "Nome da disciplina",
+    "add": "Adicionar disciplina",
+    "addChip": "Disciplina",
+    "renameMenu": "Renomear…",
+    "renameTitle": "Renomear disciplina",
+    "color": "Cor",
+    "deleteMenu": "Excluir disciplina",
+    "deleteTitle": "Excluir disciplina?",
+    "deleteInUse": {
+      "one": "“{name}” será removida de {count} item. As atividades e eventos continuam.",
+      "other": "“{name}” será removida de {count} itens. As atividades e eventos continuam."
+    },
+    "deleteUnused": "“{name}” será excluída."
+  },
+  "sessionNotes": {
+    "title": "{title} — {date}",
+    "untitled": "Aula — {date}"
+  },
+  "notesPage": {
+    "forAssignment": "Notas para <mention/>",
+    "fromEvent": "Notas de <mention/>",
+    "searchText": "Notas para {title}"
+  },
+  "toast": {
+    "sessionRemoved": "{title} removido em {date}",
+    "untitledSessionRemoved": "Evento removido em {date}",
+    "sessionMoved": "“{title}” movido só em {date}",
+    "movedToTrash": "“{title}” movido para a Lixeira"
+  },
+  "reminders": {
+    "untitledAssignment": "Atividade sem título",
+    "untitledEvent": "Evento",
+    "dueTomorrow": "Vence amanhã",
+    "dueTomorrowAt": "Vence amanhã às {time}",
+    "dueToday": "Vence hoje",
+    "dueTodayAt": "Vence hoje às {time}",
+    "dueInAnHour": "Vence em 1 hora, às {time}",
+    "startsIn": {
+      "one": "{time}, em {count} minuto",
+      "other": "{time}, em {count} minutos"
+    }
+  },
+  "home": {
+    "greeting": {
+      "late": "Trabalhando até tarde?",
+      "lateName": "Trabalhando até tarde, {name}?",
+      "morning": "Bom dia",
+      "morningName": "Bom dia, {name}",
+      "afternoon": "Boa tarde",
+      "afternoonName": "Boa tarde, {name}",
+      "evening": "Boa noite",
+      "eveningName": "Boa noite, {name}"
+    },
+    "goal": {
+      "label": "Meta de patrocínio",
+      "title": "Thought Desk no seu celular",
+      "progress": "{raised} de {target}",
+      "sponsor": "Patrocinar",
+      "hide": "Ocultar meta de patrocínio",
+      "hideTip": "Ocultar até a próxima meta"
+    },
+    "eventsToday": {
+      "=0": "Nada agendado hoje",
+      "one": "{count} evento hoje",
+      "other": "{count} eventos hoje"
+    },
+    "dueThisWeekOverdue": {
+      "one": "{count} com prazo esta semana, atrasadas: {overdue}",
+      "other": "{count} com prazo esta semana, atrasadas: {overdue}"
+    },
+    "todos": {
+      "one": "{count} tarefa",
+      "other": "{count} tarefas"
+    },
+    "flashcardsToStudy": {
+      "one": "{count} flashcard para estudar",
+      "other": "{count} flashcards para estudar"
+    },
+    "workload": "Carga pela frente",
+    "workloadDue": {
+      "one": "atividade com prazo nos próximos 14 dias",
+      "other": "atividades com prazo nos próximos 14 dias"
+    },
+    "events": "Eventos",
+    "nAssignments": {
+      "one": "{count} atividade",
+      "other": "{count} atividades"
+    },
+    "nEvents": {
+      "one": "{count} evento",
+      "other": "{count} eventos"
+    },
+    "nothingThatDay": "Nada agendado",
+    "graphTip": "{label}: {items}",
+    "finished": "Concluídas por semana",
+    "finishedThisWeek": {
+      "one": "atividade concluída esta semana",
+      "other": "atividades concluídas esta semana"
+    },
+    "nFinished": {
+      "=0": "nada concluído",
+      "one": "{count} concluída",
+      "other": "{count} concluídas"
+    },
+    "weekOf": "Semana de {date}",
+    "thisWeek": "Esta semana",
+    "cardsAhead": "Flashcards pela frente",
+    "cardsToday": {
+      "one": "cartão para estudar hoje",
+      "other": "cartões para estudar hoje"
+    },
+    "nCards": {
+      "=0": "nenhum cartão",
+      "one": "{count} cartão",
+      "other": "{count} cartões"
+    },
+    "nextUp": "A seguir",
+    "nothingNext": "Nada pendente",
+    "nothingNextText": "Atividades com prazo aparecem aqui, as mais próximas primeiro.",
+    "workloadEmpty": "Duas semanas livres",
+    "workloadEmptyText": "Atividades e eventos dos próximos 14 dias aparecem aqui.",
+    "finishedEmpty": "Nada concluído ainda",
+    "finishedEmptyText": "As atividades que você conclui são contadas aqui, semana a semana.",
+    "cardsClear": "Nada para estudar esta semana",
+    "cardsClearText": "Nenhum cartão vence nos próximos 7 dias.",
+    "cardsEmpty": "Nenhum flashcard ainda",
+    "cardsEmptyText": "Os cartões que você escreve nas páginas aparecem aqui quando vencem."
+  },
+  "assignments": {
+    "scopeLabel": "Mostrar",
+    "scope": {
+      "upcoming": "Próximas",
+      "all": "Todas",
+      "done": "Concluídas"
+    },
+    "group": {
+      "overdue": "Atrasadas",
+      "week": "Esta semana",
+      "later": "Mais tarde",
+      "none": "Sem prazo",
+      "done": "Concluídas"
+    },
+    "allCaughtUp": "Tudo em dia",
+    "intro": "Acompanhe trabalhos e prazos",
+    "search": "Buscar atividades",
+    "allCourses": "Todas as disciplinas",
+    "noCourse": "Sem disciplina",
+    "editCourseTip": "Clique com o botão direito para editar",
+    "addTo": "Adicionar a {course}",
+    "addAssignment": "Adicionar uma atividade",
+    "noMatches": "Nenhum resultado",
+    "noneCompleted": "Nada concluído ainda",
+    "noAssignments": "Nenhuma atividade",
+    "emptySearch": "Tente outra busca.",
+    "emptyDone": "As atividades concluídas aparecem aqui.",
+    "emptyUpcoming": "Nada mais para fazer aqui. Aproveite o tempo livre.",
+    "emptyStart": "Adicione deveres, redações e provas com seus prazos. Eles também aparecem no seu calendário."
+  },
+  "assignment": {
+    "points": "Pontos: {score} / {max}",
+    "inProgress": "Em andamento",
+    "priority": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta"
+    },
+    "hasNotes": "Notas"
+  },
+  "event": {
+    "repeatsTip": "Repete",
+    "openNotes": "Abrir notas",
+    "takeNotes": "Fazer anotações"
+  },
+  "calendar": {
+    "modeLabel": "Visualização do calendário",
+    "mode": {
+      "month": "Mês",
+      "week": "Semana"
+    },
+    "title": "{month} <year>{year}</year>",
+    "nothingThisMonth": "Nada agendado este mês",
+    "nothingThisWeek": "Nada agendado esta semana",
+    "events": {
+      "one": "{count} evento",
+      "other": "{count} eventos"
+    },
+    "assignmentsDue": {
+      "one": "{count} atividade com prazo",
+      "other": "{count} atividades com prazo"
+    },
+    "previousMonth": "Mês anterior",
+    "previousWeek": "Semana anterior",
+    "nextMonth": "Próximo mês",
+    "nextWeek": "Próxima semana",
+    "goToToday": "Ir para hoje",
+    "today": "Hoje",
+    "import": "Importar",
+    "importTip": "Seu horário de aulas do Canvas, Google Agenda ou Outlook (.ics)",
+    "firstRunTitle": "Traga seu horário de aulas",
+    "firstRunText": "No Canvas, Google Agenda ou Outlook, exporte ou baixe o calendário como um arquivo .ics e importe-o aqui. Aulas, prazos e repetições vêm junto.",
+    "importIcs": "Importar .ics",
+    "addClass": "Adicionar uma aula",
+    "selectedDay": "Dia selecionado",
+    "addToDay": "Adicionar a este dia",
+    "due": "Prazo",
+    "eventsHeading": "Eventos",
+    "fromDatabases": "Dos bancos de dados",
+    "pages": "Páginas",
+    "untitledDatabase": "Banco de dados",
+    "created": "Criada",
+    "edited": "Editada",
+    "nothingScheduled": "Nada agendado",
+    "emptyDayText": "Clique duas vezes em um dia para adicionar um evento.",
+    "newEventShort": "Evento",
+    "newAssignmentShort": "Atividade",
+    "monthGrid": "Mês",
+    "more": {
+      "one": "mais {count}",
+      "other": "mais {count}"
+    },
+    "allDay": "dia todo"
+  }
+}
