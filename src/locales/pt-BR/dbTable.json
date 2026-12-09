@@ -1,0 +1,192 @@
+{
+  "history": {
+    "clearUndone": {
+      "=1": "Limpeza de uma célula desfeita",
+      "one": "Limpeza de {count} célula desfeita",
+      "other": "Limpeza de {count} células desfeita"
+    },
+    "clearRedone": {
+      "=1": "Limpeza de uma célula refeita",
+      "one": "Limpeza de {count} célula refeita",
+      "other": "Limpeza de {count} células refeita"
+    },
+    "fillDownUndone": "Preenchimento para baixo desfeito",
+    "fillDownRedone": "Preenchimento para baixo refeito",
+    "pasteUndone": "Colagem desfeita",
+    "pasteRedone": "Colagem refeita",
+    "setManyUndone": {
+      "one": "Desfeita a definição de {name} em {count} linha",
+      "other": "Desfeita a definição de {name} em {count} linhas"
+    },
+    "setManyRedone": {
+      "one": "Refeita a definição de {name} em {count} linha",
+      "other": "Refeita a definição de {name} em {count} linhas"
+    }
+  },
+  "addedRows": {
+    "one": "{count} linha adicionada",
+    "other": "{count} linhas adicionadas"
+  },
+  "row": {
+    "dragToMove": "Arraste para mover",
+    "select": "Selecionar linha",
+    "showSubItems": "Mostrar subitens",
+    "hideSubItems": "Ocultar subitens",
+    "subItemCount": {
+      "one": "{count} subitem",
+      "other": "{count} subitens"
+    },
+    "addSubItem": "Adicionar um subitem",
+    "openAsPage": "Abrir como página"
+  },
+  "selection": {
+    "count": {
+      "one": "{count} selecionada",
+      "other": "{count} selecionadas"
+    },
+    "setProperty": "Definir uma propriedade",
+    "clear": "Limpar seleção",
+    "selectAll": "Selecionar todas as linhas"
+  },
+  "freeze": {
+    "frozen": "Colunas fixadas",
+    "frozenOverflow": "Colunas fixadas (mais largas que esta janela)",
+    "noLongerFits": "As colunas fixadas não cabem mais nesta janela.",
+    "unfreeze": "Desafixar"
+  },
+  "addProperty": "Adicionar uma propriedade",
+  "rows": "Linhas",
+  "group": {
+    "show": "Mostrar grupo",
+    "hide": "Ocultar grupo",
+    "newRowIn": "Nova linha em {group}",
+    "newRowHere": "Nova linha aqui"
+  },
+  "empty": {
+    "noMatches": "Nenhuma linha corresponde a esta visualização.",
+    "noRows": "Nenhuma linha ainda. Clique em <strong>Novo</strong>, ou cole linhas de uma planilha."
+  },
+  "calculate": "Calcular",
+  "header": {
+    "openFullPage": "Abrir como página inteira",
+    "changeIcon": "Alterar ícone",
+    "addIcon": "Adicionar ícone",
+    "addDescription": "Adicionar uma descrição"
+  },
+  "viewTabs": "Visualizações",
+  "addView": "Adicionar uma visualização",
+  "tabMenu": {
+    "settings": "Configurações",
+    "moveLeft": "Mover para a esquerda",
+    "moveRight": "Mover para a direita"
+  },
+  "deleteView": "Excluir visualização",
+  "viewSettings": "Configurações da visualização",
+  "toolbar": {
+    "searchRows": "Buscar linhas",
+    "search": "Buscar",
+    "filter": "Filtrar",
+    "sort": "Ordenar",
+    "automations": "Automações",
+    "automationsOn": {
+      "one": "{count} automação ativada",
+      "other": "{count} automações ativadas"
+    },
+    "settingsTip": "Layout, agrupamento e propriedades",
+    "templates": "Modelos",
+    "templateCount": {
+      "one": "{count} modelo",
+      "other": "{count} modelos"
+    }
+  },
+  "shownOfTotal": {
+    "one": "{shown} de {count}",
+    "other": "{shown} de {count}"
+  },
+  "clearFilters": "Limpar",
+  "loadingRows": "Carregando linhas…",
+  "dropCsv": "Solte um CSV para adicionar as linhas dele",
+  "panel": {
+    "filter": "filtro",
+    "sort": "ordenação",
+    "settings": "configurações",
+    "templates": "modelos",
+    "automations": "automações"
+  },
+  "layoutHint": {
+    "table": "Linhas e colunas",
+    "board": "Cartões em colunas",
+    "gallery": "Cartões em grade",
+    "list": "Uma lista organizada",
+    "calendar": "Por data",
+    "chart": "Totais num relance",
+    "timeline": "Datas como barras",
+    "form": "Adicione linhas preenchendo"
+  },
+  "addViewHint": {
+    "board": "Cartões por status",
+    "gallery": "Cartões com imagens",
+    "list": "Simples e organizada"
+  },
+  "view": {
+    "name": "Nome da visualização",
+    "layout": "Layout",
+    "columnsFrom": "Colunas de",
+    "groupBy": "Agrupar por",
+    "noGroup": "Nenhum",
+    "hideEmptyGroups": "Ocultar grupos vazios",
+    "startsOn": "Começa em",
+    "showBy": "Mostrar por",
+    "endsOn": "Termina em",
+    "ownEndDate": "A própria data final",
+    "titleList": "Lista de títulos",
+    "subItems": "Subitens",
+    "subItemsNested": "Sob o item pai",
+    "subItemsFlat": "Como linhas comuns",
+    "turnOnSubItems": "Ativar",
+    "turnOffSubItems": "Desativar subitens",
+    "templateStart": "Novas linhas começam de",
+    "emptyRow": "Uma linha vazia",
+    "untitledTemplate": "Modelo sem título",
+    "chart": "Gráfico",
+    "chartType": "Tipo de gráfico",
+    "chartBars": "Barras",
+    "chartDonut": "Rosca",
+    "chartLine": "Linha",
+    "slices": "Fatias",
+    "alongBottom": "No eixo horizontal",
+    "measure": "Medida",
+    "countRows": "Contagem de linhas",
+    "sumOf": "Soma de {name}",
+    "averageOf": "Média de {name}",
+    "cardSize": "Tamanho do cartão",
+    "sizeSmall": "P",
+    "sizeMedium": "M",
+    "sizeLarge": "G",
+    "cardPicture": "Imagem do cartão",
+    "noPicture": "Nenhuma",
+    "firstImage": "Primeira imagem da página",
+    "wrap": "Quebrar texto longo",
+    "newRows": "Novas linhas",
+    "newRowsBottom": "Embaixo",
+    "newRowsTop": "Em cima",
+    "columns": "Colunas",
+    "onEachCard": "Em cada cartão",
+    "automatic": "Automático",
+    "automaticNote": "Mostrando o que cada linha tem preenchido. Escolha propriedades para definir exatamente.",
+    "exportCsv": "Exportar como CSV",
+    "opensInExcel": "abre no Excel",
+    "duplicate": "Duplicar visualização"
+  },
+  "newDatabase": {
+    "title": "Novo banco de dados",
+    "lede": "Linhas que você pode ordenar, filtrar e ver como tabela, quadro, galeria, calendário ou gráfico. Cada linha também é uma página, com espaço para notas.",
+    "importTitle": "Importar uma planilha",
+    "importText": "Um CSV do Excel, do Google Planilhas ou do Notion. Os tipos das colunas são descobertos para você.",
+    "tip": "Dica: cole linhas de uma planilha direto em qualquer tabela."
+  },
+  "block": {
+    "deleted": "Este banco de dados foi excluído.",
+    "inTrash": "“{title}” está na Lixeira."
+  }
+}

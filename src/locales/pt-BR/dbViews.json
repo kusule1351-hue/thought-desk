@@ -1,0 +1,171 @@
+{
+  "today": "Hoje",
+  "chooseDate": "Escolher uma data",
+  "nameIt": "Dê um nome",
+  "titleField": "Título",
+  "board": {
+    "undoMove": "Movimentação para {column} desfeita",
+    "redoMove": "Movimentação para {column} refeita",
+    "undoMoveColumn": "Movimentação para uma coluna desfeita",
+    "redoMoveColumn": "Movimentação para uma coluna refeita",
+    "newColumn": "Nova coluna",
+    "newCardHere": "Novo cartão aqui",
+    "hideColumn": "Ocultar coluna",
+    "setupHint": "Escolha qual propriedade forma as colunas (um status, uma seleção, uma disciplina…).",
+    "chooseColumns": "Escolher colunas",
+    "columnOptions": "Opções da coluna",
+    "newCardIn": "Novo cartão em {column}",
+    "newCard": "Novo cartão",
+    "showMore": {
+      "one": "Mostrar mais ({count} restante)",
+      "other": "Mostrar mais ({count} restantes)"
+    },
+    "addColumn": "Adicionar uma coluna",
+    "hiddenColumns": "Colunas ocultas",
+    "showAgain": "Mostrar de novo"
+  },
+  "calendar": {
+    "setupHint": "Escolha qual data posiciona as linhas no calendário.",
+    "undated": {
+      "one": "{count} sem data",
+      "other": "{count} sem data"
+    },
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "newRowOn": "Nova linha em {date}"
+  },
+  "chart": {
+    "setupHint": "Escolha o que contar: um status, uma seleção, uma disciplina ou uma data no eixo horizontal.",
+    "setUp": "Configurar o gráfico",
+    "settings": "Configurações do gráfico",
+    "summaryCount": "Linhas · por {groupBy}",
+    "summarySum": "Total de {property} · por {groupBy}",
+    "summaryAverage": "Média de {property} · por {groupBy}",
+    "nameCount": "Linhas por {groupBy}",
+    "nameSum": "Total de {property} por {groupBy}",
+    "nameAverage": "Média de {property} por {groupBy}",
+    "captionCount": {
+      "one": "{count} mês · linhas por mês",
+      "other": "{count} meses · linhas por mês"
+    },
+    "captionSum": {
+      "one": "{count} mês · total de {property} por mês",
+      "other": "{count} meses · total de {property} por mês"
+    },
+    "captionAverage": {
+      "one": "{count} mês · média de {property} por mês",
+      "other": "{count} meses · média de {property} por mês"
+    },
+    "empty": "Nada para mostrar no gráfico ainda. Linhas com {property} vão aparecer aqui.",
+    "otherSlice": {
+      "one": "Outros ({count})",
+      "other": "Outros ({count})"
+    },
+    "value": "{label}: {value}",
+    "barTip": {
+      "one": "{label}: {value} ({count} linha)",
+      "other": "{label}: {value} ({count} linhas)"
+    },
+    "inAll": "no total"
+  },
+  "form": {
+    "answerRequired": "Responda esta pergunta",
+    "notANumber": "“{text}” não é um número",
+    "allPropertiesUsed": "Todas as propriedades já estão no formulário",
+    "tagsPlaceholder": "Tags, separadas por vírgulas",
+    "answerPlaceholder": "Sua resposta",
+    "titleLabel": "Título do formulário",
+    "untitled": "Formulário sem título",
+    "introPlaceholder": "Uma nota para quem for preencher (opcional)",
+    "introLabel": "Introdução",
+    "edit": "Editar formulário",
+    "added": "Adicionado a {database}",
+    "addedTitle": "“{title}” adicionado a {database}",
+    "addAnother": "Adicionar outro",
+    "openIt": "Abrir",
+    "requiredMark": "obrigatório",
+    "required": "Obrigatória",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "removeQuestion": "Remover pergunta",
+    "noChoices": "Nenhuma opção ainda: adicione algumas nas configurações da propriedade.",
+    "noCourses": "Nenhuma disciplina ainda.",
+    "pickDate": "Escolha uma data",
+    "linkTo": "Vincular a {database}",
+    "linkToRows": "Vincular a linhas",
+    "file": "Arquivo",
+    "addFiles": "Adicionar arquivos",
+    "noQuestions": "Nenhuma pergunta ainda",
+    "noQuestionsHint": "Clique em Editar formulário para adicionar algumas.",
+    "noQuestionsEditing": "Cada pergunta pede uma das propriedades do banco de dados.",
+    "addQuestion": "Adicionar uma pergunta",
+    "button": "Texto do botão",
+    "submit": "Enviar",
+    "addsRowTo": "Adiciona uma linha a {database}",
+    "mustBeOn": "Ative isto para enviar",
+    "notAnEmail": "Digite um endereço de e-mail",
+    "notAUrl": "Digite um endereço da web, como https://example.com",
+    "between": "Digite um número de {min} a {max}",
+    "atLeast": "Digite {min} ou mais",
+    "atMost": "Digite {max} ou menos",
+    "dragToMove": "Arraste para mover",
+    "questionSettings": "Configurações da pergunta",
+    "questionText": "Pergunta",
+    "helpText": "Texto de ajuda",
+    "helpPlaceholder": "Opcional",
+    "placeholderText": "Texto de exemplo",
+    "min": "Mínimo",
+    "max": "Máximo",
+    "noLimit": "Nenhum",
+    "limitsCrossed": "O mínimo é maior que o máximo, então nenhum dos dois é usado.",
+    "asksFor": "Pede {property} ({type})",
+    "notOnWeb": "Fora da web",
+    "notOnWebTip": "Um formulário compartilhado na web deixa esta pergunta de fora",
+    "afterTitle": "Depois que alguém responde na web",
+    "thanksPlaceholder": "Thanks. Your answer was sent.",
+    "thanksLabel": "Mensagem de agradecimento",
+    "again": "Oferecer enviar outra resposta"
+  },
+  "list": {
+    "addSubItem": "Adicionar um subitem",
+    "saveAsTemplate": "Salvar como modelo",
+    "hideSubItems": "Ocultar subitens",
+    "showSubItems": "Mostrar subitens",
+    "subItems": {
+      "one": "{count} subitem",
+      "other": "{count} subitens"
+    }
+  },
+  "timeline": {
+    "setupHint": "Escolha qual data posiciona as linhas na linha do tempo.",
+    "scale": "Escala",
+    "scales": {
+      "day": "Dias",
+      "week": "Semanas",
+      "month": "Meses",
+      "quarter": "Trimestres"
+    },
+    "undated": {
+      "one": "{count} sem data: clique em uma faixa para agendar",
+      "other": "{count} sem data: clique em uma faixa para agendar"
+    },
+    "dayCell": "{weekday} {day}",
+    "weekCell": "{from}–{to}",
+    "quarter": "T{quarter}",
+    "dateColumns": "{start} → {end}",
+    "span": {
+      "one": "{from} – {to} · {count} dia",
+      "other": "{from} – {to} · {count} dias"
+    },
+    "bar": "{title}, {dates}",
+    "showOnTimeline": "Mostrar na linha do tempo",
+    "noMatches": "Nenhuma linha corresponde a esta visualização.",
+    "empty": "Nenhuma linha ainda. Clique em Novo para adicionar uma para hoje.",
+    "undoMove": "Movimentação de datas desfeita",
+    "redoMove": "Movimentação de datas refeita",
+    "undoResize": "Alteração de datas desfeita",
+    "redoResize": "Alteração de datas refeita",
+    "undoSchedule": "Agendamento de linha desfeito",
+    "redoSchedule": "Agendamento de linha refeito"
+  }
+}

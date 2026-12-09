@@ -1,0 +1,266 @@
+{
+  "pageContent": "Conteúdo da página",
+  "blockType": {
+    "paragraph": "Texto",
+    "h1": "Título 1",
+    "h2": "Título 2",
+    "h3": "Título 3",
+    "bulletList": "Lista com marcadores",
+    "orderedList": "Lista numerada",
+    "taskList": "Lista de tarefas",
+    "blockquote": "Citação",
+    "codeBlock": "Código",
+    "callout": "Destaque"
+  },
+  "slash": {
+    "group": {
+      "basic": "Blocos básicos",
+      "media": "Mídia",
+      "planner": "Planner",
+      "pages": "Páginas",
+      "study": "Estudo",
+      "inline": "Na linha"
+    },
+    "empty": "Nenhum bloco corresponde",
+    "text": {
+      "description": "Parágrafo simples",
+      "keywords": "paragrafo simples texto"
+    },
+    "h1": {
+      "description": "Título grande de seção",
+      "glyph": "T1",
+      "keywords": "titulo h1 grande cabecalho"
+    },
+    "h2": {
+      "description": "Título médio de seção",
+      "glyph": "T2",
+      "keywords": "subtitulo h2"
+    },
+    "h3": {
+      "description": "Título pequeno de seção",
+      "glyph": "T3",
+      "keywords": "h3"
+    },
+    "todo": {
+      "description": "Acompanhe tarefas com caixas de seleção",
+      "keywords": "tarefa afazer checkbox caixa marcar checklist"
+    },
+    "bullet": {
+      "description": "Uma lista simples com marcadores",
+      "keywords": "nao ordenada ul marcadores topicos"
+    },
+    "numbered": {
+      "description": "Uma lista com numeração",
+      "keywords": "ordenada ol numeros"
+    },
+    "toggle": {
+      "title": "Alternância",
+      "description": "Esconda conteúdo dentro de uma alternância",
+      "keywords": "recolher detalhes expandir dobrar sanfona"
+    },
+    "quote": {
+      "description": "Registre uma citação",
+      "keywords": "citacao aspas"
+    },
+    "callout": {
+      "description": "Faça uma nota se destacar",
+      "keywords": "nota info dica aviso caixa destaque"
+    },
+    "divider": {
+      "title": "Divisor",
+      "description": "Separe seções",
+      "keywords": "hr regua linha separador"
+    },
+    "code": {
+      "description": "Um bloco de código",
+      "keywords": "trecho pre programacao codigo"
+    },
+    "math": {
+      "title": "Equação matemática",
+      "description": "Uma fórmula em uma linha própria, em LaTeX",
+      "keywords": "equacao latex tex formula katex bloco fisica quimica matematica"
+    },
+    "inlineMath": {
+      "title": "Matemática na linha",
+      "description": "Uma fórmula dentro da frase",
+      "keywords": "equacao latex tex formula katex linha matematica"
+    },
+    "table": {
+      "title": "Tabela",
+      "description": "Linhas e colunas",
+      "keywords": "grade planilha tabela"
+    },
+    "image": {
+      "title": "Imagem",
+      "description": "Envie do seu computador",
+      "keywords": "imagem foto figura enviar png jpg"
+    },
+    "file": {
+      "title": "Arquivo",
+      "description": "Anexe um arquivo da sua biblioteca",
+      "keywords": "anexo enviar pdf documento biblioteca arquivo"
+    },
+    "assignment": {
+      "title": "Atividade",
+      "description": "Adicione uma e crie um link aqui",
+      "keywords": "dever licao tarefa prazo entrega disciplina trabalho"
+    },
+    "event": {
+      "title": "Evento",
+      "description": "Adicione ao seu calendário e crie um link aqui",
+      "keywords": "reuniao palestra aula prova agenda calendario"
+    },
+    "page": {
+      "title": "Página",
+      "description": "Insira uma subpágina dentro desta página",
+      "keywords": "subpagina nova filha aninhada pagina"
+    },
+    "database": {
+      "title": "Banco de dados",
+      "description": "Uma tabela, quadro ou rastreador bem aqui",
+      "keywords": "tabela quadro kanban rastreador lista galeria planilha modelo notion banco dados"
+    },
+    "linkedDatabase": {
+      "title": "Banco de dados vinculado",
+      "description": "Mostre um banco de dados que você já tem",
+      "keywords": "existente incorporar visualizacao vinculado tabela quadro",
+      "menuHeader": "Mostrar um banco de dados",
+      "none": "Nenhum banco de dados ainda: crie um"
+    },
+    "link": {
+      "title": "Link",
+      "description": "Mencione uma página, atividade ou arquivo",
+      "keywords": "mencao referencia wiki"
+    },
+    "flashcard": {
+      "title": "Flashcard",
+      "description": "Um termo e sua resposta, para estudar depois",
+      "keywords": "cartao estudar termo definicao pergunta resposta quiz memorizar anki vocabulario"
+    },
+    "date": {
+      "title": "Data de hoje",
+      "keywords": "hoje agora hora dia data"
+    }
+  },
+  "blockMenu": {
+    "turnInto": "Transformar em",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo"
+  },
+  "blockHandle": {
+    "add": "Adicionar um bloco abaixo",
+    "drag": "Arraste para mover",
+    "options": "Clique para opções"
+  },
+  "bubble": {
+    "bold": "Negrito",
+    "italic": "Itálico",
+    "underline": "Sublinhado",
+    "strikethrough": "Tachado",
+    "inlineCode": "Código na linha",
+    "math": "Matemática",
+    "highlight": "Realce",
+    "color": "Cor",
+    "link": "Link",
+    "sample": "A",
+    "textColor": {
+      "group": "Cor do texto",
+      "row": "Texto",
+      "defaultTip": "Padrão",
+      "default": "Cor de texto padrão",
+      "red": "Texto vermelho",
+      "orange": "Texto laranja",
+      "yellow": "Texto amarelo",
+      "green": "Texto verde",
+      "teal": "Texto verde-azulado",
+      "blue": "Texto azul",
+      "indigo": "Texto anil",
+      "purple": "Texto roxo",
+      "pink": "Texto rosa",
+      "gray": "Texto cinza"
+    },
+    "highlightColor": {
+      "group": "Cor do realce",
+      "row": "Realce",
+      "noneTip": "Nenhum",
+      "none": "Sem realce",
+      "red": "Realce vermelho",
+      "orange": "Realce laranja",
+      "yellow": "Realce amarelo",
+      "green": "Realce verde",
+      "teal": "Realce verde-azulado",
+      "blue": "Realce azul",
+      "indigo": "Realce anil",
+      "purple": "Realce roxo",
+      "pink": "Realce rosa",
+      "gray": "Realce cinza"
+    },
+    "linkForm": {
+      "placeholder": "Cole ou digite um link",
+      "open": "Abrir no navegador",
+      "remove": "Remover link",
+      "apply": "Aplicar"
+    }
+  },
+  "table": {
+    "addRow": "Adicionar linha abaixo",
+    "addColumn": "Adicionar coluna à direita",
+    "deleteRow": "Excluir linha",
+    "deleteColumn": "Excluir coluna",
+    "toggleHeader": "Alternar linha de cabeçalho",
+    "delete": "Excluir tabela"
+  },
+  "placeholder": {
+    "paragraph": "Escreva algo, ou digite / para comandos",
+    "heading": "Título {level}",
+    "toggle": "Alternância",
+    "flashcardFront": "Termo ou pergunta",
+    "flashcardBack": "Definição ou resposta",
+    "listItem": "Lista"
+  },
+  "remoteImage": {
+    "label": "Imagem de {host}"
+  },
+  "starters": {
+    "lecture": {
+      "label": "Notas de aula",
+      "hint": "Ideias principais, perguntas e um resumo",
+      "title": "Notas de aula · {date}",
+      "keyIdeas": "Ideias principais",
+      "questions": "Perguntas a fazer",
+      "summary": "Resumo",
+      "followUp": "Próximos passos",
+      "review": "Revisar estas notas antes da próxima aula"
+    },
+    "study": {
+      "label": "Guia de estudo",
+      "hint": "Tópicos a cobrir, termos-chave como flashcards, questões para praticar",
+      "title": "Guia de estudo",
+      "topics": "Tópicos",
+      "keyTerms": "Termos-chave",
+      "cardsIntro": "Cada cartão tem um termo na frente e o significado no verso. Estude-os em Flashcards.",
+      "practice": "Questões para praticar"
+    },
+    "formulas": {
+      "label": "Folha de fórmulas",
+      "hint": "Equações que você precisa saber, o que cada símbolo significa e um exemplo resolvido",
+      "title": "Folha de fórmulas",
+      "keyFormulas": "Fórmulas principais",
+      "where": "onde …",
+      "workedExample": "Exemplo resolvido",
+      "remember": "Lembre-se"
+    },
+    "cards": {
+      "label": "Flashcards",
+      "hint": "Digite uma pergunta, Enter para a resposta, Enter de novo para o próximo cartão",
+      "title": "Flashcards"
+    },
+    "checklist": {
+      "label": "Checklist",
+      "hint": "Uma lista de coisas a fazer (elas também aparecem no Início)",
+      "title": "A fazer"
+    }
+  },
+  "taskCheckbox": "Caixa de seleção da tarefa {text}",
+  "taskCheckboxEmpty": "Caixa de seleção de tarefa vazia"
+}

@@ -1,0 +1,381 @@
+{
+  "notesPage": "Página de notas",
+  "createPage": "Criar página",
+  "takeNotes": "Fazer anotações",
+  "details": "Detalhes",
+  "color": "Cor",
+  "renameMenu": "Renomear…",
+  "categoryPlaceholder": "Deveres, Provas, Laboratórios…",
+  "created": {
+    "now": "Criado agora mesmo",
+    "relative": "Criado {when}",
+    "date": "Criado em {date}"
+  },
+  "coursePicker": {
+    "noCourse": "Sem disciplina",
+    "newCourse": "Nova disciplina…",
+    "newCourseTitle": "Nova disciplina",
+    "namePlaceholder": "Nome da disciplina",
+    "addCourse": "Adicionar disciplina",
+    "none": "Nenhuma"
+  },
+  "assignment": {
+    "label": "Atividade",
+    "newLabel": "Nova atividade",
+    "markDone": "Marcar como concluída",
+    "markNotDone": "Marcar como não concluída",
+    "titlePlaceholder": "Nova atividade",
+    "due": "Prazo",
+    "noDueDate": "Sem prazo",
+    "dueDate": "Data de entrega",
+    "dueTime": "Hora de entrega",
+    "removeTime": "Remover hora",
+    "addTime": "Adicionar hora",
+    "nextWeek": "Próxima semana",
+    "noDue": "Nenhum",
+    "status": "Status",
+    "statusTodo": "A fazer",
+    "statusDoing": "Em andamento",
+    "statusDone": "Concluída",
+    "priority": "Prioridade",
+    "priorityNone": "Nenhuma",
+    "priorityLow": "Baixa",
+    "priorityMedium": "Média",
+    "priorityHigh": "Alta",
+    "grade": "Nota",
+    "score": "Pontuação",
+    "scoreHint": "Pontos obtidos sobre pontos possíveis",
+    "pointsEarned": "Pontos obtidos",
+    "pointsPossible": "Pontos possíveis",
+    "category": "Categoria",
+    "weightedIn": "Com peso na nota de {course}",
+    "weightedInCourse": "Com peso na nota da disciplina",
+    "noCategory": "Nenhuma",
+    "noCategoryItem": "Sem categoria",
+    "newCategory": "Nova categoria…",
+    "newCategoryTitle": "Nova categoria",
+    "notesPlaceholder": "Instruções, requisitos, links…",
+    "notesPageLinked": "Notas longas nas suas páginas",
+    "notesPageNone": "Escreva em uma página inteira",
+    "attachments": "Anexos",
+    "attach": "Anexar",
+    "missing": "Ausente",
+    "dropFiles": "Solte arquivos aqui, ou anexe da sua biblioteca de Arquivos.",
+    "autosave": "As alterações são salvas automaticamente.",
+    "add": "Adicionar atividade",
+    "dropToAttach": "Solte para anexar"
+  },
+  "event": {
+    "label": "Evento",
+    "newLabel": "Novo evento",
+    "defaultTitle": "Novo evento",
+    "titlePlaceholder": "Novo evento",
+    "thisEvent": "Este evento",
+    "allEvents": "Todos os eventos",
+    "editScope": "Editar",
+    "editScopeLabel": "Quais eventos editar",
+    "onlyDate": "Só {date} muda",
+    "everyRepeat": "As alterações valem para todas as repetições",
+    "allDay": "Dia inteiro",
+    "starts": "Início",
+    "startDate": "Data de início",
+    "startTime": "Hora de início",
+    "ends": "Término",
+    "endDate": "Data de término",
+    "endTime": "Hora de término",
+    "repeat": "Repetição",
+    "repeatUntilTip": "Repetir até (opcional)",
+    "repeatUntil": "Repetir até",
+    "courseColor": "Cor da disciplina",
+    "accentColor": "Cor de destaque",
+    "location": "Local",
+    "locationPlaceholder": "Sala, prédio ou link",
+    "notesPlaceholder": "Pauta, leitura, coisas para levar…",
+    "notesFor": "Notas de {date}",
+    "sessionNotesSaved": "Salvas nas notas da disciplina",
+    "sessionNotesNone": "Uma página com data para esta aula",
+    "seriesNotesPage": "Página de notas da série",
+    "notesPageLinked": "Notas de reunião ou de aula",
+    "notesPageNone": "Faça anotações em uma página inteira",
+    "deleteThis": "Excluir este evento",
+    "deleteSeries": "Excluir série",
+    "changedSeparately": "Alterado separadamente da série",
+    "showsInCalendar": "Aparece no seu calendário.",
+    "add": "Adicionar evento"
+  },
+  "capture": {
+    "title": "Captura rápida",
+    "footer": "Notas e tarefas vão para a sua página Caixa de entrada."
+  },
+  "import": {
+    "title": "Importar calendário",
+    "selectNone": "Desmarcar tudo",
+    "selectAll": "Selecionar tudo",
+    "include": "Incluir {title}",
+    "firstOnly": "Só o primeiro",
+    "firstOnlyTip": "Esta repetição é mais do que o Thought Desk consegue mostrar; só a primeira ocorrência é importada",
+    "update": "Atualizar",
+    "updateTip": "Importado antes; será atualizado",
+    "importAs": "Importar como",
+    "asEvent": "Evento",
+    "asAssignment": "Atividade",
+    "selected": {
+      "one": "{count} de {total} selecionado",
+      "other": "{count} de {total} selecionados"
+    },
+    "selectedUpdates": {
+      "one": "{count} de {total} selecionado, já importados: {updates}",
+      "other": "{count} de {total} selecionados, já importados: {updates}"
+    },
+    "selectedSimplified": {
+      "one": "{count} de {total} selecionado, simplificados: {simplified}",
+      "other": "{count} de {total} selecionados, simplificados: {simplified}"
+    },
+    "selectedUpdatesSimplified": {
+      "one": "{count} de {total} selecionado, já importados: {updates}, simplificados: {simplified}",
+      "other": "{count} de {total} selecionados, já importados: {updates}, simplificados: {simplified}"
+    },
+    "run": {
+      "=0": "Importar",
+      "one": "Importar {count}",
+      "other": "Importar {count}"
+    },
+    "added": {
+      "one": "{count} adicionado",
+      "other": "{count} adicionados"
+    },
+    "updated": {
+      "one": "{count} atualizado",
+      "other": "{count} atualizados"
+    },
+    "addedUpdated": {
+      "one": "{count} adicionado, atualizados: {updated}",
+      "other": "{count} adicionados, atualizados: {updated}"
+    },
+    "nothing": "Nada importado",
+    "unreadable": "Não foi possível ler “{name}” como um calendário.",
+    "noEvents": "“{name}” não tem eventos."
+  },
+  "courseView": {
+    "classesThisWeek": {
+      "=0": "Nenhuma aula esta semana",
+      "one": "{count} aula esta semana",
+      "other": "{count} aulas esta semana"
+    },
+    "openAssignments": {
+      "=0": "Tudo em dia",
+      "one": "{count} atividade em aberto",
+      "other": "{count} atividades em aberto"
+    },
+    "teacher": "Professor(a)",
+    "teacherPlaceholder": "Adicionar nome",
+    "email": "E-mail",
+    "emailPlaceholder": "Adicionar e-mail",
+    "officeHours": "Horário de atendimento",
+    "officeHoursPlaceholder": "Adicionar horário",
+    "room": "Sala",
+    "roomPlaceholder": "Adicionar sala",
+    "renameTitle": "Renomear disciplina",
+    "openFolder": "Abrir pasta de notas",
+    "createFolder": "Criar pasta de notas",
+    "delete": "Excluir disciplina",
+    "options": "Opções da disciplina",
+    "newAssignment": "Atividade",
+    "flashcards": {
+      "one": "{count} flashcard nas notas desta disciplina",
+      "other": "{count} flashcards nas notas desta disciplina"
+    },
+    "study": {
+      "=0": "Estudar",
+      "one": "Estudar {count}",
+      "other": "Estudar {count}"
+    },
+    "upNext": "A seguir",
+    "addClass": "Adicionar aula",
+    "noClasses": "Nenhuma aula nas próximas duas semanas",
+    "noClassesText": "Adicione o horário de aulas, ou importe-o do calendário da sua escola.",
+    "doneCount": {
+      "one": "{count} concluída",
+      "other": "{count} concluídas"
+    },
+    "nothingOpen": "Nada em aberto",
+    "nothingOpenText": "As atividades desta disciplina aparecem aqui.",
+    "grades": "Notas",
+    "addCategory": "Adicionar categoria",
+    "newCategoryTitle": "Nova categoria de nota",
+    "currentGrade": "Nota atual",
+    "gradedWeighted": {
+      "one": "{count} com nota · ponderada",
+      "other": "{count} com nota · ponderada"
+    },
+    "gradedByPoints": {
+      "one": "{count} com nota · por pontos",
+      "other": "{count} com nota · por pontos"
+    },
+    "noScores": "Adicione pontuações às atividades",
+    "uncategorized": "Sem categoria",
+    "notCounted": "Não conta: dê um peso a ela",
+    "weightTip": "Parte da nota da disciplina",
+    "weightLabel": "Peso de {category}",
+    "removeWeight": "Remover peso",
+    "removeCategory": "Remover {category}",
+    "weightsSum": "Os pesos somam {total}; a nota é ajustada proporcionalmente.",
+    "newNote": "Nova nota",
+    "noNotes": "Nenhuma nota ainda",
+    "noNotesText": "Use Fazer anotações na aula e cada aula aparece aqui, com data.",
+    "allNotes": {
+      "one": "Todas as {count} notas",
+      "other": "Todas as {count} notas"
+    },
+    "deleted": "Esta disciplina foi excluída",
+    "deletedText": "As atividades, eventos e notas dela continuam nos seus lugares."
+  },
+  "section": {
+    "pages": "Páginas",
+    "assignments": "Atividades",
+    "events": "Eventos",
+    "files": "Arquivos",
+    "notes": "Notas"
+  },
+  "grade": {
+    "otherCategory": "Outros"
+  },
+  "tag": {
+    "defaultColor": "Padrão",
+    "delete": "Excluir tag",
+    "options": "Opções da tag",
+    "items": {
+      "one": "{count} item",
+      "other": "{count} itens"
+    },
+    "nothingTagged": "Nada com a tag #{name}",
+    "nothingTaggedText": "Adicione esta tag a páginas, atividades, eventos ou arquivos pela linha Tags deles.",
+    "showTagged": "Mostrar tudo com a tag #{name}",
+    "remove": "Remover #{name}",
+    "addMore": "Adicionar tag",
+    "add": "Adicionar tag"
+  },
+  "backlinks": {
+    "linkedFrom": {
+      "one": "Vinculado a partir de {count} página",
+      "other": "Vinculado a partir de {count} páginas"
+    }
+  },
+  "setup": {
+    "label": "Configuração inicial",
+    "title": "Prepare-se para o semestre",
+    "progress": {
+      "one": "{count} de {total} concluído",
+      "other": "{count} de {total} concluídos"
+    },
+    "hide": "Ocultar",
+    "hideTip": "Ocultar (não volta mais)",
+    "stepDone": "Concluído",
+    "stepNotDone": "Ainda não concluído",
+    "courses": {
+      "title": "Adicione suas disciplinas",
+      "text": "Cada uma ganha uma cor, uma página própria e sua nota.",
+      "action": "Adicionar uma disciplina"
+    },
+    "schedule": {
+      "title": "Traga seu horário de aulas",
+      "text": "Importe o calendário .ics do Canvas, Google ou Outlook, ou adicione uma aula você mesmo.",
+      "action": "Importar um calendário"
+    },
+    "assignment": {
+      "title": "Adicione uma atividade",
+      "text": "Os prazos aparecem no Início e no calendário, com um lembrete na noite anterior.",
+      "action": "Nova atividade"
+    },
+    "cards": {
+      "title": "Crie um baralho de flashcards",
+      "text": "Os cartões voltam pouco antes de você esquecê-los.",
+      "action": "Começar um baralho"
+    }
+  },
+  "importNotes": {
+    "title": "Importar notas",
+    "intro": "Traga suas notas de outro app. Nada do que você tem aqui muda: elas chegam dentro de uma nova página.",
+    "obsidian": "Obsidian",
+    "obsidianHint": "Uma pasta de cofre (vault)",
+    "notion": "Notion",
+    "notionHint": "Uma exportação Markdown e CSV, como .zip",
+    "markdown": "Pasta Markdown",
+    "markdownHint": "Qualquer pasta com arquivos .md",
+    "unzipped": "Já descompactou sua exportação do Notion?",
+    "unzippedAction": "Escolha a pasta dela",
+    "chooseFolder": "Escolha a pasta onde estão suas notas",
+    "chooseZip": "Escolha sua exportação do Notion (.zip)",
+    "zipFilter": "Exportação do Notion",
+    "folderFallback": "Notas importadas",
+    "notionFallback": "Notion",
+    "looking": "Examinando a pasta…",
+    "unpacking": "Abrindo a exportação…",
+    "notes": {
+      "one": "{count} nota",
+      "other": "{count} notas"
+    },
+    "databases": {
+      "one": "{count} banco de dados",
+      "other": "{count} bancos de dados"
+    },
+    "others": {
+      "one": "{count} outro arquivo",
+      "other": "{count} outros arquivos"
+    },
+    "kindObsidian": "Cofre do Obsidian",
+    "kindNotion": "Exportação do Notion",
+    "kindMarkdown": "Pasta de Markdown",
+    "arrive": "Elas chegam dentro de uma nova página chamada “{name}”. Pastas viram páginas, links continuam links, e as imagens e arquivos que suas notas mostram vêm junto.",
+    "arriveDatabases": "Elas chegam dentro de uma nova página chamada “{name}”. Pastas viram páginas, links continuam links, bancos de dados viram bancos de dados, e as imagens e arquivos que suas notas mostram vêm junto.",
+    "leftOut": {
+      "one": "{count} item deixado de fora ou alterado",
+      "other": "{count} itens deixados de fora ou alterados"
+    },
+    "leftOutLabel": "O que foi deixado de fora ou alterado",
+    "more": {
+      "one": "Mostrar mais {count}",
+      "other": "Mostrar mais {count}"
+    },
+    "why": {
+      "app": "Um quadro ou desenho de outro app: uma página ainda não consegue mostrá-lo",
+      "tooLarge": "Grande demais para importar",
+      "unreadable": "Não foi possível ler",
+      "plain": "Mantido como texto simples: não foi possível ler a formatação",
+      "missing": "Mostra “{name}”, que não está na pasta",
+      "database": "Não pôde virar um banco de dados: as linhas vieram como páginas",
+      "unsafe": "Deixado no zip: o nome dele leva para fora da exportação",
+      "tooDeep": "Deixado de fora: está dentro de pastas demais"
+    },
+    "none": "Nenhuma nota em “{name}”",
+    "noneHint": "Escolha a pasta que guarda suas notas: um cofre do Obsidian, ou qualquer pasta com arquivos Markdown (.md).",
+    "another": "Escolher outra…",
+    "run": {
+      "one": "Importar {count} nota",
+      "other": "Importar {count} notas"
+    },
+    "reading": "Lendo notas… {done} de {total}",
+    "pages": "Criando páginas… {done} de {total}",
+    "files": "Copiando imagens e arquivos… {done} de {total}",
+    "writing": "Gravando notas… {done} de {total}",
+    "progress": "Progresso da importação",
+    "stop": "Parar",
+    "stopping": "Parando…",
+    "done": {
+      "one": "{count} nota importada de {name}",
+      "other": "{count} notas importadas de {name}"
+    },
+    "finished": "Concluído",
+    "finishedHint": "Todo o resto veio como estava.",
+    "stopped": {
+      "one": "Interrompido: {count} nota veio de {name}",
+      "other": "Interrompido: {count} notas vieram de {name}"
+    }
+  },
+  "importIntro": {
+    "title": "Traga suas notas com você",
+    "body": "O Thought Desk agora importa do Obsidian, do Notion ou de qualquer pasta de Markdown. Nada do que você tem aqui muda.",
+    "import": "Importar notas…",
+    "notNow": "Agora não"
+  }
+}
