@@ -1,0 +1,77 @@
+{
+  "tools": {
+    "listingAssignments": "Examinando as atividades",
+    "listingEvents": "Examinando o calendário",
+    "listingCourses": "Examinando as disciplinas",
+    "listingTodos": "Examinando as tarefas nas notas",
+    "listingDecks": "Examinando os baralhos de flashcards",
+    "listingDatabases": "Examinando os bancos de dados",
+    "readingDatabase": "Lendo o banco de dados “{title}”"
+  },
+  "changes": {
+    "createAssignment": "Adicionar a atividade “{title}”",
+    "createdAssignment": "Atividade “{title}” adicionada",
+    "updateAssignment": "Alterar a atividade “{title}”",
+    "updatedAssignment": "Atividade “{title}” alterada",
+    "createEvent": "Adicionar o evento “{title}”",
+    "createdEvent": "Evento “{title}” adicionado",
+    "updateEvent": "Alterar o evento “{title}”",
+    "updatedEvent": "Evento “{title}” alterado",
+    "tickTodo": "Marcar “{text}”",
+    "untickTodo": "Desmarcar “{text}”",
+    "tickedTodo": "“{text}” marcada",
+    "untickedTodo": "“{text}” desmarcada",
+    "addRows": {
+      "one": "Adicionar {count} linha a “{title}”",
+      "other": "Adicionar {count} linhas a “{title}”"
+    },
+    "addedRows": {
+      "one": "{count} linha adicionada a “{title}”",
+      "other": "{count} linhas adicionadas a “{title}”"
+    },
+    "updateRows": {
+      "one": "Alterar {count} linha",
+      "other": "Alterar {count} linhas"
+    },
+    "updatedRows": {
+      "one": "{count} linha alterada",
+      "other": "{count} linhas alteradas"
+    }
+  },
+  "labels": {
+    "due": "Prazo",
+    "course": "Disciplina",
+    "priority": "Prioridade",
+    "notes": "Notas",
+    "title": "Título",
+    "status": "Status",
+    "starts": "Início",
+    "ends": "Término",
+    "location": "Local",
+    "repeats": "Repete",
+    "until": "Até",
+    "note": "Nota"
+  },
+  "values": {
+    "none": "Nenhum",
+    "change": "{from} → {to}",
+    "propertyValue": "{name}: {value}",
+    "propertyChange": "{name}: {from} → {to}"
+  },
+  "priority": {
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta"
+  },
+  "status": {
+    "todo": "A fazer",
+    "doing": "Fazendo",
+    "done": "Concluída"
+  },
+  "repeat": {
+    "none": "Não se repete",
+    "daily": "Todo dia",
+    "weekly": "Toda semana",
+    "monthly": "Todo mês"
+  }
+}
