@@ -1,0 +1,620 @@
+{
+  "typeGroups": {
+    "basic": "Básicas",
+    "app": "Thought Desk",
+    "advanced": "Avançadas",
+    "automatic": "Automáticas"
+  },
+  "types": {
+    "title": "Título",
+    "text": "Texto",
+    "number": "Número",
+    "select": "Seleção",
+    "multiSelect": "Seleção múltipla",
+    "status": "Status",
+    "date": "Data",
+    "checkbox": "Caixa de seleção",
+    "url": "URL",
+    "email": "E-mail",
+    "phone": "Telefone",
+    "files": "Arquivos",
+    "relation": "Relação",
+    "rollup": "Agregação",
+    "formula": "Fórmula",
+    "button": "Botão",
+    "id": "ID",
+    "created": "Data de criação",
+    "edited": "Última edição"
+  },
+  "typeHints": {
+    "title": "O nome da linha",
+    "text": "Notas, nomes, qualquer coisa",
+    "number": "Quantias, preços, notas",
+    "select": "Uma opção de uma lista",
+    "multiSelect": "Várias opções",
+    "status": "A fazer, em andamento, concluído",
+    "date": "Um dia, com horário se quiser",
+    "checkbox": "Sim ou não",
+    "url": "Um endereço da web",
+    "email": "Um endereço de e-mail",
+    "phone": "Um número de telefone",
+    "course": "Uma das suas disciplinas",
+    "tags": "Suas tags, compartilhadas com as páginas",
+    "files": "Arquivos da sua biblioteca",
+    "relation": "Links para linhas de um banco de dados",
+    "rollup": "Totais das linhas relacionadas",
+    "formula": "Calculado a partir de outras propriedades",
+    "button": "Faz algo com um clique",
+    "id": "Um número para cada linha (TASK-12)",
+    "created": "Quando a linha foi adicionada",
+    "edited": "Quando a linha mudou pela última vez"
+  },
+  "statusOptions": {
+    "todo": "Não iniciado",
+    "doing": "Em andamento",
+    "done": "Concluído"
+  },
+  "statusGroups": {
+    "todo": "A fazer",
+    "doing": "Em andamento",
+    "done": "Concluído"
+  },
+  "numberFormats": {
+    "number": "Número",
+    "comma": "Com separador de milhar",
+    "percent": "Porcentagem",
+    "dollar": "Dólar",
+    "euro": "Euro",
+    "pound": "Libra",
+    "yen": "Iene",
+    "rupee": "Rupia"
+  },
+  "rollup": {
+    "show": "Mostrar valores",
+    "count": "Contar linhas",
+    "countValues": "Contar valores",
+    "sum": "Soma",
+    "average": "Média",
+    "min": "Menor",
+    "max": "Maior",
+    "percentChecked": "Porcentagem marcada",
+    "percentDone": "Porcentagem concluída (status)",
+    "earliest": "Data mais antiga",
+    "latest": "Data mais recente"
+  },
+  "calc": {
+    "none": "Nenhum",
+    "count": "Contar tudo",
+    "countValues": "Contar valores",
+    "countEmpty": "Contar vazios",
+    "countUnique": "Contar únicos",
+    "percentFilled": "Porcentagem preenchida",
+    "percentEmpty": "Porcentagem vazia",
+    "sum": "Soma",
+    "average": "Média",
+    "median": "Mediana",
+    "min": "Menor",
+    "max": "Maior",
+    "range": "Amplitude",
+    "checked": "Marcados",
+    "unchecked": "Desmarcados",
+    "percentChecked": "Porcentagem marcada",
+    "earliest": "Mais antiga",
+    "latest": "Mais recente"
+  },
+  "calcShort": {
+    "count": "Total",
+    "countValues": "Valores",
+    "countEmpty": "Vazios",
+    "countUnique": "Únicos",
+    "percentFilled": "Preench.",
+    "percentEmpty": "Vazios",
+    "sum": "Soma",
+    "average": "Média",
+    "median": "Mediana",
+    "min": "Mín",
+    "max": "Máx",
+    "range": "Amplitude",
+    "checked": "Marcados",
+    "unchecked": "Desmarc.",
+    "percentChecked": "Feito",
+    "earliest": "De",
+    "latest": "Até"
+  },
+  "dateRange": "{start} → {end}",
+  "ops": {
+    "isEmpty": "está vazio",
+    "isNotEmpty": "não está vazio",
+    "text": {
+      "contains": "contém",
+      "notContains": "não contém",
+      "is": "é",
+      "isNot": "não é",
+      "startsWith": "começa com",
+      "endsWith": "termina com"
+    },
+    "option": {
+      "is": "é",
+      "isNot": "não é"
+    },
+    "options": {
+      "hasAny": "tem algum de",
+      "hasAll": "tem todos de",
+      "hasNone": "não tem nenhum de"
+    },
+    "list": {
+      "hasAny": "inclui",
+      "hasNone": "não inclui"
+    },
+    "date": {
+      "is": "é",
+      "before": "é antes de",
+      "after": "é depois de",
+      "onOrBefore": "é em ou antes de",
+      "onOrAfter": "é em ou depois de",
+      "pastDays": "está nos últimos",
+      "nextDays": "está nos próximos",
+      "thisWeek": "é nesta semana",
+      "thisMonth": "é neste mês"
+    },
+    "checkbox": {
+      "checked": "está marcado",
+      "unchecked": "não está marcado"
+    }
+  },
+  "relativeDays": {
+    "oneWeekAgo": "Uma semana atrás",
+    "oneWeekFromNow": "Daqui a uma semana"
+  },
+  "rule": {
+    "isEmpty": "{name} está vazio",
+    "isNotEmpty": "{name} não está vazio",
+    "text": {
+      "contains": "{name} contém {value}",
+      "notContains": "{name} não contém {value}",
+      "is": "{name} é {value}",
+      "isNot": "{name} não é {value}",
+      "startsWith": "{name} começa com {value}",
+      "endsWith": "{name} termina com {value}"
+    },
+    "number": {
+      "eq": "{name} = {value}",
+      "neq": "{name} ≠ {value}",
+      "gt": "{name} > {value}",
+      "lt": "{name} < {value}",
+      "gte": "{name} ≥ {value}",
+      "lte": "{name} ≤ {value}"
+    },
+    "option": {
+      "is": "{name} é um de: {values}",
+      "isNot": "{name} não é nenhum de: {values}"
+    },
+    "options": {
+      "hasAny": "{name} tem algum de: {values}",
+      "hasAll": "{name} tem todos de: {values}",
+      "hasNone": "{name} não tem nenhum de: {values}"
+    },
+    "list": {
+      "hasAny": "{name} inclui algum de: {values}",
+      "hasNone": "{name} não inclui nenhum de: {values}"
+    },
+    "date": {
+      "is": {
+        "date": "{name} é {date}",
+        "today": "{name} é hoje",
+        "tomorrow": "{name} é amanhã",
+        "yesterday": "{name} é ontem",
+        "oneWeekAgo": "{name} é uma semana atrás",
+        "oneWeekFromNow": "{name} é daqui a uma semana"
+      },
+      "before": {
+        "date": "{name} é antes de {date}",
+        "today": "{name} é antes de hoje",
+        "tomorrow": "{name} é antes de amanhã",
+        "yesterday": "{name} é antes de ontem",
+        "oneWeekAgo": "{name} é antes de uma semana atrás",
+        "oneWeekFromNow": "{name} é antes de daqui a uma semana"
+      },
+      "after": {
+        "date": "{name} é depois de {date}",
+        "today": "{name} é depois de hoje",
+        "tomorrow": "{name} é depois de amanhã",
+        "yesterday": "{name} é depois de ontem",
+        "oneWeekAgo": "{name} é depois de uma semana atrás",
+        "oneWeekFromNow": "{name} é depois de daqui a uma semana"
+      },
+      "onOrBefore": {
+        "date": "{name} é em ou antes de {date}",
+        "today": "{name} é hoje ou antes",
+        "tomorrow": "{name} é amanhã ou antes",
+        "yesterday": "{name} é ontem ou antes",
+        "oneWeekAgo": "{name} é uma semana atrás ou antes",
+        "oneWeekFromNow": "{name} é daqui a uma semana ou antes"
+      },
+      "onOrAfter": {
+        "date": "{name} é em ou depois de {date}",
+        "today": "{name} é hoje ou depois",
+        "tomorrow": "{name} é amanhã ou depois",
+        "yesterday": "{name} é ontem ou depois",
+        "oneWeekAgo": "{name} é uma semana atrás ou depois",
+        "oneWeekFromNow": "{name} é daqui a uma semana ou depois"
+      },
+      "pastDays": {
+        "one": "{name} está no último {count} dia",
+        "other": "{name} está nos últimos {count} dias"
+      },
+      "nextDays": {
+        "one": "{name} está no próximo {count} dia",
+        "other": "{name} está nos próximos {count} dias"
+      },
+      "thisWeek": "{name} é nesta semana",
+      "thisMonth": "{name} é neste mês"
+    },
+    "checkbox": {
+      "checked": "{name} está marcado",
+      "unchecked": "{name} não está marcado"
+    }
+  },
+  "group": {
+    "empty": "Sem {name}",
+    "emptyUnnamed": "Sem valor",
+    "unchecked": "Desmarcado",
+    "checked": "Marcado"
+  },
+  "calcDays": {
+    "one": "{count} dia",
+    "other": "{count} dias"
+  },
+  "deletedOption": "Opção excluída",
+  "deletedCourse": "Disciplina excluída",
+  "viewNames": {
+    "table": "Tabela",
+    "board": "Quadro",
+    "gallery": "Galeria",
+    "list": "Lista",
+    "calendar": "Calendário",
+    "chart": "Gráfico",
+    "timeline": "Linha do tempo",
+    "form": "Formulário"
+  },
+  "names": {
+    "numbered": "{name} {number}",
+    "copy": "{name} (cópia)",
+    "column": "Coluna {number}",
+    "parentItem": "Item pai",
+    "subItems": "Subitens",
+    "related": "Relacionados",
+    "dates": "Datas"
+  },
+  "history": {
+    "editUndone": "Edição desfeita",
+    "editRedone": "Edição refeita",
+    "cellUndone": "Alteração em “{name}” desfeita",
+    "cellRedone": "Alteração em “{name}” refeita",
+    "buttonUndone": "“{name}” desfeito",
+    "buttonRedone": "“{name}” refeito",
+    "newRowUndone": "Nova linha desfeita",
+    "newRowRedone": "Nova linha refeita",
+    "newRowsUndone": {
+      "=1": "Nova linha desfeita",
+      "one": "{count} nova linha desfeita",
+      "other": "{count} novas linhas desfeitas"
+    },
+    "newRowsRedone": {
+      "=1": "Nova linha refeita",
+      "one": "{count} nova linha refeita",
+      "other": "{count} novas linhas refeitas"
+    },
+    "deleteRowUndone": "Exclusão de “{title}” desfeita",
+    "deleteRowRedone": "Exclusão de “{title}” refeita",
+    "deleteRowsUndone": {
+      "one": "Exclusão de {count} linha desfeita",
+      "other": "Exclusão de {count} linhas desfeita"
+    },
+    "deleteRowsRedone": {
+      "one": "Exclusão de {count} linha refeita",
+      "other": "Exclusão de {count} linhas refeita"
+    },
+    "moveRowUndone": "Movimentação de linha desfeita",
+    "moveRowRedone": "Movimentação de linha refeita",
+    "propertyUndone": "Alterações em “{name}” desfeitas",
+    "propertyRedone": "Alterações em “{name}” refeitas",
+    "addPropertyUndone": "Inclusão de “{name}” desfeita",
+    "addPropertyRedone": "Inclusão de “{name}” refeita",
+    "deletePropertyUndone": "Exclusão de “{name}” desfeita",
+    "deletePropertyRedone": "Exclusão de “{name}” refeita",
+    "changeType": {
+      "text": {
+        "undone": "Desfeita a mudança de “{name}” para Texto",
+        "redone": "Refeita a mudança de “{name}” para Texto"
+      },
+      "number": {
+        "undone": "Desfeita a mudança de “{name}” para Número",
+        "redone": "Refeita a mudança de “{name}” para Número"
+      },
+      "select": {
+        "undone": "Desfeita a mudança de “{name}” para Seleção",
+        "redone": "Refeita a mudança de “{name}” para Seleção"
+      },
+      "multiSelect": {
+        "undone": "Desfeita a mudança de “{name}” para Seleção múltipla",
+        "redone": "Refeita a mudança de “{name}” para Seleção múltipla"
+      },
+      "status": {
+        "undone": "Desfeita a mudança de “{name}” para Status",
+        "redone": "Refeita a mudança de “{name}” para Status"
+      },
+      "date": {
+        "undone": "Desfeita a mudança de “{name}” para Data",
+        "redone": "Refeita a mudança de “{name}” para Data"
+      },
+      "checkbox": {
+        "undone": "Desfeita a mudança de “{name}” para Caixa de seleção",
+        "redone": "Refeita a mudança de “{name}” para Caixa de seleção"
+      },
+      "url": {
+        "undone": "Desfeita a mudança de “{name}” para URL",
+        "redone": "Refeita a mudança de “{name}” para URL"
+      },
+      "email": {
+        "undone": "Desfeita a mudança de “{name}” para E-mail",
+        "redone": "Refeita a mudança de “{name}” para E-mail"
+      },
+      "phone": {
+        "undone": "Desfeita a mudança de “{name}” para Telefone",
+        "redone": "Refeita a mudança de “{name}” para Telefone"
+      },
+      "course": {
+        "undone": "Desfeita a mudança de “{name}” para Disciplina",
+        "redone": "Refeita a mudança de “{name}” para Disciplina"
+      },
+      "tags": {
+        "undone": "Desfeita a mudança de “{name}” para Tags",
+        "redone": "Refeita a mudança de “{name}” para Tags"
+      },
+      "files": {
+        "undone": "Desfeita a mudança de “{name}” para Arquivos",
+        "redone": "Refeita a mudança de “{name}” para Arquivos"
+      },
+      "relation": {
+        "undone": "Desfeita a mudança de “{name}” para Relação",
+        "redone": "Refeita a mudança de “{name}” para Relação"
+      },
+      "rollup": {
+        "undone": "Desfeita a mudança de “{name}” para Agregação",
+        "redone": "Refeita a mudança de “{name}” para Agregação"
+      },
+      "formula": {
+        "undone": "Desfeita a mudança de “{name}” para Fórmula",
+        "redone": "Refeita a mudança de “{name}” para Fórmula"
+      },
+      "button": {
+        "undone": "Desfeita a mudança de “{name}” para Botão",
+        "redone": "Refeita a mudança de “{name}” para Botão"
+      },
+      "id": {
+        "undone": "Desfeita a mudança de “{name}” para ID",
+        "redone": "Refeita a mudança de “{name}” para ID"
+      },
+      "created": {
+        "undone": "Desfeita a mudança de “{name}” para Data de criação",
+        "redone": "Refeita a mudança de “{name}” para Data de criação"
+      },
+      "edited": {
+        "undone": "Desfeita a mudança de “{name}” para Última edição",
+        "redone": "Refeita a mudança de “{name}” para Última edição"
+      }
+    }
+  },
+  "formula": {
+    "loop": "Estas fórmulas se referem umas às outras em um ciclo",
+    "propertyProblem": "{property} tem um problema: {message}"
+  },
+  "savedAsTemplate": "“{title}” salvo como modelo",
+  "addedRowTo": "Linha adicionada a {database}",
+  "buttonHasNoActions": "Este botão ainda não faz nada: adicione ações nas configurações dele",
+  "deletedRow": "“{title}” excluída",
+  "deletedRows": {
+    "one": "{count} linha excluída",
+    "other": "{count} linhas excluídas"
+  },
+  "deletedProperty": "“{name}” excluída",
+  "turnOffSubItems": {
+    "title": "Desativar subitens?",
+    "message": "“{parent}” e “{children}” são excluídas, então as linhas deixam de ficar aninhadas. Desfazer traz tudo de volta.",
+    "confirm": "Desativar"
+  },
+  "import": {
+    "noRows": "Esse arquivo não tem linhas para importar",
+    "imported": {
+      "one": "{count} linha importada para “{name}”",
+      "other": "{count} linhas importadas para “{name}”"
+    },
+    "added": {
+      "one": "{count} linha adicionada do arquivo",
+      "other": "{count} linhas adicionadas do arquivo"
+    }
+  },
+  "export": {
+    "fileName": "{database} - {view}",
+    "saved": "{file} salvo em Downloads"
+  },
+  "templates": {
+    "priority": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta"
+    },
+    "blank": {
+      "name": "Banco de dados vazio",
+      "description": "Uma tabela para moldar como você quiser"
+    },
+    "tasks": {
+      "name": "Tarefas",
+      "description": "Tarefas em um quadro, com prazos no seu calendário",
+      "props": {
+        "title": "Tarefa",
+        "status": "Status",
+        "due": "Prazo",
+        "priority": "Prioridade"
+      },
+      "views": {
+        "allTasks": "Todas as tarefas"
+      }
+    },
+    "projects": {
+      "name": "Projetos",
+      "description": "Trabalhos maiores, em que pé estão e quando vencem",
+      "props": {
+        "title": "Projeto",
+        "status": "Status",
+        "dates": "Datas",
+        "progress": "Progresso",
+        "priority": "Prioridade"
+      },
+      "views": {
+        "allProjects": "Todos os projetos",
+        "byStatus": "Por status"
+      }
+    },
+    "reading": {
+      "name": "Lista de leitura",
+      "description": "Livros e artigos: o que você está lendo e o que achou",
+      "props": {
+        "title": "Título",
+        "author": "Autor",
+        "status": "Status",
+        "rating": "Avaliação",
+        "genre": "Gênero",
+        "pages": "Páginas",
+        "finished": "Terminado em"
+      },
+      "options": {
+        "want": "Quero ler",
+        "reading": "Lendo",
+        "finished": "Lido",
+        "fiction": "Ficção",
+        "science": "Ciência",
+        "history": "História",
+        "forClass": "Para a aula"
+      },
+      "views": {
+        "shelf": "Estante",
+        "byStatus": "Por status"
+      }
+    },
+    "habits": {
+      "name": "Rastreador de hábitos",
+      "description": "Uma linha por dia: marque o que você fez e acompanhe a sequência",
+      "props": {
+        "title": "Dia",
+        "date": "Data",
+        "exercise": "Exercício",
+        "read": "Ler 20 min",
+        "sleep": "Dormir 8h",
+        "water": "Água",
+        "score": "Pontuação"
+      },
+      "views": {
+        "thisMonth": "Este mês",
+        "allDays": "Todos os dias"
+      }
+    },
+    "study": {
+      "name": "Registro de estudos",
+      "description": "Tempo gasto por disciplina, somando conforme você avança",
+      "props": {
+        "title": "Assunto",
+        "date": "Data",
+        "minutes": "Minutos",
+        "focus": "Foco"
+      },
+      "options": {
+        "low": "Distraído",
+        "ok": "Razoável",
+        "deep": "Foco total"
+      },
+      "views": {
+        "log": "Registro",
+        "minutesPerCourse": "Minutos por disciplina"
+      }
+    },
+    "expenses": {
+      "name": "Orçamento",
+      "description": "Gastos por categoria, com totais",
+      "props": {
+        "title": "Gasto",
+        "amount": "Valor",
+        "category": "Categoria",
+        "date": "Data",
+        "paid": "Pago"
+      },
+      "options": {
+        "food": "Alimentação",
+        "rent": "Aluguel",
+        "transport": "Transporte",
+        "books": "Livros e material",
+        "fun": "Lazer",
+        "otherCategory": "Outros"
+      },
+      "views": {
+        "allSpending": "Todos os gastos",
+        "byCategory": "Por categoria",
+        "thisMonth": "Este mês"
+      }
+    },
+    "applications": {
+      "name": "Candidaturas",
+      "description": "Empregos, estágios ou programas: em que pé está cada um",
+      "props": {
+        "title": "Vaga",
+        "company": "Empresa",
+        "stage": "Etapa",
+        "appliedOn": "Candidatura em",
+        "deadline": "Prazo final",
+        "link": "Link",
+        "contact": "Contato"
+      },
+      "options": {
+        "wish": "Lista de desejos",
+        "applied": "Candidatado",
+        "interview": "Entrevista",
+        "offer": "Proposta",
+        "no": "Não foi desta vez"
+      },
+      "views": {
+        "pipeline": "Funil"
+      }
+    },
+    "contacts": {
+      "name": "Pessoas",
+      "description": "Colegas, professores e contatos em um só lugar",
+      "props": {
+        "email": "E-mail",
+        "phone": "Telefone",
+        "birthday": "Aniversário"
+      },
+      "views": {
+        "everyone": "Todos",
+        "cards": "Cartões"
+      }
+    },
+    "recipes": {
+      "name": "Receitas",
+      "description": "Uma galeria de pratos, com a receita em cada página",
+      "props": {
+        "title": "Prato",
+        "meal": "Refeição",
+        "minutes": "Minutos",
+        "tried": "Já fiz",
+        "source": "Fonte"
+      },
+      "options": {
+        "breakfast": "Café da manhã",
+        "lunch": "Almoço",
+        "dinner": "Jantar",
+        "snack": "Lanche"
+      }
+    }
+  }
+}
