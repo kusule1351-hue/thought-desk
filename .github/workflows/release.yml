@@ -62,6 +62,8 @@ env:
   VITE_ASSISTANT: '1'
   # Released builds have sync too (src/lib/sync/flag.ts); the relay's SYNC_ACCESS decides who may use it.
   VITE_SYNC: '1'
+  # Released builds have Canvas (src/lib/canvas-flag.ts), which stays hidden in a build without this.
+  VITE_CANVAS: '1'
 
 jobs:
   windows:
