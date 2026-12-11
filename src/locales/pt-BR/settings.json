@@ -1,0 +1,479 @@
+{
+  "language": {
+    "label": "Idioma",
+    "hint": "Menus, botões e mensagens. A janela reinicia para mudar.",
+    "system": "Sistema ({language})"
+  },
+  "general": {
+    "title": "Geral"
+  },
+  "you": {
+    "name": "Nome",
+    "nameHint": "O Início cumprimenta você por ele",
+    "yourName": "Seu nome"
+  },
+  "account": {
+    "title": "Conta",
+    "username": "@{username}",
+    "usernameEmail": "@{username} · {email}",
+    "noUsername": "Ainda sem nome de usuário",
+    "noUsernameEmail": "Ainda sem nome de usuário · {email}",
+    "editProfile": "Editar perfil…",
+    "signedOut": "Não conectado",
+    "signedOutHint": "Entre para adicionar amigos e escrever juntos. Suas notas continuam neste computador.",
+    "signIn": "Entrar…",
+    "delete": {
+      "heading": "Saindo do Thought Desk",
+      "label": "Excluir conta",
+      "hint": "Exclui de vez seu login, perfil, amigos e cópia sincronizada. As notas neste computador continuam.",
+      "button": "Excluir conta…",
+      "title": "Excluir sua conta?",
+      "titleFor": "Excluir a conta {who}?",
+      "message": "Isso exclui seu login, seu perfil e amigos, sua cópia sincronizada e o que o assistente contabilizou, e cancela o Thought Desk Pro. Não é possível desfazer. As notas neste computador continuam.",
+      "confirm": "Excluir conta",
+      "codeTitle": "Digite o código que enviamos",
+      "codeMessage": "Para confirmar que é você, enviamos um código de 6 dígitos para {email}.",
+      "codePlaceholder": "Código de 6 dígitos",
+      "done": "Sua conta foi excluída.",
+      "signedOut": "Entre primeiro.",
+      "offline": "Não foi possível acessar o servidor do Thought Desk, então nada foi excluído. Verifique sua conexão e tente de novo.",
+      "unproved": "Seu login precisa ser confirmado de novo. Nada foi excluído. Tente mais uma vez.",
+      "failed": "Não foi possível excluir a conta agora. Nada foi excluído. Tente de novo daqui a pouco, ou escreva para support@thoughtdesk.org.",
+      "unavailable": "A conta não pode ser excluída por aqui agora. Escreva para support@thoughtdesk.org e nós a excluímos para você."
+    }
+  },
+  "sync": {
+    "label": "Armazenamento de sincronização",
+    "used": "{used} de {limit} usados",
+    "left": "{used} de {limit} usados · {left} restantes",
+    "full": "O armazenamento de sincronização está cheio. Novas alterações ficam neste computador até você liberar espaço.",
+    "loading": "Verificando o armazenamento de sincronização…",
+    "failed": "Não foi possível verificar o armazenamento de sincronização agora.",
+    "welcome": {
+      "title": "Você ganha 1 GB de armazenamento de sincronização grátis",
+      "body": "Tenha suas notas em todos os seus computadores, criptografadas para que só você possa lê-las.",
+      "gotIt": "Entendi",
+      "setUp": "Configurar sincronização",
+      "signIn": "Entrar para configurar"
+    },
+    "offHint": "Tenha suas notas em todos os seus computadores, criptografadas para que só você possa lê-las.",
+    "turnOn": "Ativar sincronização",
+    "create": {
+      "title": "Guarde sua chave de recuperação",
+      "hint": "Se você perder esta chave e todos os seus computadores, a cópia sincronizada não poderá ser aberta. As notas nos seus computadores ficam bem.",
+      "keyLabel": "Chave de recuperação",
+      "copy": "Copiar",
+      "copied": "Chave de recuperação copiada",
+      "saved": "Guardei minha chave de recuperação",
+      "continue": "Continuar",
+      "copyNote": "A área de transferência é limpa 30 segundos depois que você copia."
+    },
+    "join": {
+      "title": "Digite sua chave de recuperação",
+      "hint": "A sincronização já está configurada para esta conta. Digite a chave de recuperação que você guardou na época.",
+      "placeholder": "Chave de recuperação",
+      "wrong": "Essa chave de recuperação não abre suas notas sincronizadas. Confira e tente de novo.",
+      "empty": "Esta cópia sincronizada ainda está vazia. Se você não tem a chave de recuperação dela, pode começar uma nova.",
+      "startOver": "Começar uma nova cópia",
+      "lost": "Perdeu sua chave de recuperação e nenhum computador ainda sincroniza? Você pode excluir a cópia sincronizada e começar uma nova. As notas nos seus computadores continuam.",
+      "replace": "Excluir e recomeçar…",
+      "replaceConfirm": {
+        "title": "Excluir a cópia sincronizada e recomeçar?",
+        "message": "Tudo na cópia sincronizada é excluído do servidor, e não é possível desfazer. Depois, uma nova cópia é criada, com uma nova chave de recuperação, a partir das notas deste computador. As notas nos seus computadores continuam. Para confirmar que é você, primeiro enviaremos um código por e-mail.",
+        "confirm": "Excluir e recomeçar"
+      }
+    },
+    "unlock": {
+      "title": "A sincronização precisa da sua chave de recuperação",
+      "hint": "Este computador não tem mais a chave das suas notas sincronizadas. Digite sua chave de recuperação para continuar sincronizando.",
+      "button": "Desbloquear"
+    },
+    "setup": {
+      "title": "Configurando a sincronização. Você pode continuar trabalhando.",
+      "starting": "Começando…",
+      "pulling": "Recebendo suas notas…",
+      "text": "Mesclando suas páginas…",
+      "pushing": "Enviando suas notas…",
+      "offline": "Aguardando uma conexão…"
+    },
+    "status": {
+      "idle": "Atualizado",
+      "syncing": "Sincronizando…",
+      "offline": "Offline, vai se atualizar depois",
+      "clock": "O relógio do seu computador está errado",
+      "update": "Atualize o Thought Desk para continuar sincronizando",
+      "full": "O armazenamento de sincronização está cheio",
+      "gone": "A cópia sincronizada foi excluída. Suas notas aqui estão seguras. Desative e ative a sincronização de novo para começar uma nova.",
+      "error": "A sincronização encontrou um problema e vai tentar de novo",
+      "signedOut": "Entre de novo para continuar sincronizando",
+      "conflicts": "A sincronização continua encontrando alterações de outro computador e vai tentar de novo"
+    },
+    "lastSynced": "Última sincronização {time}",
+    "never": "Ainda não sincronizado",
+    "syncNow": "Sincronizar agora",
+    "turnOff": "Desativar sincronização",
+    "turnOffConfirm": {
+      "title": "Desativar a sincronização?",
+      "message": "Este computador para de sincronizar. Suas notas continuam aqui, e a cópia sincronizada também. Ativar a sincronização de novo pede sua chave de recuperação.",
+      "confirm": "Desativar sincronização"
+    },
+    "deleteCopy": "Excluir cópia sincronizada",
+    "deleteConfirm": {
+      "title": "Excluir a cópia sincronizada?",
+      "message": "Isso remove da nuvem tudo o que o Thought Desk sincronizou, e não é possível desfazer: nada no servidor pode ser recuperado. Seus outros computadores param de sincronizar. As notas nos seus computadores continuam.",
+      "confirm": "Excluir cópia sincronizada"
+    },
+    "errors": {
+      "offline": "Não foi possível acessar o servidor de sincronização. Verifique sua conexão e tente de novo.",
+      "clock": "O relógio deste computador está errado em mais de dez minutos. Acerte a hora e tente de novo.",
+      "update": "Atualize o Thought Desk para usar a sincronização.",
+      "taken": "A sincronização acabou de ser configurada em outro computador. Digite a chave de recuperação dele.",
+      "generic": "Não foi possível iniciar a sincronização. Tente de novo daqui a pouco.",
+      "gone": "A cópia sincronizada deste computador já tinha sido excluída ou substituída, então nada foi excluído.",
+      "signedOut": "Entre de novo para usar a sincronização.",
+      "closed": "A sincronização ainda não está aberta para esta conta.",
+      "unproved": "Seu login precisa ser confirmado de novo. Nada foi excluído. Tente mais uma vez."
+    },
+    "unreadable": {
+      "one": "{count} item não pôde ser lido neste computador",
+      "other": "{count} itens não puderam ser lidos neste computador"
+    },
+    "backup": {
+      "text": "Uma cópia das suas notas de antes de ativar a sincronização fica guardada neste computador.",
+      "delete": "Excluir backup",
+      "deleteConfirm": {
+        "title": "Excluir o backup?",
+        "message": "Isso exclui a cópia das suas notas feita antes de ativar a sincronização. Não é possível desfazer, e suas notas no Thought Desk não são alteradas.",
+        "confirm": "Excluir backup"
+      }
+    }
+  },
+  "appearance": {
+    "title": "Aparência",
+    "theme": "Tema",
+    "themes": {
+      "light": "Claro",
+      "dark": "Escuro",
+      "auto": "Automático"
+    },
+    "colorTheme": "Tema de cores",
+    "colorThemeHint": "Fundos e texto, no claro e no escuro",
+    "customTheme": "Personalizado",
+    "themeColor": "Cor do tema",
+    "ownTheme": "Seu próprio tema",
+    "ownThemeHint": "Gire a roda para escolher uma cor e vá em direção à borda para um tom mais forte. As versões clara e escura são feitas para combinar, com o texto sempre fácil de ler.",
+    "tint": "Tom",
+    "themeIdeas": {
+      "ocean": "Oceano",
+      "forest": "Floresta",
+      "sand": "Areia",
+      "blush": "Rosado",
+      "lavender": "Lavanda",
+      "mint": "Menta"
+    },
+    "accentColor": "Cor de destaque",
+    "customAccent": "Personalizada · {hex}",
+    "brightness": "Brilho",
+    "hexColor": "Cor hex",
+    "previewButton": "Botão",
+    "previewSelected": "selecionado",
+    "pageFont": "Fonte da página",
+    "pageFontHint": "Títulos e escrita",
+    "fonts": {
+      "sans": "Padrão",
+      "serif": "Serifada",
+      "mono": "Mono"
+    },
+    "fontSample": "Ag",
+    "zoom": "Zoom",
+    "zoomHint": "Tudo maior ou menor, também com {mod} e a roda do mouse",
+    "zoomHintMac": "Tudo maior ou menor, também com um movimento de pinça no trackpad",
+    "zoomLevel": "Zoom {level}, voltar para {normal}",
+    "textSize": "Tamanho do texto",
+    "textSizeHint": "O tamanho da escrita nas páginas",
+    "textSizes": {
+      "small": "Pequeno",
+      "default": "Padrão",
+      "large": "Grande",
+      "xlarge": "Maior"
+    }
+  },
+  "sidebar": {
+    "title": "Barra lateral",
+    "show": {
+      "home": "Mostrar Início na barra lateral",
+      "study": "Mostrar Central de estudos na barra lateral",
+      "calendar": "Mostrar Calendário na barra lateral",
+      "files": "Mostrar Arquivos na barra lateral",
+      "friends": "Mostrar Cowork na barra lateral",
+      "favorites": "Mostrar Favoritos na barra lateral",
+      "databases": "Mostrar Bancos de dados na barra lateral",
+      "tags": "Mostrar Tags na barra lateral"
+    },
+    "note": "Os itens ocultos continuam a um atalho ou uma busca de distância. Clique com o botão direito em um item da barra lateral para ocultá-lo por lá."
+  },
+  "writing": {
+    "title": "Escrita",
+    "spellcheck": "Verificar ortografia",
+    "spellcheckHint": "Sublinhar palavras que parecem erradas"
+  },
+  "capture": {
+    "title": "Captura rápida",
+    "anywhere": "Capturar de qualquer lugar",
+    "anywhereHint": "{shortcut} abre a Captura rápida mesmo com o Thought Desk em segundo plano",
+    "anywhereHintNoShortcut": "O atalho dela abre a Captura rápida mesmo com o Thought Desk em segundo plano"
+  },
+  "calendar": {
+    "title": "Calendário",
+    "weekStart": "A semana começa em",
+    "import": "Importar um calendário",
+    "importHint": "Horários de aula e prazos de um arquivo .ics (Canvas, Google, Outlook)",
+    "importButton": "Importar…"
+  },
+  "reminders": {
+    "title": "Lembretes",
+    "assignments": "Atividades",
+    "assignmentsHint": "Mais um lembrete uma hora antes de tudo que tem horário de entrega",
+    "assignmentReminders": "Lembretes de atividades",
+    "assignmentsOff": "Desligados",
+    "eveningBefore": "Na noite anterior",
+    "thatMorning": "Na mesma manhã",
+    "events": "Antes dos eventos",
+    "eventsHint": "Só eventos com horário de início",
+    "eventReminders": "Lembretes de eventos",
+    "eventsOff": "Desligados",
+    "minutes": {
+      "one": "{count} min",
+      "other": "{count} min"
+    }
+  },
+  "courses": {
+    "title": "Disciplinas",
+    "add": "Adicionar disciplina",
+    "changeColor": "Alterar cor",
+    "assignmentCount": {
+      "one": "{count} atividade",
+      "other": "{count} atividades"
+    },
+    "empty": "Disciplinas agrupam atividades e eventos e dão uma cor a eles.",
+    "renameTitle": "Renomear disciplina"
+  },
+  "storage": {
+    "title": "Armazenamento",
+    "pages": {
+      "one": "<num>{count}</num><noun>Página</noun>",
+      "other": "<num>{count}</num><noun>Páginas</noun>"
+    },
+    "assignments": {
+      "one": "<num>{count}</num><noun>Atividade</noun>",
+      "other": "<num>{count}</num><noun>Atividades</noun>"
+    },
+    "events": {
+      "one": "<num>{count}</num><noun>Evento</noun>",
+      "other": "<num>{count}</num><noun>Eventos</noun>"
+    },
+    "files": {
+      "one": "<num>{count}</num><noun>Arquivo</noun>",
+      "other": "<num>{count}</num><noun>Arquivos</noun>"
+    },
+    "size": "Tamanho",
+    "sizes": "Banco de dados de {database} · arquivos de {files}",
+    "location": "Local",
+    "copyPath": "Copiar caminho",
+    "pathCopied": "Caminho da pasta copiado",
+    "change": "Alterar…",
+    "missing": "Pasta escolhida não encontrada",
+    "missingHint": "{path} não estava lá quando o Thought Desk iniciou, então estas são as notas da pasta dele. Conecte o disco e reinicie, ou continue usando esta pasta.",
+    "useThisFolder": "Usar esta pasta",
+    "ownFolder": "Pasta do próprio Thought Desk",
+    "useDefault": "Usar padrão",
+    "cloud": "Esta pasta está no {service}",
+    "cloudHint": "Tudo bem usar em um computador. Nunca abra estas notas em dois computadores ao mesmo tempo, ou o banco de dados pode ser danificado. Os backups ficam separados, neste computador.",
+    "backups": "Backups",
+    "backupLast": "Último backup em {date}",
+    "backupNone": "Nenhum backup ainda. O primeiro é feito um minuto depois que o Thought Desk inicia.",
+    "backupDamaged": "O banco de dados não passou na verificação, então nenhum backup novo foi feito. Os que você já tem foram mantidos.",
+    "backupFailed": "Não foi possível fazer o último backup. O Thought Desk tenta de novo a cada hora.",
+    "openBackups": "Abrir pasta",
+    "restore": "Restaurar…",
+    "restoreThis": "Restaurar",
+    "restoreFrom": "Restaurar o backup de {date}",
+    "restoreConfirm": {
+      "title": "Restaurar este backup?",
+      "message": "O Thought Desk reinicia com suas notas como estavam em {date}. As notas que você tem agora são guardadas numa pasta “{replaced}” dentro da sua pasta de notas, não excluídas. Os arquivos que você adicionou continuam como estão.",
+      "messageSync": "O Thought Desk reinicia com suas notas como estavam em {date}. As notas que você tem agora são guardadas numa pasta “{replaced}” dentro da sua pasta de notas, não excluídas. Os arquivos que você adicionou continuam como estão. A sincronização está ativada, então as alterações que sua cópia sincronizada já tem voltam depois.",
+      "confirm": "Restaurar backup"
+    },
+    "export": "Exportar todas as notas",
+    "exportHint": "Cada página como um arquivo Markdown, em pastas como na barra lateral, com os bancos de dados em CSV e os arquivos que eles usam.",
+    "exportButton": "Exportar…",
+    "import": "Importar notas",
+    "importHint": "Do Obsidian, do Notion ou de uma pasta Markdown. Elas chegam dentro de uma nova página.",
+    "importButton": "Importar…",
+    "noteBackups": "Tudo fica guardado em um arquivo SQLite mais uma pasta de arquivos, na pasta acima. Cerca de uma vez por dia o Thought Desk copia o banco de dados para a pasta de backups, e mantém os últimos sete dias e mais quatro semanas anteriores. Os arquivos que você adicionou não entram nos backups."
+  },
+  "about": {
+    "title": "Sobre",
+    "version": "Thought Desk {version}",
+    "updating": "Atualizando…",
+    "updatingPercent": "Atualizando {percent}…",
+    "install": "Instalar {version}",
+    "checking": "Verificando…",
+    "check": "Verificar atualizações",
+    "welcome": "Boas-vindas",
+    "welcomeHint": "O tour rápido com que uma nova instalação começa: seu nome, a aparência, três coisas que vale saber",
+    "showWelcome": "Mostrar de novo"
+  },
+  "keyboard": {
+    "title": "Atalhos de teclado",
+    "resetAll": "Redefinir tudo",
+    "intro": "Clique em um atalho e pressione as novas teclas. {escape} cancela; {backspace} remove.",
+    "noShortcut": "Sem atalho",
+    "needsModifier": "Adicione {mod} ou {alt}, para não atrapalhar a digitação",
+    "usedFor": "{keys} é usado para {command}",
+    "takenFrom": "Tirado de “{command}”",
+    "worksAnywhere": "Funciona em qualquer lugar do computador",
+    "whenNotTyping": "Quando não estiver digitando",
+    "backToDefault": "Voltar ao padrão",
+    "reset": "Redefinir {command}",
+    "keysLabel": "{command}: {keys}. Alterar atalho",
+    "keysLabelNone": "{command}: nenhum. Alterar atalho",
+    "orKeys": "{first} ou {second}",
+    "or": "ou",
+    "pressKeys": "Pressione as teclas…",
+    "none": "Nenhum",
+    "inEditor": "No editor"
+  },
+  "help": {
+    "dialog": "Atalhos de teclado",
+    "inPage": "Em uma página",
+    "markdown": "Digite no início de uma linha",
+    "typeThenSpace": "<typed>{type}</typed><sep>e depois</sep><keycap>{space}</keycap>",
+    "inTable": "Em uma tabela de banco de dados",
+    "tableKeys": {
+      "save": "Salvar a célula",
+      "next": "Próxima célula",
+      "newLine": "Nova linha no texto",
+      "cancel": "Cancelar a edição",
+      "undo": "Desfazer uma alteração"
+    },
+    "openAnyTime": "Abra esta folha quando quiser com <kbd>{mod}</kbd><kbd>/</kbd>",
+    "change": "Alterar atalhos"
+  },
+  "shortcutGroups": {
+    "general": "Geral",
+    "tabs": "Abas",
+    "goTo": "Ir para",
+    "calendar": "Calendário"
+  },
+  "commands": {
+    "search": "Buscar em tudo",
+    "newPage": "Nova página",
+    "capture": "Captura rápida",
+    "sidebar": "Mostrar ou ocultar a barra lateral",
+    "split": "Visualização dividida (uma segunda página ao lado desta)",
+    "theme": "Claro ou escuro",
+    "help": "Atalhos de teclado",
+    "back": "Voltar",
+    "forward": "Avançar",
+    "zoomIn": "Aumentar zoom",
+    "zoomOut": "Diminuir zoom",
+    "zoomReset": "Tamanho real",
+    "newTab": "Nova aba",
+    "closeTab": "Fechar aba",
+    "nextTab": "Próxima aba",
+    "prevTab": "Aba anterior",
+    "moveTabLeft": "Mover aba para a esquerda",
+    "moveTabRight": "Mover aba para a direita",
+    "calendarPrev": "Mês ou semana anterior",
+    "calendarNext": "Próximo mês ou semana",
+    "calendarToday": "Hoje"
+  },
+  "editorCommands": {
+    "selectAll": "Selecionar tudo",
+    "bold": "Negrito",
+    "copy": "Copiar",
+    "duplicateBlock": "Duplicar bloco",
+    "inlineCode": "Código na linha",
+    "italic": "Itálico",
+    "save": "Salvar",
+    "underline": "Sublinhado",
+    "paste": "Colar",
+    "cut": "Recortar",
+    "redo": "Refazer",
+    "undo": "Desfazer",
+    "strikethrough": "Tachado",
+    "highlight": "Realçar",
+    "inlineMath": "Matemática na linha",
+    "heading1": "Título 1",
+    "heading2": "Título 2",
+    "heading3": "Título 3",
+    "closeWindow": "Fechar janela"
+  },
+  "editorKeys": {
+    "insertBlock": "Inserir um bloco",
+    "mention": "Vincular uma página, atividade ou arquivo",
+    "addLink": "Adicionar um link ao texto selecionado",
+    "formatting": "Negrito, itálico, sublinhado",
+    "inlineMathSelection": "Matemática na linha (ou transformar o texto selecionado em matemática)",
+    "inlineMathTyping": "Matemática na linha enquanto digita",
+    "formula": "Em uma fórmula: sugestões, próximo espaço, concluir",
+    "indent": "Recuar item da lista",
+    "flashcards": "Flashcards: mostrar resposta, depois avaliar"
+  },
+  "markdownKeys": {
+    "heading": "Título",
+    "bulletedList": "Lista com marcadores",
+    "numberedList": "Lista numerada",
+    "checklist": "Checklist",
+    "quote": "Citação",
+    "codeBlock": "Bloco de código",
+    "mathBlock": "Bloco de matemática",
+    "divider": "Divisor"
+  },
+  "keys": {
+    "escape": "Esc",
+    "delete": "Del",
+    "backspace": "Backspace",
+    "pageUp": "PgUp",
+    "pageDown": "PgDn",
+    "home": "Home",
+    "end": "End",
+    "insert": "Insert",
+    "shift": "Shift",
+    "ctrl": "Ctrl",
+    "tab": "Tab",
+    "enter": "Enter",
+    "space": "Espaço",
+    "numpad": "Num {key}",
+    "numpadAdd": "Num Mais",
+    "numpadSubtract": "Num Menos",
+    "numpadMultiply": "Num Multiplicar",
+    "numpadDivide": "Num Dividir",
+    "numpadDecimal": "Num Decimal",
+    "numpadEnter": "Num Enter",
+    "numpadEqual": "Num Igual",
+    "numpadComma": "Num Vírgula"
+  },
+  "colors": {
+    "red": "Vermelho",
+    "orange": "Laranja",
+    "yellow": "Amarelo",
+    "green": "Verde",
+    "teal": "Verde-azulado",
+    "blue": "Azul",
+    "indigo": "Anil",
+    "purple": "Roxo",
+    "pink": "Rosa",
+    "gray": "Cinza",
+    "graphite": "Grafite"
+  },
+  "palettes": {
+    "default": "Padrão",
+    "paper": "Papel",
+    "slate": "Ardósia",
+    "sage": "Sálvia",
+    "rose": "Rosa",
+    "dusk": "Crepúsculo"
+  }
+}

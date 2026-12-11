@@ -1,0 +1,176 @@
+{
+  "title": "Compartilhar na web",
+  "lead": "Crie uma página da web a partir desta página e receba um link para compartilhar. Suas notas aqui continuam como estão.",
+  "notice": "Isto cria uma cópia pública que não é criptografada. Qualquer pessoa com o link pode lê-la.",
+  "needAccount": "Compartilhar na web precisa de uma conta.",
+  "signIn": "Entrar",
+  "leftOut": {
+    "databases": {
+      "one": "{count} banco de dados",
+      "other": "{count} bancos de dados"
+    },
+    "files": {
+      "one": "{count} arquivo",
+      "other": "{count} arquivos"
+    },
+    "pictures": {
+      "one": "{count} imagem",
+      "other": "{count} imagens"
+    },
+    "line": "Não serão mostrados: {items}."
+  },
+  "skipped": {
+    "one": "{count} imagem não pôde ser incluída.",
+    "other": "{count} imagens não puderam ser incluídas."
+  },
+  "link": "Link público",
+  "copy": "Copiar",
+  "copied": "Link copiado",
+  "copyLink": "Copiar link",
+  "copyDone": "Copiado",
+  "open": "Abrir",
+  "openLink": "Abrir no navegador",
+  "notPublished": "Não publicada",
+  "publish": "Publicar",
+  "publishing": "Publicando…",
+  "update": "Atualizar",
+  "updating": "Atualizando…",
+  "unpublish": "Despublicar",
+  "unpublishing": "Despublicando…",
+  "publishedOn": "Publicada {time}",
+  "updatedOn": "Última atualização {time}",
+  "changed": "Alterações não publicadas",
+  "upToDate": "Atualizada · {time}",
+  "unpublished": "Página despublicada",
+  "unpublishConfirm": {
+    "title": "Despublicar esta página?",
+    "message": "O link vai parar de funcionar. Publicar de novo cria um novo link.",
+    "confirm": "Despublicar"
+  },
+  "usage": {
+    "one": "{used} de {count} página publicada",
+    "other": "{used} de {count} páginas publicadas"
+  },
+  "upgrade": "Fazer upgrade para o Pro",
+  "full": {
+    "free": {
+      "one": "O plano gratuito inclui {count} página publicada.",
+      "other": "O plano gratuito inclui {count} páginas publicadas."
+    },
+    "pro": {
+      "one": "O Pro inclui {count} página publicada.",
+      "other": "O Pro inclui {count} páginas publicadas."
+    },
+    "unpublish": {
+      "=1": "Despublique uma para publicar esta página.",
+      "one": "Despublique {count} página para publicar esta.",
+      "other": "Despublique {count} páginas para publicar esta."
+    },
+    "unpublishOrUpgrade": {
+      "=1": "Despublique uma para publicar esta página, ou faça upgrade para o Pro para ter até {pro}.",
+      "one": "Despublique {count} página para publicar esta, ou faça upgrade para o Pro para ter até {pro}.",
+      "other": "Despublique {count} páginas para publicar esta, ou faça upgrade para o Pro para ter até {pro}."
+    },
+    "line": "{fact} {action}"
+  },
+  "errors": {
+    "signedOut": "Você precisa entrar para publicar.",
+    "closed": "A publicação ainda não está aberta para a sua conta.",
+    "blocked": "A publicação está desativada para esta conta. Escreva para support@thoughtdesk.org se achar que isso é um erro.",
+    "off": "A publicação não está disponível agora. Tente de novo mais tarde.",
+    "tooBig": "Esta página é grande demais para publicar. O texto e as imagens podem somar até {size} MB.",
+    "pictures": "Esta página mostra mais de {limit} imagens. Remova algumas e tente de novo.",
+    "type": "A imagem {name} não é de um tipo que pode ser mostrado na web.",
+    "day": "Você já publicou {limit} vezes hoje, que é o máximo. Tente de novo amanhã.",
+    "bad": "Não foi possível publicar esta página.",
+    "offline": "Não foi possível acessar o servidor. Verifique sua conexão e tente de novo.",
+    "failed": "Algo deu errado. Tente de novo daqui a pouco."
+  },
+  "settings": {
+    "title": "Páginas publicadas",
+    "count": "{count} de {limit}",
+    "empty": "Nada publicado. Use “Compartilhar na web” no menu de uma página.",
+    "failed": "Não foi possível carregar suas páginas publicadas."
+  },
+  "forms": {
+    "title": "Compartilhar formulário na web",
+    "button": "Compartilhar na web…",
+    "lead": "Coloque este formulário na web. Qualquer pessoa com o link pode preenchê-lo, e cada resposta vira uma linha no banco de dados.",
+    "notice": "Qualquer pessoa com o link pode responder. As respostas ficam guardadas no servidor, sem criptografia, até este app adicioná-las ao banco de dados.",
+    "needAccount": "Formulários na web precisam de uma conta.",
+    "leftOut": {
+      "one": "{count} pergunta não pode ser feita na web.",
+      "other": "{count} perguntas não podem ser feitas na web."
+    },
+    "waiting": {
+      "=0": "Nenhuma resposta esperando",
+      "one": "{count} resposta esperando",
+      "other": "{count} respostas esperando"
+    },
+    "collected": {
+      "one": "{count} resposta adicionada ao banco de dados até agora",
+      "other": "{count} respostas adicionadas ao banco de dados até agora"
+    },
+    "collectNow": "Coletar agora",
+    "collecting": "Coletando…",
+    "accepting": "Aceitando respostas",
+    "closedNote": "O link continua funcionando, mas a página diz que não está aceitando respostas.",
+    "notShared": "Não compartilhado",
+    "sharedOn": "Compartilhado {time}",
+    "changed": "Alterações não compartilhadas",
+    "upToDate": "Atualizado · {time}",
+    "share": "Compartilhar",
+    "sharing": "Compartilhando…",
+    "stop": "Parar de compartilhar",
+    "stopping": "Parando…",
+    "stopped": "O formulário não está mais compartilhado",
+    "noneNew": "Nenhuma resposta nova",
+    "arrived": {
+      "one": "{count} resposta nova adicionada a {database}",
+      "other": "{count} respostas novas adicionadas a {database}"
+    },
+    "stopConfirm": {
+      "title": "Parar de compartilhar este formulário?",
+      "message": "As respostas que ainda estão esperando são adicionadas ao banco de dados primeiro. Depois o link para de funcionar.",
+      "confirm": "Parar de compartilhar"
+    },
+    "usage": {
+      "one": "{used} de {count} formulário compartilhado",
+      "other": "{used} de {count} formulários compartilhados"
+    },
+    "full": {
+      "free": {
+        "one": "O plano gratuito inclui {count} formulário compartilhado.",
+        "other": "O plano gratuito inclui {count} formulários compartilhados."
+      },
+      "pro": {
+        "one": "O Pro inclui {count} formulário compartilhado.",
+        "other": "O Pro inclui {count} formulários compartilhados."
+      },
+      "stop": {
+        "=1": "Pare de compartilhar um para compartilhar este formulário.",
+        "one": "Pare de compartilhar {count} formulário para compartilhar este.",
+        "other": "Pare de compartilhar {count} formulários para compartilhar este."
+      },
+      "stopOrUpgrade": {
+        "=1": "Pare de compartilhar um para compartilhar este formulário, ou faça upgrade para o Pro para ter até {pro}.",
+        "one": "Pare de compartilhar {count} formulário para compartilhar este, ou faça upgrade para o Pro para ter até {pro}.",
+        "other": "Pare de compartilhar {count} formulários para compartilhar este, ou faça upgrade para o Pro para ter até {pro}."
+      }
+    },
+    "errors": {
+      "signedOut": "Você precisa entrar para compartilhar um formulário.",
+      "closed": "Formulários na web ainda não estão abertos para a sua conta.",
+      "blocked": "Formulários na web estão desativados para esta conta. Escreva para support@thoughtdesk.org se achar que isso é um erro.",
+      "off": "Formulários na web não estão disponíveis agora. Tente de novo mais tarde.",
+      "busy": "Outro computador seu está coletando respostas. Tente de novo daqui a pouco.",
+      "empty": "Este formulário não tem nenhuma pergunta que possa ser feita na web.",
+      "bad": "Não foi possível compartilhar este formulário."
+    },
+    "settings": {
+      "title": "Formulários na web",
+      "empty": "Nenhum formulário compartilhado. Use “Compartilhar na web” em uma visualização de formulário.",
+      "failed": "Não foi possível carregar seus formulários."
+    }
+  }
+}

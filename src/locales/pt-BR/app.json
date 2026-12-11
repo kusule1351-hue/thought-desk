@@ -1,0 +1,69 @@
+{
+  "keys": {
+    "ctrl": "Ctrl",
+    "alt": "Alt"
+  },
+  "empty": {
+    "title": "Uma mesa limpa",
+    "body": "Crie uma página para começar a escrever. Tudo fica neste computador.",
+    "newPage": "Nova página"
+  },
+  "resizeSplit": "Redimensionar a visualização dividida",
+  "filesAdded": {
+    "=1": "“{name}” adicionado a Arquivos",
+    "one": "{count} arquivo adicionado a Arquivos",
+    "other": "{count} arquivos adicionados a Arquivos"
+  },
+  "movedToTrash": "“{title}” movida para a Lixeira",
+  "confirm": "Confirmar",
+  "somethingWentWrong": "Algo deu errado",
+  "zoom": {
+    "level": "Zoom {level}",
+    "reset": "Redefinir"
+  },
+  "updates": {
+    "browserOnly": "As atualizações são verificadas no app instalado.",
+    "ready": "Thought Desk {version} está pronto para instalar",
+    "install": "Atualizar",
+    "upToDate": "Thought Desk está atualizado."
+  },
+  "dataFolder": {
+    "moving": "Movendo suas notas…",
+    "chooseTitle": "Escolha uma pasta para suas notas",
+    "openExisting": {
+      "title": "Abrir as notas dessa pasta?",
+      "message": "{folder} já tem notas do Thought Desk. O Thought Desk vai reiniciar com elas no lugar das notas abertas agora, que ficam onde estão. Para mover as notas abertas agora, escolha uma pasta vazia.",
+      "messageChanged": "{folder} já tem notas do Thought Desk, alteradas pela última vez em {date}. O Thought Desk vai reiniciar com elas no lugar das notas abertas agora, que ficam onde estão. Para mover as notas abertas agora, escolha uma pasta vazia.",
+      "confirm": "Abrir essas notas"
+    },
+    "move": {
+      "title": "Guardar suas notas nesta pasta?",
+      "message": "Suas notas e arquivos são copiados para {folder}, e o Thought Desk reinicia usando essa cópia. A pasta onde estão agora mantém a cópia dela como backup. Não abra a mesma pasta em dois computadores ao mesmo tempo.",
+      "confirm": "Mover notas"
+    },
+    "cloud": {
+      "title": "Esta pasta está no {service}",
+      "message": "Tudo bem usar em um computador. Nunca abra estas notas em dois computadores ao mesmo tempo: o {service} pode danificar o banco de dados. Os backups ficam separados, neste computador.",
+      "confirm": "Continuar"
+    },
+    "keepDefault": {
+      "title": "Continuar usando esta pasta?",
+      "message": "O Thought Desk para de procurar a pasta que você escolheu e continua usando as notas da pasta dele, as que estão abertas agora. Nada na pasta que você escolheu é alterado.",
+      "confirm": "Usar esta pasta"
+    },
+    "moveBack": {
+      "title": "Voltar para a pasta do próprio Thought Desk?",
+      "message": "Suas notas e arquivos são copiados de volta para a pasta do próprio Thought Desk, e ele reinicia usando essa cópia. A pasta que você escolheu mantém a cópia dela, e notas mais antigas na pasta do Thought Desk são guardadas numa pasta “{replaced}”, não excluídas.",
+      "confirm": "Mover notas de volta"
+    },
+    "missing": "Sua pasta de notas ({folder}) não está lá, então o Thought Desk abriu a pasta dele. Conecte o disco e reinicie.",
+    "restart": "Reiniciar"
+  },
+  "backups": {
+    "restoring": "Restaurando o backup…",
+    "restored": "O backup foi restaurado. As notas que você tinha antes estão na pasta “{folder}” dentro da sua pasta de notas.",
+    "restoreFailed": "Não foi possível restaurar o backup, então suas notas continuam como estavam. {reason}",
+    "damaged": "O banco de dados das suas notas não passou na verificação, então nenhum backup novo foi feito. Os backups que você já tem foram mantidos.",
+    "show": "Mostrar backups"
+  }
+}

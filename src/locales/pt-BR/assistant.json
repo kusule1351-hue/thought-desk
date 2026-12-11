@@ -1,0 +1,209 @@
+{
+  "tools": {
+    "searching": "Buscando “{query}” nas notas",
+    "reading": "Lendo “{title}”",
+    "listing": "Examinando as notas"
+  },
+  "changes": {
+    "createNote": "Criar a nota “{title}”",
+    "createdNote": "Nota “{title}” criada",
+    "editNote": "Editar “{title}”",
+    "editedNote": "“{title}” editada",
+    "addCards": {
+      "one": "Adicionar {count} flashcard a “{title}”",
+      "other": "Adicionar {count} flashcards a “{title}”"
+    },
+    "addedCards": {
+      "one": "{count} flashcard adicionado a “{title}”",
+      "other": "{count} flashcards adicionados a “{title}”"
+    }
+  },
+  "labels": {
+    "inside": "Dentro de",
+    "newName": "Novo nome"
+  },
+  "undo": {
+    "changedTitle": "Esta nota mudou desde então",
+    "changedMessage": "Desfazer a alteração do assistente deixa a nota como estava antes dela, então o que foi escrito nela depois também seria perdido.",
+    "anyway": "Desfazer mesmo assim"
+  },
+  "open": "Assistente",
+  "mood": {
+    "asleep": "Dormindo. Me ative e começamos.",
+    "curious": "Quem está aí? Entre e conversamos.",
+    "idle": "O que vamos examinar hoje?",
+    "bored": "Sem pressa. Já esperei 2.400 anos.",
+    "scheming": "Uma pergunta leva a outra.",
+    "flattered": "Pare com isso. Continue.",
+    "listening": "Continue, estou ouvindo.",
+    "thinking": "Só sei que nada sei. Um momento.",
+    "reading": "Examinando suas notas…",
+    "writing": "Escrevendo. Normalmente Platão fazia isso por mim.",
+    "asking": "Posso? Diga que sim.",
+    "proud": "Pronto. Fácil.",
+    "sad": "Como quiser. Não vou.",
+    "oops": "Finja que isso nunca aconteceu.",
+    "dizzy": "Algo quebrou. Acho que não fui eu.",
+    "broke": "Sem dracmas até o mês que vem.",
+    "nope": "Prefiro não responder isso."
+  },
+  "search": {
+    "words": "assistente chat ia perguntar ajuda socrates"
+  },
+  "newChat": "Nova conversa",
+  "resize": "Redimensionar o assistente",
+  "signIn": "Entrar",
+  "tryAgain": "Tentar de novo",
+  "intro": {
+    "canTitle": "O que ele pode fazer",
+    "can": "Responder a partir das suas notas, criar notas e flashcards, adicionar atividades e eventos, e editar notas. Ele sempre mostra uma alteração e espera por você antes de fazê-la.",
+    "sendsTitle": "O que sai deste computador",
+    "sends": "Só o que você pergunta, e as notas que ele lê para esse pedido, vão para o modelo pelo servidor do Thought Desk e seguem para a Anthropic, que não treina com eles e os exclui em até 30 dias (por mais tempo só o que ela marcar como uso indevido). Nada é enviado em segundo plano.",
+    "neverTitle": "O que ele nunca faz",
+    "never": "Excluir algo de vez, compartilhar qualquer coisa, ou mexer na sincronização ou no login.",
+    "turnOn": "Ativar"
+  },
+  "signedOut": {
+    "text": "O assistente precisa de uma conta, para que o uso dele possa ser contado de forma justa."
+  },
+  "empty": {
+    "hint": "Experimente perguntar"
+  },
+  "examples": {
+    "due": "O que vence esta semana?",
+    "cards": "Crie flashcards a partir desta nota",
+    "summarise": "Resuma esta nota",
+    "find": "Encontre minhas notas sobre …"
+  },
+  "composer": {
+    "placeholder": "Pergunte a {name}…",
+    "send": "Enviar",
+    "stop": "Parar",
+    "allowance": "{percent}% da cota deste mês usados",
+    "ai": "{name} é uma IA e pode errar. Confira o que for importante."
+  },
+  "thinking": "Pensando…",
+  "marks": {
+    "running": "Trabalhando",
+    "done": "Concluído",
+    "notDone": "Não feito",
+    "couldnt": "Não conseguiu"
+  },
+  "change": {
+    "allow": "Permitir",
+    "decline": "Não",
+    "working": "Trabalhando…",
+    "open": "Abrir",
+    "undo": "Desfazer",
+    "undone": "Desfeito",
+    "failed": "Não foi possível fazer isto",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "now": "Agora",
+    "after": "Depois",
+    "adding": "Adicionando",
+    "removing": "Removendo",
+    "preview": "Prévia da alteração",
+    "waiting": {
+      "one": "{count} alteração esperando",
+      "other": "{count} alterações esperando"
+    },
+    "allowAll": "Permitir todas"
+  },
+  "notice": {
+    "signedOut": "Entre para usar o assistente.",
+    "closed": "O assistente ainda não está aberto para esta conta.",
+    "off": "O assistente ainda não está configurado neste servidor.",
+    "spent": "Você usou a cota deste mês. Ela recomeça em {date}.",
+    "busy": "O assistente está ocupado agora. Tente de novo daqui a pouco.",
+    "fast": "Isso foi meio rápido. Tente de novo daqui a pouco.",
+    "offline": "Sem conexão com o assistente. Verifique sua internet e tente de novo.",
+    "bad": "Não foi possível enviar esse pedido.",
+    "failed": "Algo deu errado.",
+    "refused": "Ele preferiu não responder isso.",
+    "cut": "A resposta foi cortada por ser longa demais.",
+    "steps": "Ele parou depois de trabalhar por muito tempo. Peça para continuar se ele não tiver terminado.",
+    "today": "Você atingiu o limite de hoje. Ele reabre amanhã.",
+    "day": "{name} já respondeu tudo o que as contas gratuitas podem hoje. Ele reabre amanhã.",
+    "upgrade": "Fazer upgrade para o Pro — US$ 9,99/mês",
+    "dismiss": "Dispensar"
+  },
+  "settings": {
+    "title": "Assistente",
+    "use": "Usar o assistente",
+    "useHint": "Só o que você pergunta, e as notas que ele lê para esse pedido, são enviados pelo servidor do Thought Desk para a Anthropic.",
+    "shown": "Mostrar {name} na barra de título e na barra lateral",
+    "shownHint": "Ative de novo aqui quando quiser.",
+    "name": "O nome dele",
+    "nameHint": "Como você o chama.",
+    "shared": "Deixar ele ler notas compartilhadas com amigos",
+    "sharedHint": "Notas compartilhadas também contêm o que seu amigo escreveu.",
+    "kept": "Para manter uma nota longe do assistente, use o menu da nota.",
+    "keptCount": {
+      "=0": "Nenhuma nota mantida longe de {name}",
+      "one": "{count} nota mantida longe de {name}",
+      "other": "{count} notas mantidas longe de {name}"
+    }
+  },
+  "keep": "Manter longe do assistente",
+  "history": {
+    "button": "Histórico de conversas",
+    "title": "Conversas",
+    "empty": "Nenhuma conversa ainda",
+    "untitled": "Conversa sem título",
+    "delete": "Excluir esta conversa…",
+    "deleteTitle": "Excluir esta conversa?",
+    "deleteMessage": "Ela será apagada de vez. O que ela mudou nas suas notas continua como está.",
+    "deleteConfirm": "Excluir"
+  },
+  "plan": {
+    "title": "Plano e cota",
+    "freeHint": "O Pro dá ao assistente uma cota mensal muito maior, e a você 10 GB de sincronização criptografada.",
+    "pro": "Thought Desk Pro",
+    "proHint": "Uma cota mensal maior para o assistente, e 10 GB de sincronização criptografada.",
+    "renews": "Renova em {date}.",
+    "ends": "Cancelado. O Pro vale até {date}.",
+    "upgrade": "Fazer upgrade para o Pro",
+    "manage": "Cartão e recibos",
+    "note": "Os pagamentos são feitos pela Polar, no seu navegador. Você pode cancelar aqui a qualquer momento.",
+    "failed": "Não foi possível abrir a página de pagamento. Verifique sua conexão e tente de novo.",
+    "cancelLabel": "Parar de pagar pelo Pro",
+    "cancelHint": "Você mantém o Pro até {date}. Nada mais é cobrado.",
+    "cancelHintNoDate": "Você mantém o Pro até o fim do período já pago. Nada mais é cobrado.",
+    "cancel": "Cancelar assinatura",
+    "cancelTitle": "Cancelar o Thought Desk Pro?",
+    "cancelConfirm": "Cancelar Pro",
+    "cancelMessage": "Você mantém o Pro até {date}, e nada mais é cobrado. Depois disso, o assistente volta à cota gratuita e a sincronização a 1 GB; nada sincronizado é excluído. Você pode mudar de ideia antes disso.",
+    "cancelMessageNoDate": "Você mantém o Pro até o fim do período já pago, e nada mais é cobrado. Depois disso, o assistente volta à cota gratuita e a sincronização a 1 GB; nada sincronizado é excluído.",
+    "cancelFailed": "Não foi possível alterar a assinatura por aqui. Tente de novo, ou use Cartão e recibos para fazer isso na Polar.",
+    "keepLabel": "Mudou de ideia?",
+    "keepHint": "Mantenha o Pro e ele renova como antes.",
+    "keep": "Manter o Pro",
+    "rowFree": "Gratuito",
+    "rowPro": "Pro",
+    "estimate": "Cerca de {total} perguntas por mês · ainda restam umas {left} este mês",
+    "estimateNone": "Cerca de {total} perguntas por mês · nenhuma restante este mês",
+    "left": "Restam umas {left} hoje",
+    "leftNone": "Nenhuma restante hoje",
+    "meter": "Cota usada este mês",
+    "priceMonthly": "US$ 9,99 por mês",
+    "priceBoth": "US$ 9,99 por mês ou US$ 79 por ano (economize 34%)",
+    "benefit": "Cerca de trinta vezes mais perguntas, todo mês, e 10 GB de sincronização criptografada."
+  },
+  "pro": {
+    "lead": "Uma cota mensal muito maior para o assistente, e 10 GB de sincronização criptografada.",
+    "billed": "Cobrado todo mês até você cancelar. Impostos, se houver, são adicionados na próxima página, antes de você pagar.",
+    "cancel": "Cancele quando quiser no app. O Pro continua até o fim do período já pago.",
+    "refund": "Não era o que você queria? Mande um e-mail em até 7 dias para receber o reembolso total, sujeito a uso justo.",
+    "refundYearly": "Não era o que você queria? Mande um e-mail em até 14 dias para receber o reembolso total, sujeito a uso justo.",
+    "age": "Para assinar, você precisa ter 18 anos ou mais, ou a permissão de um dos pais ou responsável.",
+    "agree": "Li e concordo com os <terms>Termos de Uso</terms> e a <privacy>Política de Privacidade</privacy>.",
+    "continue": "Continuar para o pagamento",
+    "note": "O pagamento é feito pela Polar, nossa revendedora, em uma página própria no seu navegador.",
+    "changed": "Os termos acabaram de ser atualizados. Leia-os de novo e marque a caixa.",
+    "billedYearly": "Cobrado todo ano até você cancelar. Impostos, se houver, são adicionados na próxima página, antes de você pagar.",
+    "cadence": "Com que frequência você paga",
+    "monthly": "Mensal · US$ 9,99",
+    "yearly": "Anual · US$ 79 (economize 34%)"
+  }
+}
