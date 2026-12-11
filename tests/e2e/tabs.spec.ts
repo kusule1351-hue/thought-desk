@@ -154,6 +154,17 @@ test('in a narrow window tabs shrink to icons and the top row still fits', async
   await expect(allTabs(page)).toHaveCount(5);
   const order = await allTabs(page).evaluateAll((els) => els.map((e) => e.getAttribute('data-tip')));
   expect(order, 'opened one after another, in order').toEqual(['Getting started', 'Projects', 'Study plan', 'Design review', 'Biology']);
+  // A tab opens by growing from nothing, its least width along with it (TabStrip.svelte, grow):
+  // measured mid-way, the last one is narrower than it will be. Measure once the row is at rest.
+  // (Each look waits two frames first: an opening tab's grow begins a frame after it's added.)
+  await expect
+    .poll(() =>
+      tabStrip(page).evaluate(async (el) => {
+        await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)));
+        return el.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished' && a.effect?.getComputedTiming().endTime !== Infinity).length;
+      }),
+    )
+    .toBe(0);
 
   const box = (sel: string) => page.locator(sel).first().boundingBox();
   const width = page.viewportSize()!.width;
