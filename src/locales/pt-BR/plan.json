@@ -1,0 +1,208 @@
+{
+  "title": "Plano",
+  "search": {
+    "words": "plano quadro kanban tarefas pendentes colunas semana progresso"
+  },
+  "sidebar": {
+    "show": "Mostrar Plano na barra lateral",
+    "hidden": "Plano está oculto. Configurações → Barra lateral mostra de novo."
+  },
+  "newCard": "Novo cartão",
+  "summary": {
+    "doing": {
+      "one": "{count} em andamento",
+      "other": "{count} em andamento"
+    },
+    "overdue": {
+      "one": "{count} atrasado",
+      "other": "{count} atrasados"
+    }
+  },
+  "columns": {
+    "todo": "A fazer",
+    "doing": "Em andamento",
+    "review": "Revisão",
+    "done": "Concluído"
+  },
+  "kinds": {
+    "todo": "A fazer",
+    "doing": "Em andamento",
+    "done": "Concluído"
+  },
+  "board": {
+    "defaultName": "Meu plano",
+    "untitled": "Quadro sem título",
+    "boards": "Quadros",
+    "new": "Novo quadro",
+    "rename": "Renomear quadro…",
+    "delete": "Excluir quadro",
+    "newTitle": "Novo quadro",
+    "namePlaceholder": "Nome do quadro",
+    "create": "Criar",
+    "renameTitle": "Renomear quadro",
+    "deleted": "“{name}” excluído",
+    "switch": "{name}, trocar de quadro",
+    "switchTip": "Trocar, renomear ou adicionar quadros"
+  },
+  "column": {
+    "untitled": "Coluna sem título",
+    "newTitle": "Nova coluna",
+    "namePlaceholder": "Nome da coluna",
+    "add": "Adicionar coluna",
+    "renameTitle": "Renomear coluna",
+    "rename": "Renomear…",
+    "moveLeft": "Mover para a esquerda",
+    "moveRight": "Mover para a direita",
+    "collapse": "Recolher",
+    "expand": "Expandir {name}",
+    "countsAs": "Conta como",
+    "delete": "Excluir coluna",
+    "handle": "coluna",
+    "headLabel": {
+      "one": "{name}, {count} cartão",
+      "other": "{name}, {count} cartões"
+    },
+    "menu": "Opções de {name}",
+    "menuTip": "Opções da coluna",
+    "doneHidden": {
+      "one": "{count} cartão concluído oculto",
+      "other": "{count} cartões concluídos ocultos"
+    },
+    "noneMatch": "Nenhum cartão corresponde",
+    "empty": "Solte um cartão aqui ou pressione N",
+    "showMore": {
+      "one": "Mostrar mais {count}",
+      "other": "Mostrar mais {count}"
+    },
+    "showLess": "Mostrar menos"
+  },
+  "toast": {
+    "moved": "Movido para {name}",
+    "reordered": "Cartão movido",
+    "columnMoved": "“{name}” movida",
+    "kindChanged": "“{name}” alterada",
+    "columnDeleted": "“{name}” excluída",
+    "removed": "“{title}” removida do quadro",
+    "deleted": "“{title}” excluído",
+    "sampleLoaded": "Quadro de exemplo adicionado"
+  },
+  "pull": {
+    "button": "Trazer atividades",
+    "title": "Trazer atividades",
+    "text": "Ainda não estão neste quadro",
+    "courses": "Disciplinas",
+    "allCourses": "Todas as disciplinas",
+    "noCourse": "Sem disciplina",
+    "listLabel": "Atividades",
+    "selectAll": "Selecionar tudo",
+    "selectNone": "Limpar seleção",
+    "add": {
+      "one": "Adicionar {count} ao quadro",
+      "other": "Adicionar {count} ao quadro"
+    },
+    "addNone": "Adicionar ao quadro",
+    "lands": "Cada uma vai para a coluna do seu status.",
+    "added": {
+      "one": "{count} atividade adicionada",
+      "other": "{count} atividades adicionadas"
+    },
+    "allOn": "Todas as suas atividades já estão neste quadro.",
+    "noneOpen": "Nenhuma atividade em aberto. Adicione-as na Central de estudos."
+  },
+  "card": {
+    "untitled": "Sem título",
+    "role": "cartão",
+    "markDone": "Marcar como concluído",
+    "markOpen": "Marcar como não concluído",
+    "assignment": "Atividade",
+    "assignmentTip": "Vinculado a uma atividade da Central de estudos",
+    "due": "Prazo",
+    "overdue": "Atrasada",
+    "daysAgo": {
+      "one": "há {count} dia",
+      "other": "há {count} dias"
+    },
+    "estimate": "Tempo estimado",
+    "minutes": "{n} min",
+    "hours": "{n} h",
+    "hoursMinutes": "{h} h {m} min",
+    "points": "{n} pt",
+    "checklist": "Lista de verificação",
+    "checked": "{done}/{total}",
+    "attachments": {
+      "one": "{count} anexo",
+      "other": "{count} anexos"
+    },
+    "notesPage": "Tem uma página de notas"
+  },
+  "sample": {
+    "essay": "Redação de história",
+    "essaySources": "Encontrar três fontes",
+    "essayOutline": "Escrever o esboço",
+    "essayDraft": "Primeiro rascunho",
+    "reading": "Ler o capítulo 4",
+    "flashcards": "Revisar os flashcards",
+    "problemSet": "Lista de exercícios 3",
+    "lab": "Relatório de laboratório",
+    "quiz": "Simulado de treino"
+  },
+  "add": {
+    "open": "Novo cartão",
+    "placeholder": "O que precisa ser feito?",
+    "label": "Novo cartão em {name}",
+    "hint": "Enter adiciona · Esc conclui",
+    "button": "Adicionar"
+  },
+  "priority": {
+    "none": "Nenhuma",
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta",
+    "lowLabel": "Prioridade baixa",
+    "mediumLabel": "Prioridade média",
+    "highLabel": "Prioridade alta"
+  },
+  "inspector": {
+    "label": "Detalhes do cartão",
+    "more": "Mais",
+    "linked": "Vinculado à Central de estudos",
+    "linkedText": "Alterações no título, no prazo, na disciplina e na prioridade atualizam a atividade em todos os lugares.",
+    "openAssignment": "Abrir atividade",
+    "remove": "Remover do quadro",
+    "delete": "Excluir cartão",
+    "title": "Título",
+    "titlePlaceholder": "Título do cartão",
+    "status": "Coluna",
+    "due": "Prazo",
+    "clearDue": "Limpar prazo",
+    "priority": "Prioridade",
+    "estimate": "Estimativa",
+    "noEstimate": "Sem estimativa",
+    "points": "Pontos",
+    "noCourse": "Sem disciplina",
+    "checklist": "Lista de verificação",
+    "checklistItem": "Item da lista",
+    "addItem": "Adicionar um item",
+    "removeItem": "Remover item",
+    "notes": "Notas",
+    "notesPlaceholder": "Adicione notas…"
+  },
+  "filter": {
+    "label": "Filtros",
+    "search": "Buscar cartões",
+    "course": "Disciplina",
+    "anyCourse": "Qualquer disciplina",
+    "noCourse": "Sem disciplina",
+    "priority": "Prioridade",
+    "anyPriority": "Qualquer prioridade",
+    "week": "Prazo nesta semana",
+    "hideDone": "Ocultar concluídos",
+    "clear": "Limpar filtros"
+  },
+  "empty": {
+    "title": "Planeje seu trabalho",
+    "text": "Crie um quadro para o que quiser: um semestre, um projeto, um projeto pessoal. Traga atividades da Central de estudos quando quiser tê-las aqui.",
+    "hint": "Pressione N para adicionar um cartão em qualquer lugar do quadro.",
+    "sample": "Carregar um quadro de estudos de exemplo"
+  }
+}

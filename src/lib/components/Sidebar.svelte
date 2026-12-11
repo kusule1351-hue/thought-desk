@@ -94,6 +94,7 @@
       { view: 'home', label: t('common.views.home'), icon: 'home', key: 'goHome' },
       ...(assistantAvailable() && prefs.assistantShown ? [{ view: 'assistant' as const, label: assistantName(), icon: 'callout', face: true }] : []),
       { view: 'study', label: t('common.views.studyHub'), icon: 'graduation-cap' },
+      { view: 'plan', label: t('plan.title'), icon: 'board', key: 'goPlan' },
       { view: 'calendar', label: t('common.views.calendar'), icon: 'calendar', key: 'goCalendar' },
       { view: 'files', label: t('common.views.files'), icon: 'files', key: 'goFiles' },
       { view: 'friends', label: t('common.views.friends'), icon: 'users', key: 'goFriends' },
@@ -120,8 +121,9 @@
   /** A count at the end of a row: the locale's digits, no thousands separator (there's little room). */
   const badge = (n: number) => fmt.number(n, { useGrouping: false });
 
-  /** A place in a new tab, without leaving this one (Ctrl+click or a middle click). The Study Hub opens on its last tab. */
-  const openInTab = (view: AppView) => tabs.open({ view, id: view === 'study' ? prefs.studyTab : null }, { focus: false });
+  /** A place in a new tab, without leaving this one (Ctrl+click or a middle click). The Study Hub opens on its last tab, Plan on its last board. */
+  const openInTab = (view: AppView) =>
+    tabs.open({ view, id: view === 'study' ? prefs.studyTab : view === 'plan' ? prefs.planBoard : null }, { focus: false });
 
   /** The database open, or the one whose row is open. */
   const openDb = $derived(store.current?.kind === 'database' ? store.current.id : databases.dbOf(store.currentId));

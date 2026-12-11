@@ -5,7 +5,24 @@
 
 import { emit } from '@tauri-apps/api/event';
 import { mockConvertFileSrc, mockIPC, mockWindows } from '@tauri-apps/api/mocks';
-import type { Assignment, CalEvent, CardReview, CellValue, ChatMeta, Course, DatabaseSchema, DbRow, FileMeta, OccurrencePage, PageMeta, Tag } from './lib/types';
+import type {
+  Assignment,
+  CalEvent,
+  CardReview,
+  CellValue,
+  ChatMeta,
+  Course,
+  DatabaseSchema,
+  DbRow,
+  FileMeta,
+  OccurrencePage,
+  PageMeta,
+  PlanBoard,
+  PlanCard,
+  PlanChanges,
+  PlanColumn,
+  Tag,
+} from './lib/types';
 import { TEMPLATES } from './lib/db/templates';
 import { prefs } from './lib/prefs.svelte';
 import { fromB64, toB64 } from './lib/sync/bytes';
@@ -429,7 +446,117 @@ const dbData: MockDb = (() => {
 })();
 const persistDb = () => localStorage.setItem(DB_KEY, JSON.stringify(dbData));
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-const mockRow = (id: string, known?: Row): DbRow => {
+
+// ------------------------------------------------------------------ Plan
+// Boards, columns and cards, kept with a deleted flag like the database's rows
+// (src-tauri/src/plan.rs): a board's next card number counts deleted cards too.
+type Gone = { deleted: boolean };
+interface MockPlan {
+  boards: (Omit<PlanBoard, 'nextNumber'> & Gone)[];
+  columns: (PlanColumn & Gone)[];
+  cards: (PlanCard & Gone)[];
+}
+const PLAN_KEY = 'thoughtdesk.devmock.plan.v1';
+const PLAN_BOARD = 'plan-board-default';
+const PLAN_COLUMNS: [string, PlanColumn['kind'], string][] = [
+  ['plan-col-todo', 'todo', 'a0'],
+  ['plan-col-doing', 'doing', 'a1'],
+  ['plan-col-review', 'doing', 'a2'],
+  ['plan-col-done', 'done', 'a3'],
+];
+const planData: MockPlan = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(PLAN_KEY) ?? '') as MockPlan;
+  } catch {
+    return { boards: [], columns: [], cards: [] };
+  }
+})();
+const persistPlan = () => localStorage.setItem(PLAN_KEY, JSON.stringify(planData));
+const nextNumber = (boardId: string) => 1 + Math.max(0, ...planData.cards.filter((c) => c.boardId === boardId).map((c) => c.number));
+
+function planLoad() {
+  if (!planData.boards.some((b) => b.id === PLAN_BOARD)) {
+    planData.boards.push({ id: PLAN_BOARD, name: '', sortKey: 'a0', createdAt: 0, updatedAt: 0, deleted: false });
+  }
+  for (const [id, kind, sortKey] of PLAN_COLUMNS) {
+    if (!planData.columns.some((c) => c.id === id)) {
+      planData.columns.push({ id, boardId: PLAN_BOARD, name: '', kind, sortKey, collapsed: false, createdAt: 0, updatedAt: 0, deleted: false });
+    }
+  }
+  if (!planData.boards.some((b) => !b.deleted)) {
+    const latest = [...planData.boards].sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    latest.deleted = false;
+    latest.updatedAt = Date.now();
+  }
+  const order = <T extends { sortKey: string; id: string }>(a: T, b: T) =>
+    a.sortKey < b.sortKey ? -1 : a.sortKey > b.sortKey ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  const live = new Set(planData.boards.filter((b) => !b.deleted).map((b) => b.id));
+  const strip = <T extends Gone>({ deleted: _, ...rest }: T) => clone(rest);
+  return {
+    boards: planData.boards.filter((b) => !b.deleted).sort(order).map((b) => ({ ...strip(b), nextNumber: nextNumber(b.id) })),
+    columns: planData.columns.filter((c) => !c.deleted && live.has(c.boardId)).sort(order).map(strip),
+    cards: planData.cards.filter((c) => !c.deleted && live.has(c.boardId)).sort(order).map(strip),
+  };
+}
+
+function planSave(changes: PlanChanges) {
+  const now = Date.now();
+  const apply = <T extends Gone & { id: string; createdAt: number; updatedAt: number }>(
+    list: T[],
+    patch: Record<string, unknown> & { id: string },
+    make: () => T | null,
+  ) => {
+    let row = list.find((r) => r.id === patch.id);
+    if (!row) {
+      const made = make();
+      if (!made) throw new Error(`plan: ${patch.id} is new and has no place`);
+      list.push((row = made));
+    }
+    for (const [k, v] of Object.entries(patch)) if (k !== 'id' && v !== undefined) (row as Record<string, unknown>)[k] = v;
+    row.updatedAt = now;
+  };
+  for (const b of changes.boards ?? []) {
+    apply(planData.boards, b, () => (b.sortKey ? { id: b.id, name: '', sortKey: b.sortKey, createdAt: now, updatedAt: now, deleted: false } : null));
+  }
+  for (const c of changes.columns ?? []) {
+    apply(planData.columns, c, () =>
+      c.sortKey && c.boardId && planData.boards.some((b) => b.id === c.boardId)
+        ? { id: c.id, boardId: c.boardId, name: '', kind: 'doing' as const, sortKey: c.sortKey, collapsed: false, createdAt: now, updatedAt: now, deleted: false }
+        : null,
+    );
+  }
+  for (const c of changes.cards ?? []) {
+    apply(planData.cards, { ...c, number: c.number || undefined }, () =>
+      c.sortKey && c.boardId && planData.boards.some((b) => b.id === c.boardId)
+        ? {
+            id: c.id,
+            boardId: c.boardId,
+            columnId: null,
+            sortKey: c.sortKey,
+            number: c.number || nextNumber(c.boardId),
+            assignmentId: null,
+            title: '',
+            notes: '',
+            courseId: null,
+            pageId: null,
+            dueDate: null,
+            priority: 0,
+            points: null,
+            estimateMin: null,
+            checklist: [],
+            createdAt: now,
+            updatedAt: now,
+            deleted: false,
+          }
+        : null,
+    );
+  }
+  for (const c of planData.cards) {
+    if (c.courseId && !planner.courses.some((x) => x.id === c.courseId)) c.courseId = null;
+  }
+}
+
+const mockRow =(id: string, known?: Row): DbRow => {
   const r = dbData.rows[id];
   const page = known ?? rows.find((x) => x.id === id);
   let cover: string | null = null;
@@ -1373,7 +1500,7 @@ mockIPC((cmd, payload) => {
       }
       case 'delete_course':
         planner.courses = planner.courses.filter((x) => x.id !== a.id);
-        for (const x of [...planner.assignments, ...planner.events]) if (x.courseId === a.id) x.courseId = null;
+        for (const x of [...planner.assignments, ...planner.events, ...planData.cards]) if (x.courseId === a.id) x.courseId = null;
         return null;
       case 'list_assignments':
         return planner.assignments;
@@ -1392,6 +1519,11 @@ mockIPC((cmd, payload) => {
         x.updatedAt = Date.now();
         return x;
       }
+      case 'plan_load':
+        return planLoad();
+      case 'plan_save':
+        planSave(a.changes as PlanChanges);
+        return null;
       case 'list_events':
         return planner.events;
       case 'create_event':
@@ -1721,6 +1853,7 @@ mockIPC((cmd, payload) => {
         persist();
         persistPlanner();
         persistDb();
+        persistPlan();
       } catch {
         /* storage full: keep going in memory */
       }

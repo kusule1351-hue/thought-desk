@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 
 /// Lets a patch tell "leave as is" (field missing) apart from "clear it"
 /// (field present and null).
-fn nullable<'de, T: Deserialize<'de>, D: Deserializer<'de>>(d: D) -> std::result::Result<Option<Option<T>>, D::Error> {
+pub(crate) fn nullable<'de, T: Deserialize<'de>, D: Deserializer<'de>>(d: D) -> std::result::Result<Option<Option<T>>, D::Error> {
     Option::<T>::deserialize(d).map(Some)
 }
 

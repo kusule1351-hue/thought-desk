@@ -1,0 +1,208 @@
+{
+  "title": "Plan",
+  "search": {
+    "words": "plan tablero kanban tareas pendientes columnas semana progreso"
+  },
+  "sidebar": {
+    "show": "Mostrar Plan en la barra lateral",
+    "hidden": "Plan está oculto. Ajustes → Barra lateral lo muestra de nuevo."
+  },
+  "newCard": "Nueva tarjeta",
+  "summary": {
+    "doing": {
+      "one": "{count} en curso",
+      "other": "{count} en curso"
+    },
+    "overdue": {
+      "one": "{count} atrasada",
+      "other": "{count} atrasadas"
+    }
+  },
+  "columns": {
+    "todo": "Por hacer",
+    "doing": "En curso",
+    "review": "Revisión",
+    "done": "Hecho"
+  },
+  "kinds": {
+    "todo": "Por hacer",
+    "doing": "En curso",
+    "done": "Hecho"
+  },
+  "board": {
+    "defaultName": "Mi plan",
+    "untitled": "Tablero sin título",
+    "boards": "Tableros",
+    "new": "Nuevo tablero",
+    "rename": "Renombrar tablero…",
+    "delete": "Eliminar tablero",
+    "newTitle": "Nuevo tablero",
+    "namePlaceholder": "Nombre del tablero",
+    "create": "Crear",
+    "renameTitle": "Renombrar tablero",
+    "deleted": "Se eliminó “{name}”",
+    "switch": "{name}, cambiar de tablero",
+    "switchTip": "Cambiar, renombrar o añadir tableros"
+  },
+  "column": {
+    "untitled": "Columna sin título",
+    "newTitle": "Nueva columna",
+    "namePlaceholder": "Nombre de la columna",
+    "add": "Añadir columna",
+    "renameTitle": "Renombrar columna",
+    "rename": "Renombrar…",
+    "moveLeft": "Mover a la izquierda",
+    "moveRight": "Mover a la derecha",
+    "collapse": "Contraer",
+    "expand": "Expandir {name}",
+    "countsAs": "Cuenta como",
+    "delete": "Eliminar columna",
+    "handle": "columna",
+    "headLabel": {
+      "one": "{name}, {count} tarjeta",
+      "other": "{name}, {count} tarjetas"
+    },
+    "menu": "Opciones de {name}",
+    "menuTip": "Opciones de la columna",
+    "doneHidden": {
+      "one": "{count} tarjeta hecha oculta",
+      "other": "{count} tarjetas hechas ocultas"
+    },
+    "noneMatch": "Ninguna tarjeta coincide",
+    "empty": "Suelta una tarjeta aquí o pulsa N",
+    "showMore": {
+      "one": "Mostrar {count} más",
+      "other": "Mostrar {count} más"
+    },
+    "showLess": "Mostrar menos"
+  },
+  "toast": {
+    "moved": "Movida a {name}",
+    "reordered": "Tarjeta movida",
+    "columnMoved": "Se movió “{name}”",
+    "kindChanged": "Se cambió “{name}”",
+    "columnDeleted": "Se eliminó “{name}”",
+    "removed": "Se quitó “{title}” del tablero",
+    "deleted": "Se eliminó “{title}”",
+    "sampleLoaded": "Se añadió un tablero de ejemplo"
+  },
+  "pull": {
+    "button": "Traer tareas",
+    "title": "Traer tareas",
+    "text": "Aún no están en este tablero",
+    "courses": "Cursos",
+    "allCourses": "Todos los cursos",
+    "noCourse": "Sin curso",
+    "listLabel": "Tareas",
+    "selectAll": "Seleccionar todo",
+    "selectNone": "Quitar selección",
+    "add": {
+      "one": "Añadir {count} al tablero",
+      "other": "Añadir {count} al tablero"
+    },
+    "addNone": "Añadir al tablero",
+    "lands": "Cada una va a la columna de su estado.",
+    "added": {
+      "one": "{count} tarea añadida",
+      "other": "{count} tareas añadidas"
+    },
+    "allOn": "Todas tus tareas ya están en este tablero.",
+    "noneOpen": "No hay tareas abiertas. Añádelas en el Centro de estudio."
+  },
+  "card": {
+    "untitled": "Sin título",
+    "role": "tarjeta",
+    "markDone": "Marcar como hecha",
+    "markOpen": "Marcar como no hecha",
+    "assignment": "Tarea",
+    "assignmentTip": "Vinculada a una tarea del Centro de estudio",
+    "due": "Fecha de entrega",
+    "overdue": "Atrasada",
+    "daysAgo": {
+      "one": "hace {count} día",
+      "other": "hace {count} días"
+    },
+    "estimate": "Tiempo estimado",
+    "minutes": "{n} min",
+    "hours": "{n} h",
+    "hoursMinutes": "{h} h {m} min",
+    "points": "{n} pt",
+    "checklist": "Lista de control",
+    "checked": "{done}/{total}",
+    "attachments": {
+      "one": "{count} adjunto",
+      "other": "{count} adjuntos"
+    },
+    "notesPage": "Tiene una página de apuntes"
+  },
+  "sample": {
+    "essay": "Ensayo de historia",
+    "essaySources": "Encontrar tres fuentes",
+    "essayOutline": "Escribir el esquema",
+    "essayDraft": "Primer borrador",
+    "reading": "Leer el capítulo 4",
+    "flashcards": "Repasar las tarjetas de estudio",
+    "problemSet": "Problemas de la unidad 3",
+    "lab": "Informe de laboratorio",
+    "quiz": "Cuestionario de práctica"
+  },
+  "add": {
+    "open": "Nueva tarjeta",
+    "placeholder": "¿Qué hay que hacer?",
+    "label": "Nueva tarjeta en {name}",
+    "hint": "Intro añade · Esc termina",
+    "button": "Añadir"
+  },
+  "priority": {
+    "none": "Ninguna",
+    "low": "Baja",
+    "medium": "Media",
+    "high": "Alta",
+    "lowLabel": "Prioridad baja",
+    "mediumLabel": "Prioridad media",
+    "highLabel": "Prioridad alta"
+  },
+  "inspector": {
+    "label": "Detalles de la tarjeta",
+    "more": "Más",
+    "linked": "Vinculada al Centro de estudio",
+    "linkedText": "Los cambios en el título, la fecha de entrega, el curso y la prioridad actualizan la tarea en todas partes.",
+    "openAssignment": "Abrir tarea",
+    "remove": "Quitar del tablero",
+    "delete": "Eliminar tarjeta",
+    "title": "Título",
+    "titlePlaceholder": "Título de la tarjeta",
+    "status": "Columna",
+    "due": "Vence",
+    "clearDue": "Quitar fecha de entrega",
+    "priority": "Prioridad",
+    "estimate": "Estimación",
+    "noEstimate": "Sin estimación",
+    "points": "Puntos",
+    "noCourse": "Sin curso",
+    "checklist": "Lista de control",
+    "checklistItem": "Elemento de la lista",
+    "addItem": "Añadir un elemento",
+    "removeItem": "Quitar elemento",
+    "notes": "Notas",
+    "notesPlaceholder": "Añade notas…"
+  },
+  "filter": {
+    "label": "Filtros",
+    "search": "Buscar tarjetas",
+    "course": "Curso",
+    "anyCourse": "Cualquier curso",
+    "noCourse": "Sin curso",
+    "priority": "Prioridad",
+    "anyPriority": "Cualquier prioridad",
+    "week": "Vence esta semana",
+    "hideDone": "Ocultar hechas",
+    "clear": "Quitar filtros"
+  },
+  "empty": {
+    "title": "Planifica tu trabajo",
+    "text": "Crea un tablero para lo que sea: un semestre, un proyecto, un proyecto personal. Trae tareas del Centro de estudio cuando quieras tenerlas aquí.",
+    "hint": "Pulsa N para añadir una tarjeta en cualquier parte del tablero.",
+    "sample": "Cargar un tablero de estudio de ejemplo"
+  }
+}

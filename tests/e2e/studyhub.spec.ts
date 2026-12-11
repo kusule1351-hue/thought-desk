@@ -43,7 +43,7 @@ test('the Study Hub holds Assignments, Flashcards and Courses, with their counts
   expect(want.due, 'the sample data has assignments due').toBeGreaterThan(0);
 
   await test.step('one row instead of three, with the assignments due as its badge', async () => {
-    await expect(navRows(page).locator('.label')).toHaveText(['Home', 'Study Hub', 'Calendar', 'Files', 'Cowork']);
+    await expect(navRows(page).locator('.label')).toHaveText(['Home', 'Study Hub', 'Plan', 'Calendar', 'Files', 'Cowork']);
     await expect(hubRow(page).locator('[data-icon="graduation-cap"]')).toHaveCount(1);
     const badge = hubRow(page).locator('.count');
     await expect(badge).toHaveText(String(want.due));
@@ -189,7 +189,7 @@ test('tabs, places and sidebar choices saved before the hub carry over, and the 
   });
 
   await test.step('Assignments and Flashcards were both hidden, so the hub is', async () => {
-    await expect(navRows(page).locator('.label')).toHaveText(['Home', 'Calendar', 'Files', 'Cowork']);
+    await expect(navRows(page).locator('.label')).toHaveText(['Home', 'Plan', 'Calendar', 'Files', 'Cowork']);
     await expect(sidebar(page)).not.toContainText('Galaxy');
   });
 

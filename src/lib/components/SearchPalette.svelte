@@ -154,6 +154,7 @@
     // The Study Hub, and each of its tabs by name (they were views of their own).
     command('studyHub', 'common.views.studyHub', 'onboarding.search.commands.studyHubWords', 'graduation-cap', () => store.go('study')),
     command('assignments', 'common.views.assignments', 'onboarding.search.commands.assignmentsWords', 'assignment', () => store.openStudy('assignments')),
+    command('plan', 'plan.title', 'plan.search.words', 'board', () => store.go('plan')),
     command('calendar', 'common.views.calendar', 'onboarding.search.commands.calendarWords', 'calendar', () => store.go('calendar')),
     command('cards', 'common.views.flashcards', 'onboarding.search.commands.flashcardsWords', 'cards', () => store.openStudy('cards')),
     command('courses', 'common.views.courses', 'onboarding.search.commands.coursesWords', 'book', () => store.openStudy('courses')),

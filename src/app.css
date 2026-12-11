@@ -528,6 +528,79 @@
 :root:not([data-theme='dark'])[data-accent='teal'] {
   --sel-ink: var(--text);
 }
+
+/* Plan (views/PlanView.svelte, docs/plan.md; values from the design spec).
+   Columns are wells: the grouped gray in light, recessed below the page in
+   dark (on --bg-grouped dark cards would sit only 1.08:1 from it), a step
+   toward the text under a card being dragged. Cards rise like the canvas's.
+   --shadow-lift is a card picked up. --danger-text is the red for words (an
+   overdue date): 5.66:1 light, 4.97:1 dark on a card, where --danger, made
+   for fills, misses 4.5:1 in light mode. */
+:root {
+  --plan-well: var(--bg-grouped);
+  --plan-well-over: color-mix(in srgb, var(--plan-well) 90%, var(--text));
+  --shadow-lift: 0 0 0 0.5px var(--hairline), 0 2px 4px rgba(0, 0, 0, 0.08), 0 16px 32px -8px rgba(0, 0, 0, 0.24);
+  --danger-text: color-mix(in srgb, var(--danger) 85%, black);
+}
+:root[data-theme='dark'] {
+  --plan-well: color-mix(in srgb, var(--bg) 70%, #000);
+  --plan-well-over: color-mix(in srgb, var(--plan-well) 88%, var(--text));
+  --shadow-lift: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 36px -8px rgba(0, 0, 0, 0.7);
+  --danger-text: color-mix(in srgb, var(--danger) 80%, white);
+}
+/* A card or column picked up (plan-drag.svelte.ts): a holder that follows the
+   pointer (moved with transform only, nothing laid out again; no transition
+   while it follows) around a copy of it, lifted. Letting go, the holder flies
+   to the real one's place over --dur-slow on the spring (set there, with the
+   copy's lift and its unwinding: the copy's own scoped rules would outrank
+   any here, so those go on it directly). */
+.plan-ghost {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  pointer-events: none;
+  cursor: grabbing;
+  transform: translate3d(0, 0, 0);
+  transition: none;
+  will-change: transform;
+}
+/* Plan's square checkboxes (choosing assignments, a card's checklist), drawn like a note's to-dos. */
+.plan-check {
+  appearance: none;
+  flex: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-radius: var(--r-2xs);
+  box-shadow: inset 0 0 0 1.5px var(--text-3);
+  background: transparent;
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+.plan-check:hover {
+  box-shadow: inset 0 0 0 1.5px var(--text-2);
+}
+.plan-check:active {
+  transform: scale(0.9);
+}
+.plan-check:checked {
+  background: var(--accent) var(--check) center / 14px no-repeat;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.plan-check:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--text-2),
+    0 0 0 2px var(--focus);
+}
+:root.plan-dragging,
+:root.plan-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
 /* A note's colour: set on the note (or a swatch), the fill and text follow. */
 [data-sticky] {
   --st-h: 92;

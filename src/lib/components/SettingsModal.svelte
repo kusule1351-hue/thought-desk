@@ -317,6 +317,7 @@
   const SHOW_IN_SIDEBAR = {
     home: 'settings.sidebar.show.home',
     study: 'settings.sidebar.show.study',
+    plan: 'plan.sidebar.show',
     calendar: 'settings.sidebar.show.calendar',
     files: 'settings.sidebar.show.files',
     friends: 'settings.sidebar.show.friends',

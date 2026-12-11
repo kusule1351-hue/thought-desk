@@ -37,6 +37,13 @@ different values (only possible from a device-id clash) go to the greater value'
 | `tag` | `tags` | `name` | `color` `created_at` | |
 | `review` | `card_reviews` | `page_id/card_id` | `due` `interval` `ease` `reps` `lapses` `reviewed_at` | |
 | `property` `view` `automation` | `db_properties` `db_views` `db_automations` | `db_id/id` | `name` `type` `config` `sort_key` `deleted` | `clock` |
+| `plan_board` | `plan_boards` | `id` | every column | |
+| `plan_column` | `plan_columns` | `id` | every column | |
+| `plan_card` | `plan_cards` | `id` | every column (`course_id` and `page_id` become NULL when their target is gone) | |
+
+Plan's first board and its four columns (`plan.rs`) have fixed ids and are made by every
+copy, so they're stamped as from the start of time (`stamp_as_seed`) and not sent: any
+real change to them, on any copy, wins.
 
 Page bodies (`page_content`, and what's derived from them: `pages_fts.body`,
 `page_links`, `page_derived`, `db_rows.cover`) are not records. See **Page text**.

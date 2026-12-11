@@ -62,6 +62,7 @@
   import CourseView from './lib/views/CourseView.svelte';
   import CaptureSheet from './lib/sheets/CaptureSheet.svelte';
   import StudyHub from './lib/views/StudyHub.svelte';
+  import PlanView from './lib/views/PlanView.svelte';
   import CalendarView from './lib/views/CalendarView.svelte';
   import FilesView from './lib/views/FilesView.svelte';
   import AssignmentSheet from './lib/sheets/AssignmentSheet.svelte';
@@ -198,6 +199,7 @@
     goFiles: () => store.go('files'),
     goCards: () => store.openStudy('cards'),
     goFriends: () => store.go('friends'),
+    goPlan: () => store.go('plan'),
     zoomIn,
     zoomOut,
     zoomReset,
@@ -536,7 +538,7 @@
       lead={prefs.sidebarOpen ? undefined : sidebarToggle}
     />
     <PaneNav {words} {scrolled} />
-    <div class="scroller" class:fill={store.view === 'assistant' || (store.view === 'page' && currentKind === 'canvas')} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
+    <div class="scroller" class:fill={store.view === 'assistant' || store.view === 'plan' || (store.view === 'page' && currentKind === 'canvas')} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
       {#if store.view === 'home'}
         {#if planner.loaded && library.loaded}<HomeView />{/if}
       {:else if store.view === 'tag' && store.tag}
@@ -547,6 +549,8 @@
         {/if}
       {:else if store.view === 'study'}
         {#if planner.loaded}<StudyHub tab={store.studyTab} />{/if}
+      {:else if store.view === 'plan'}
+        {#if planner.loaded}<PlanView />{/if}
       {:else if store.view === 'calendar'}
         {#if planner.loaded}<CalendarView />{/if}
       {:else if store.view === 'files'}

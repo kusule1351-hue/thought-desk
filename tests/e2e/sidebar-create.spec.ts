@@ -46,9 +46,9 @@ test('the top section: one list, the places then New canvas and New database', a
   await open(page);
 
   await test.step('in that order, straight after Cowork, with nothing between', async () => {
-    await expect(top(page).locator('nav.views').getByRole('button')).toHaveText(['Home', 'Study Hub', 'Calendar', 'Files', 'Cowork']);
+    await expect(top(page).locator('nav.views').getByRole('button')).toHaveText(['Home', 'Study Hub', 'Plan', 'Calendar', 'Files', 'Cowork']);
     await expect(create(page).getByRole('button')).toHaveText(['New canvas', 'New database']);
-    await expect(top(page).getByRole('button')).toHaveText(['Home', 'Study Hub', 'Calendar', 'Files', 'Cowork', 'New canvas', 'New database']);
+    await expect(top(page).getByRole('button')).toHaveText(['Home', 'Study Hub', 'Plan', 'Calendar', 'Files', 'Cowork', 'New canvas', 'New database']);
     await expect(top(page).locator('.rule, hr, [role="separator"]')).toHaveCount(0);
     // The same step from Cowork to New canvas as from one place to the next.
     const box = async (b: Locator) => (await b.locator('..').boundingBox())!;

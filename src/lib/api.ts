@@ -33,6 +33,8 @@ import type {
   CellValue,
   Chat,
   ChatMeta,
+  PlanChanges,
+  PlanData,
 } from './types';
 
 export type { Chat, ChatMeta };
@@ -139,6 +141,11 @@ export const api = {
   listEvents: () => invoke<CalEvent[]>('list_events'),
   createEvent: (input: EventPatch) => invoke<CalEvent>('create_event', { input }),
   updateEvent: (id: string, patch: EventPatch) => invoke<CalEvent>('update_event', { id, patch }),
+
+  /** Every board, column and card (plan.rs); makes the first board if there's none. */
+  planLoad: () => invoke<PlanData>('plan_load'),
+  /** Saves changes at once: boards, then columns, then cards (one drag, one undo). */
+  planSave: (changes: PlanChanges) => invoke<void>('plan_save', { changes }),
 
   listTags: () => invoke<Tag[]>('list_tags'),
   setItemTags: (table: TrashTable, id: string, tags: string[]) => invoke<string[]>('set_item_tags', { table, id, tags }),
