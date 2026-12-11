@@ -50,6 +50,16 @@ export const viewport = (page: Page) => page.locator('.board .viewport');
 export const items = (page: Page) => page.locator('.board [data-item]');
 export const tool = (page: Page, id: string) => page.locator(`.board [data-tool="${id}"]`);
 
+/**
+ * Waits until the card just made (or opened) for typing has the keyboard. Its editor
+ * is there as soon as the click lands, but TipTap focuses it on the next animation
+ * frame (Item.svelte's focus('end')): keys sent before that go to whatever had
+ * focus and are lost.
+ */
+export async function untilTyping(page: Page) {
+  await expect(page.locator('.board .item.editing [contenteditable="true"]')).toBeFocused();
+}
+
 /** The camera as the board's world transform shows it. */
 export async function camera(page: Page): Promise<{ x: number; y: number; z: number }> {
   return page.locator('.board .world').evaluate((el) => {

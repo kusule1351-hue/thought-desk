@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import type { Page } from '@playwright/test';
 import { test, expect, open, MOD } from './fixtures';
-import { camera, enableCanvas, items, newCanvas, storedBoard, tool, viewport } from './canvas-kit';
+import { camera, enableCanvas, items, newCanvas, storedBoard, tool, untilTyping, viewport } from './canvas-kit';
 
 /** A 1.2-second, 160×90 MP4 (VP9), 2 KB, recorded in Chromium. */
 const TINY_MP4 = fs.readFileSync(new URL('./media/tiny.mp4', import.meta.url));
@@ -53,6 +53,7 @@ async function focusElsewhere(page: Page) {
   await tool(page, 'sticky').click();
   const p = await screenOf(page, -380, -300);
   await page.mouse.click(p.x, p.y);
+  await untilTyping(page);
   await page.keyboard.type('elsewhere');
   await page.keyboard.press('Escape');
   await clickEmpty(page);

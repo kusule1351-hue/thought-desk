@@ -103,14 +103,16 @@ test('a form on the web: share, answer, collect into a row, update, stop', async
     await reader.goto(url);
     await expect(reader.locator('h1')).toHaveText('Homework sign-up');
 
-    // Settings lists it.
+    // Settings lists it. (A closed sheet fades out for a moment, link and all: let it go first.)
     await sheet(page).getByRole('button', { name: 'Close' }).click();
+    await expect(sheet(page)).toBeHidden();
     await page.keyboard.press(`${MOD}+Comma`);
     await page.getByRole('tablist', { name: 'Settings' }).getByRole('tab').first().click();
-    const settings = page.getByRole('dialog');
+    const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings.getByText('Forms on the web')).toBeVisible();
     await expect(settings.getByText(url)).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
 
     // Stop sharing: the link goes.
     await page.getByRole('button', { name: 'Share to Web…' }).click();

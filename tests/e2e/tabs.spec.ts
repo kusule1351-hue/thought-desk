@@ -32,6 +32,26 @@ const mainNav = (page: Page) => page.locator('.main-pane .pane-nav');
 const title = (page: Page) => page.locator('.scroller h1.title');
 const tree = (page: Page, name: string) => page.locator('[role=tree][aria-label=Pages] .row', { hasText: name }).first();
 
+/**
+ * Waits until the main pane's tab row is at rest: no tab growing in or shrinking away, nothing
+ * sliding or fading, and the open tab's sheet not gliding (that one is moved frame by frame from
+ * the script, so it isn't among the animations the browser lists: the row's `gliding` class
+ * shows it). Each look waits two frames first: an opening tab's grow begins a frame after it's added.
+ */
+async function rowAtRest(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.locator('.main-pane .strip').evaluate(async (el) => {
+          await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)));
+          const running = el.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished' && a.effect?.getComputedTiming().endTime !== Infinity).length;
+          return running + el.querySelectorAll('.gliding').length;
+        }),
+      { message: 'the tab row comes to rest' },
+    )
+    .toBe(0);
+}
+
 test('pages open in new tabs, each with its own history', async ({ page }) => {
   await open(page);
   await expect(allTabs(page), 'one tab: the page still has its tab above it').toHaveCount(1);
@@ -156,15 +176,7 @@ test('in a narrow window tabs shrink to icons and the top row still fits', async
   expect(order, 'opened one after another, in order').toEqual(['Getting started', 'Projects', 'Study plan', 'Design review', 'Biology']);
   // A tab opens by growing from nothing, its least width along with it (TabStrip.svelte, grow):
   // measured mid-way, the last one is narrower than it will be. Measure once the row is at rest.
-  // (Each look waits two frames first: an opening tab's grow begins a frame after it's added.)
-  await expect
-    .poll(() =>
-      tabStrip(page).evaluate(async (el) => {
-        await new Promise((go) => requestAnimationFrame(() => requestAnimationFrame(go)));
-        return el.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished' && a.effect?.getComputedTiming().endTime !== Infinity).length;
-      }),
-    )
-    .toBe(0);
+  await rowAtRest(page);
 
   const box = (sel: string) => page.locator(sel).first().boundingBox();
   const width = page.viewportSize()!.width;
@@ -664,7 +676,11 @@ test('switching tabs, the open tab’s sheet glides over to the new one and land
     expect(last.on, `${label}: then it's gone`).toBe(false);
     expect(last.own, `${label}: and the tab's own sheet shows`).toBe(1);
   };
-  const box = async (name: string) => (await tab(page, name).boundingBox())!;
+  /** Where a tab is, read once the row is at rest: mid-glide, the next glide would set off from where the sheet is, not from this tab. */
+  const box = async (name: string) => {
+    await rowAtRest(page);
+    return (await tab(page, name).boundingBox())!;
+  };
 
   await test.step('a click: across the tab in between', async () => {
     const from = await box('Getting started');
@@ -687,7 +703,6 @@ test('switching tabs, the open tab’s sheet glides over to the new one and land
 
   await test.step('closing the open tab in the middle: the next one slides in under the sheet', async () => {
     await tab(page, 'Projects').click();
-    await page.waitForTimeout(400);
     const from = await box('Projects');
     glided(await frames(page, sheetFrame, () => page.keyboard.press(`${MOD}+w`)), from, 'close');
     await expect(activeTab(page)).toContainText('Study plan');
@@ -695,14 +710,13 @@ test('switching tabs, the open tab’s sheet glides over to the new one and land
 
   await test.step('closing the last tab: back to the one before', async () => {
     await tab(page, 'Home').click();
-    await page.waitForTimeout(400);
     const from = await box('Home');
     glided(await frames(page, sheetFrame, () => page.keyboard.press(`${MOD}+w`)), from, 'close last');
     await expect(activeTab(page)).toContainText('Study plan');
   });
 
   await test.step('dragging the open tab moves its own sheet with it: no glide, before or after the drop', async () => {
-    await page.waitForTimeout(300);
+    await rowAtRest(page);
     expect(await order(page)).toEqual(['Getting started', 'Study plan']);
     const first = await box('Getting started');
     const seen = await frames(
