@@ -8,6 +8,7 @@ import { canvasesList, newCanvas, storedBoard, viewport } from './canvas-kit';
 
 const YT = 'spUNpyF58BY';
 const YT2 = 'jNQXAC9IVRw';
+const YT3 = 'dQw4w9WgXcQ';
 const maxres = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 const hq = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
@@ -42,12 +43,17 @@ async function stillsSay(page: Page, answers: Record<string, Answer>) {
 }
 const stillsAsked = (page: Page) => page.evaluate(() => (window as unknown as { __stillsAsked?: string[] }).__stillsAsked ?? []);
 
-/** Requests off this computer (none should happen: the stand-in answers instead). */
+/**
+ * Requests off this computer (none should happen: the stand-in answers instead).
+ * *.localhost is this computer too: the stand-in's address for a library file that
+ * isn't there is http://tdfile.localhost/… (the ones that are, blob:).
+ */
 function watchNetwork(page: Page): string[] {
   const seen: string[] = [];
   page.on('request', (r) => {
     const u = new URL(r.url());
-    if (!['localhost', '127.0.0.1'].includes(u.hostname) && !['data:', 'blob:'].includes(u.protocol)) seen.push(r.url());
+    const here = ['localhost', '127.0.0.1'].includes(u.hostname) || u.hostname.endsWith('.localhost');
+    if (!here && !['data:', 'blob:'].includes(u.protocol)) seen.push(r.url());
   });
   return seen;
 }
@@ -196,8 +202,14 @@ test('Vimeo: the still Vimeo names in its oEmbed answer; other cards never ask f
 });
 
 test('a still whose file is gone is fetched again; another address drops the old video’s still', async ({ page, errors }) => {
+  const seen = watchNetwork(page);
+  // A library file that isn't there answers at once, as the app's own file protocol does.
+  // (Left to the network, the stand-in's address for it tries port 80 on this computer: refused
+  // at once on Linux, later on Windows, so when the card asked again depended on the machine.)
+  await page.route(/^https?:\/\/tdfile\.localhost\//, (route) => route.fulfill({ status: 404 }));
   await newCanvas(page);
-  await stillsSay(page, { [maxres(YT)]: 'big', [maxres(YT2)]: 'big' });
+  // Every video here has its answer from the start: a card asks the moment it's drawn.
+  await stillsSay(page, { [maxres(YT)]: 'big', [maxres(YT2)]: 'big', [maxres(YT3)]: 'big' });
   const box = (await viewport(page).boundingBox())!;
   await paste(page, `https://www.youtube.com/watch?v=${YT}`, { x: box.width / 2, y: box.height / 2 });
   const yt = cardFor(page, 'youtube');
@@ -220,17 +232,28 @@ test('a still whose file is gone is fetched again; another address drops the old
   // A card whose still's file is gone for good (deleted from Files on another computer, say):
   // the picture can't load and the library has no such file, so the card fetches it again.
   const gone = 'tdfile://localhost/0123456789abcdef0123456789abcdef.jpg';
-  await page.evaluate(async (gone) => {
-    const { store } = await import('/src/lib/store.svelte.ts' as string);
-    const { boardOf } = await import('/src/lib/canvas/registry.ts' as string);
-    const { makeItem } = await import('/src/lib/canvas/model.ts' as string);
-    boardOf(store.currentId)!.add({ items: [makeItem({ kind: 'embed', x: -700, y: 0, width: 480, height: 306, z: 9, url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', src: gone })], edges: [] });
-  }, gone);
-  await stillsSay(page, { [maxres('dQw4w9WgXcQ')]: 'big' });
+  await page.evaluate(
+    async ({ gone, url }) => {
+      const { store } = await import('/src/lib/store.svelte.ts' as string);
+      const { boardOf } = await import('/src/lib/canvas/registry.ts' as string);
+      const { makeItem } = await import('/src/lib/canvas/model.ts' as string);
+      boardOf(store.currentId)!.add({ items: [makeItem({ kind: 'embed', x: -700, y: 0, width: 480, height: 306, z: 9, url, src: gone })], edges: [] });
+    },
+    { gone, url: `https://www.youtube.com/watch?v=${YT3}` },
+  );
   await page.getByRole('button', { name: 'Zoom to Fit' }).click();
-  await expect.poll(async () => String((await storedBoard(page)).items.find((i) => String(i.url).includes('dQw4w9WgXcQ'))!.src)).not.toBe(gone);
-  await expectStill(page.locator('.board .k-embed', { has: page.locator('.line', { hasText: 'dQw4w9WgXcQ' }) }) as ReturnType<typeof cardFor>);
-  expect((await stillsAsked(page)).at(-1)).toBe(maxres('dQw4w9WgXcQ'));
+  // (Added, the card gets an id of its own.)
+  const planted = async () => (await storedBoard(page)).items.find((i) => String(i.url).includes(YT3))!;
+  // Fetched again and kept as another library file: not the gone one, nor none ('', on the way).
+  await expect
+    .poll(async () => {
+      const src = String((await planted()).src);
+      return src === gone ? 'the gone file' : src;
+    })
+    .toMatch(/^tdfile:\/\/localhost\/[A-Za-z0-9.]+$/);
+  await expectStill(page.locator(`.board .k-embed[data-item="${String((await planted()).id)}"]`));
+  expect(await stillsAsked(page)).toEqual([maxres(YT), maxres(YT2), maxres(YT3)]);
+  expect(seen).toEqual([]);
   // The browser's own note about the missing file, and nothing else.
   const others = errors.filter((e) => !e.includes('Failed to load resource'));
   errors.splice(0, errors.length, ...others);

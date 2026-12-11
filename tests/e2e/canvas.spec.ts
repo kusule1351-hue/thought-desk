@@ -432,7 +432,8 @@ test.describe('keeping and finding', () => {
 
     await page.reload();
     await page.locator('.sidebar').waitFor();
-    if (!(await page.locator('.board').isVisible())) await page.locator('.sidebar').getByText('Plans board').click();
+    // (A canvas is in the Canvases list and the page tree alike: its row in the tree, whichever list is showing.)
+    if (!(await page.locator('.board').isVisible())) await page.locator('.sidebar').getByRole('tree', { name: 'Pages', exact: true }).getByText('Plans board').click();
     await expect(item(page, 'Kept note')).toBeVisible();
     await expect(item(page, 'Kept text')).toBeVisible();
     await expect(page.locator('.board g.edge[data-edge]')).toHaveCount(1);
