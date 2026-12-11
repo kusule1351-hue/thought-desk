@@ -16,7 +16,6 @@
     "openInNewTab": "Abrir em nova aba",
     "modClick": "{mod}+clique",
     "altClick": "Alt+clique",
-    "showInGalaxy": "Mostrar na Galáxia",
     "duplicateWithRows": "com as linhas",
     "exportCsv": "Exportar como CSV",
     "liveSession": "Sessão ao vivo…",
@@ -96,50 +95,5 @@
     "databasesFolder": "Bancos de dados",
     "reservedName": "{name} (página)",
     "missingImage": "[{alt}]"
-  },
-  "galaxy": {
-    "stars": {
-      "one": "{count} estrela",
-      "other": "{count} estrelas"
-    },
-    "links": {
-      "=0": "nenhum link ainda",
-      "one": "{count} link",
-      "other": "{count} links"
-    },
-    "find": "Encontrar uma página",
-    "noMatch": "Nenhuma página chamada “{query}”",
-    "zoomIn": "Aumentar zoom",
-    "zoomOut": "Diminuir zoom",
-    "fit": "Mostrar a galáxia inteira",
-    "around": "Em torno de “{title}”",
-    "clearFocus": "Mostrar todas as estrelas",
-    "open": "Abrir",
-    "starLinks": {
-      "=0": "sem links ainda",
-      "one": "ligada a {count} página",
-      "other": "ligada a {count} páginas"
-    },
-    "words": {
-      "=0": "nenhuma palavra ainda",
-      "one": "{count} palavra",
-      "other": "{count} palavras"
-    },
-    "starLabel": {
-      "=0": "{title}, sem links ainda",
-      "one": "{title}, ligada a {count} página",
-      "other": "{title}, ligada a {count} páginas"
-    },
-    "list": "Estrelas",
-    "emptyTitle": "Sua galáxia está esperando",
-    "emptyText": "Cada página que você escreve vira uma estrela aqui.",
-    "noLinks": "Mencione uma página com @ em outra para traçar uma linha entre as estrelas delas.",
-    "askTitle": "Veja suas notas como uma galáxia",
-    "askText": "Cada página vira uma estrela e cada link, uma linha entre elas, numa galáxia moldada só para as suas notas. Notas curtas brilham em vermelho, as longas em azul.",
-    "askCost": "A Galáxia usa mais memória que o resto do Thought Desk enquanto está aberta, até algumas centenas de MB com milhares de páginas. Essa memória é liberada quando você sai.",
-    "turnOn": "Ativar a Galáxia",
-    "hide": "Ocultar da barra lateral",
-    "gathering": "Reunindo estrelas…",
-    "failed": "Não foi possível ler os links entre suas páginas"
   }
 }

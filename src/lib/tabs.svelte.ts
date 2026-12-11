@@ -28,12 +28,10 @@ export interface Tab {
 
 const VIEW_LABELS: Record<Exclude<AppView, 'assistant'>, { title: Exclude<MessageKey, PluralKey>; icon: string }> = {
   home: { title: 'common.views.home', icon: 'home' },
-  assignments: { title: 'common.views.assignments', icon: 'assignment' },
+  study: { title: 'common.views.studyHub', icon: 'graduation-cap' },
   calendar: { title: 'common.views.calendar', icon: 'calendar' },
   files: { title: 'common.views.files', icon: 'files' },
-  cards: { title: 'common.views.flashcards', icon: 'cards' },
   friends: { title: 'common.views.friends', icon: 'users' },
-  galaxy: { title: 'common.views.galaxy', icon: 'galaxy' },
 };
 
 const KNOWN_VIEWS = new Set<string>(['page', 'tag', 'course', ...VIEWS]);

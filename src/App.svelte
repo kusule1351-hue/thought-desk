@@ -61,7 +61,7 @@
   import TagView from './lib/views/TagView.svelte';
   import CourseView from './lib/views/CourseView.svelte';
   import CaptureSheet from './lib/sheets/CaptureSheet.svelte';
-  import AssignmentsView from './lib/views/AssignmentsView.svelte';
+  import StudyHub from './lib/views/StudyHub.svelte';
   import CalendarView from './lib/views/CalendarView.svelte';
   import FilesView from './lib/views/FilesView.svelte';
   import AssignmentSheet from './lib/sheets/AssignmentSheet.svelte';
@@ -69,10 +69,7 @@
   import FilePreview from './lib/sheets/FilePreview.svelte';
   import ImportSheet from './lib/sheets/ImportSheet.svelte';
   import StudySheet from './lib/sheets/StudySheet.svelte';
-  import FlashcardsView from './lib/views/FlashcardsView.svelte';
   import FriendsView from './lib/views/FriendsView.svelte';
-  import GalaxyView from './lib/views/GalaxyView.svelte';
-  import GalaxyIntro from './lib/views/GalaxyIntro.svelte';
   import { assistantAvailable } from './lib/assistant/flag';
   import { cards } from './lib/cards.svelte';
   import { databases } from './lib/databases.svelte';
@@ -196,23 +193,23 @@
       if (!(showSplit && activePane === 'side')) moveActiveTab(1);
     },
     goHome: () => store.go('home'),
-    goAssignments: () => store.go('assignments'),
+    goAssignments: () => store.openStudy('assignments'),
     goCalendar: () => store.go('calendar'),
     goFiles: () => store.go('files'),
-    goCards: () => store.go('cards'),
+    goCards: () => store.openStudy('cards'),
     goFriends: () => store.go('friends'),
-    goGalaxy: () => store.go('galaxy'),
     zoomIn,
     zoomOut,
     zoomReset,
   };
   const ACTION_IDS = Object.keys(ACTIONS) as ShortcutId[];
 
-  // Each view starts at the top.
+  // Each view starts at the top (each of the Study Hub's tabs too).
   $effect(() => {
     void store.view;
     void store.courseId;
     void store.tag;
+    void store.studyTab;
     if (scroller) scroller.scrollTop = 0;
     scrolled = false;
   });
@@ -539,7 +536,7 @@
       lead={prefs.sidebarOpen ? undefined : sidebarToggle}
     />
     <PaneNav {words} {scrolled} />
-    <div class="scroller" class:fill={(store.view === 'galaxy' && prefs.galaxyOn) || store.view === 'assistant' || (store.view === 'page' && currentKind === 'canvas')} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
+    <div class="scroller" class:fill={store.view === 'assistant' || (store.view === 'page' && currentKind === 'canvas')} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
       {#if store.view === 'home'}
         {#if planner.loaded && library.loaded}<HomeView />{/if}
       {:else if store.view === 'tag' && store.tag}
@@ -548,18 +545,14 @@
         {#if planner.loaded && library.loaded}
           {#key store.courseId}<CourseView id={store.courseId} />{/key}
         {/if}
-      {:else if store.view === 'assignments'}
-        {#if planner.loaded}<AssignmentsView />{/if}
+      {:else if store.view === 'study'}
+        {#if planner.loaded}<StudyHub tab={store.studyTab} />{/if}
       {:else if store.view === 'calendar'}
         {#if planner.loaded}<CalendarView />{/if}
       {:else if store.view === 'files'}
         {#if library.loaded}<FilesView />{/if}
-      {:else if store.view === 'cards'}
-        <FlashcardsView />
       {:else if store.view === 'friends'}
         <FriendsView />
-      {:else if store.view === 'galaxy'}
-        {#if !prefs.galaxyOn}<GalaxyIntro />{:else if planner.loaded}<GalaxyView />{/if}
       {:else if store.view === 'assistant'}
         {#if AssistantView}<AssistantView />{/if}
       {:else if store.view === 'page' && store.current?.kind === 'database'}
@@ -840,7 +833,7 @@
        right margins are the same whether or not it scrolls. */
     scrollbar-gutter: stable both-edges;
   }
-  /* A view that fills the pane edge to edge (the Galaxy's sky) has nothing to scroll. */
+  /* A view that fills the pane edge to edge (a canvas, the assistant's page) has nothing to scroll. */
   .scroller.fill {
     overflow: hidden;
     scrollbar-gutter: auto;

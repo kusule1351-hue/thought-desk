@@ -7,24 +7,37 @@ const sidebar = (page: import('@playwright/test').Page) => page.locator('.sideba
 
 test('sidebar items can be hidden from Settings or by right-click, and stay hidden', async ({ page }) => {
   await open(page);
-  await expect(sidebar(page).locator('nav.views')).toContainText('Flashcards');
-  await expect(sidebar(page)).toContainText('Databases');
+  await expect(sidebar(page).locator('nav.views')).toContainText('Study Hub');
+  await expect(sidebar(page).getByRole('tab', { name: 'Databases', exact: true })).toBeVisible();
 
-  await test.step('a switch in Settings hides Flashcards', async () => {
+  await test.step('Settings lists the Study Hub, not what it holds now (nor the Galaxy)', async () => {
     await page.keyboard.press(`${MOD}+Comma`);
     await page.getByRole('tab', { name: 'Sidebar' }).click();
-    await page.getByRole('switch', { name: 'Show Flashcards in the sidebar' }).click();
+    const switches = page.locator('.modal-body').getByRole('switch');
+    await expect(switches.first()).toBeVisible();
+    const names = await switches.evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? el.textContent));
+    expect(names).toContain('Show Study Hub in the sidebar');
+    for (const gone of ['Assignments', 'Flashcards', 'Courses', 'Galaxy']) expect(names.join('|')).not.toContain(gone);
     await page.keyboard.press('Escape');
-    await expect(sidebar(page).locator('nav.views')).not.toContainText('Flashcards');
+  });
+
+  await test.step('a switch in Settings hides the Study Hub', async () => {
+    await page.keyboard.press(`${MOD}+Comma`);
+    await page.getByRole('tab', { name: 'Sidebar' }).click();
+    await page.getByRole('switch', { name: 'Show Study Hub in the sidebar' }).click();
+    await page.keyboard.press('Escape');
+    await expect(sidebar(page).locator('nav.views')).not.toContainText('Study Hub');
     await expect(sidebar(page).locator('nav.views')).toContainText('Calendar');
   });
 
-  await test.step('right-click hides a section, and Undo brings it back', async () => {
-    await sidebar(page).locator('.section-title', { hasText: 'Databases' }).click({ button: 'right' });
+  await test.step('right-click hides a list (its switcher tab) or a section, and Undo brings it back', async () => {
+    const databasesTab = sidebar(page).getByRole('tab', { name: 'Databases', exact: true });
+    await databasesTab.click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Hide from Sidebar' }).click();
-    await expect(sidebar(page).locator('.section-title', { hasText: 'Databases' })).toHaveCount(0);
+    await expect(databasesTab).toHaveCount(0);
+    await expect(sidebar(page).getByRole('tab', { name: 'Favorites', exact: true })).toHaveAttribute('aria-selected', 'true');
     await page.locator('.toast', { hasText: 'Databases is hidden' }).getByRole('button', { name: 'Undo' }).click();
-    await expect(sidebar(page).locator('.section-title', { hasText: 'Databases' })).toHaveCount(1);
+    await expect(databasesTab).toHaveCount(1);
     // A closed menu fades out for a moment; the next right-click waits for it, or there'd be two.
     await expect(page.getByRole('menu')).toHaveCount(0);
     await sidebar(page).locator('.section-title', { hasText: 'Tags' }).click({ button: 'right' });
@@ -37,7 +50,7 @@ test('sidebar items can be hidden from Settings or by right-click, and stay hidd
     await expect(page.locator('h1', { hasText: 'Flashcards' }).first()).toBeVisible();
     await page.reload();
     await sidebar(page).waitFor();
-    await expect(sidebar(page).locator('nav.views')).not.toContainText('Flashcards');
+    await expect(sidebar(page).locator('nav.views')).not.toContainText('Study Hub');
     await expect(sidebar(page).locator('.section-title', { hasText: 'Tags' })).toHaveCount(0);
     await expect(sidebar(page).locator('.section-title', { hasText: 'Pages' })).toHaveCount(1);
   });
@@ -45,25 +58,33 @@ test('sidebar items can be hidden from Settings or by right-click, and stay hidd
 
 test('courses can be dragged into another order, or moved with their menu, and keep it', async ({ page }) => {
   await open(page);
-  const courses = sidebar(page).locator('[role=listitem] .label');
-  const row = (name: string) => sidebar(page).locator('[role=listitem]', { hasText: name });
+  // Courses live in the Study Hub's Courses tab (they were a sidebar section).
+  const showCourses = async () => {
+    await sidebar(page).getByRole('button', { name: 'Study Hub' }).click();
+    await page.locator('.hub-bar').getByRole('radio', { name: /^Courses/ }).click();
+  };
+  await showCourses();
+  const list = page.locator('.scroller .courses');
+  const courses = list.locator('[role=listitem] .name');
+  const row = (name: string) => list.locator('[role=listitem]', { hasText: name });
   await expect(courses).toHaveText(['Biology', 'History', 'Computer Science']);
 
   // Onto the top half of a row: it goes above it.
-  await row('Computer Science').locator('.nav-main').dragTo(row('Biology'), { targetPosition: { x: 40, y: 4 } });
+  await row('Computer Science').locator('.course-main').dragTo(row('Biology'), { targetPosition: { x: 40, y: 4 } });
   await expect(courses).toHaveText(['Computer Science', 'Biology', 'History']);
 
-  await row('Biology').locator('.nav-main').click({ button: 'right' });
+  await row('Biology').locator('.course-main').click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Move Down' }).click();
   await expect(courses).toHaveText(['Computer Science', 'History', 'Biology']);
   // The first can't go higher. (The last menu fades out first, or there'd be two.)
   await expect(page.getByRole('menu')).toHaveCount(0);
-  await row('Computer Science').locator('.nav-main').click({ button: 'right' });
+  await row('Computer Science').locator('.course-main').click({ button: 'right' });
   await expect(page.getByRole('menuitem', { name: 'Move Up' })).toBeDisabled();
   await page.keyboard.press('Escape');
 
   await page.reload();
   await sidebar(page).waitFor();
+  await showCourses();
   await expect(courses).toHaveText(['Computer Science', 'History', 'Biology']);
 });
 

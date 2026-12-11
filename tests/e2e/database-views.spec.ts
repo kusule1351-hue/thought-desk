@@ -1,9 +1,10 @@
 // Databases: the seeded example, its views, copies, inline and linked
 // databases in a page, and covers taken from a row's page.
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 
 test('the example database opens in each of its views', async ({ page }) => {
   await open(page);
+  await sidebarList(page, 'Databases');
   await page.click('.sidebar >> text=Reading list');
   for (const view of ['Shelf', 'By status', 'Table']) {
     await test.step(`the ${view} view`, async () => {
@@ -17,6 +18,7 @@ test('the example database opens in each of its views', async ({ page }) => {
 // A database's rows are read when it's first shown, not at start-up.
 test('a row opened from search, before its database, shows its properties', async ({ page }) => {
   await open(page);
+  await sidebarList(page, 'Databases');
   await test.step('the sidebar counts rows without the database being opened', async () => {
     await expect(page.locator('.db-row:has-text("Reading list") .count')).toHaveText(/^[1-9]/);
   });
@@ -38,6 +40,7 @@ test('a row opened from search, before its database, shows its properties', asyn
 
 test('duplicating a database copies its rows and views', async ({ page }) => {
   await open(page);
+  await sidebarList(page, 'Databases');
   const rows = page.locator('.db-row');
   const before = await rows.count();
 
@@ -67,6 +70,7 @@ test('duplicating a database copies its rows and views', async ({ page }) => {
 
 test('inline and linked databases in a page; search finds rows by value', async ({ page }) => {
   await open(page);
+  await sidebarList(page, 'Databases');
   await page.click('[role=tree][aria-label=Pages] .row >> text=Projects');
   await page.click('.ProseMirror');
 
@@ -116,6 +120,7 @@ test("a gallery card takes its cover from the first picture in the row's page", 
   );
   await page.route('**/cover-test.png', (route) => route.fulfill({ contentType: 'image/png', body: png }));
   await open(page);
+  await sidebarList(page, 'Databases');
   await page.click('.sidebar >> text=Reading list');
   await page.click('.tab:has-text("Shelf")');
   const covers = page.locator('.gallery .cover img');
@@ -144,6 +149,7 @@ test("a gallery card takes its cover from the first picture in the row's page", 
 // After a while in the background the app lets go of rows it isn't showing.
 test('rows let go in the background come back when the database is shown', async ({ page }) => {
   await open(page);
+  await sidebarList(page, 'Databases');
   await page.click('.sidebar >> text=Reading list');
   await page.click('.tab:has-text("Table")');
   await expect(page.locator('.td[data-r="0"][data-c="0"]')).toContainText('The Left Hand of Darkness');
@@ -170,6 +176,7 @@ test('rows let go in the background come back when the database is shown', async
 // Menus of a database inside a page float over the page, whole.
 test('a database in a page opens its menus in full', async ({ page }) => {
   await open(page);
+  await sidebarList(page, 'Databases');
   await page.click('[role=tree][aria-label=Pages] .row >> text=Projects');
   await page.click('.ProseMirror');
   await page.keyboard.press('Control+End');
@@ -205,6 +212,7 @@ test('a database in a page opens its menus in full', async ({ page }) => {
 // time the page was opened, until someone clicked somewhere.
 test('a page that begins with a database opens with nothing selected', async ({ page }) => {
   await open(page);
+  await sidebarList(page, 'Databases');
   await page.keyboard.press('Control+n');
   await page.keyboard.press('Enter');
   await page.keyboard.type('/database');

@@ -5,19 +5,20 @@ import { prefs } from './prefs.svelte';
 import { canvasAvailable } from './canvas-flag';
 import { ui } from './ui.svelte';
 
-/** An item's id, as prefs.sidebarHidden keeps it. */
-export type SidebarItem = 'home' | 'assignments' | 'calendar' | 'files' | 'cards' | 'friends' | 'galaxy' | 'favorites' | 'courses' | 'databases' | 'canvases' | 'tags';
+/**
+ * An item's id, as prefs.sidebarHidden keeps it. (Assignments, Flashcards and
+ * Courses became the Study Hub, and the Galaxy went: prefs.svelte.ts moves
+ * their old ids over.)
+ */
+export type SidebarItem = 'home' | 'study' | 'calendar' | 'files' | 'friends' | 'favorites' | 'databases' | 'canvases' | 'tags';
 
 export const SIDEBAR_ITEMS: { key: SidebarItem; label: string }[] = [
   { key: 'home', label: t('common.views.home') },
-  { key: 'assignments', label: t('common.views.assignments') },
+  { key: 'study', label: t('common.views.studyHub') },
   { key: 'calendar', label: t('common.views.calendar') },
   { key: 'files', label: t('common.views.files') },
-  { key: 'cards', label: t('common.views.flashcards') },
   { key: 'friends', label: t('common.views.friends') },
-  { key: 'galaxy', label: t('common.views.galaxy') },
   { key: 'favorites', label: t('shell.sidebar.sections.favorites') },
-  { key: 'courses', label: t('shell.sidebar.sections.courses') },
   { key: 'databases', label: t('shell.sidebar.sections.databases') },
   // Only in builds with canvases (canvas-flag.ts).
   ...(canvasAvailable() ? [{ key: 'canvases' as const, label: t('canvas.sidebar.title') }] : []),
@@ -27,14 +28,11 @@ export const SIDEBAR_ITEMS: { key: SidebarItem; label: string }[] = [
 /** What the toast says once an item is hidden: a sentence for each, since another language may word it around the name. */
 const HIDDEN = {
   home: 'shell.sidebar.hidden.home',
-  assignments: 'shell.sidebar.hidden.assignments',
+  study: 'shell.sidebar.hidden.study',
   calendar: 'shell.sidebar.hidden.calendar',
   files: 'shell.sidebar.hidden.files',
-  cards: 'shell.sidebar.hidden.flashcards',
   friends: 'shell.sidebar.hidden.friends',
-  galaxy: 'shell.sidebar.hidden.galaxy',
   favorites: 'shell.sidebar.hidden.favorites',
-  courses: 'shell.sidebar.hidden.courses',
   databases: 'shell.sidebar.hidden.databases',
   canvases: 'canvas.sidebar.hidden',
   tags: 'shell.sidebar.hidden.tags',

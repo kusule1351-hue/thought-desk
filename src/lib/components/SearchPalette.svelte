@@ -151,14 +151,16 @@
   const GOTO = [
     command('home', 'common.views.home', 'onboarding.search.commands.homeWords', 'home', () => store.go('home')),
     command('capture', 'onboarding.search.commands.quickCapture', 'onboarding.search.commands.quickCaptureWords', 'bolt', () => (ui.capture = { text: '' })),
-    command('assignments', 'common.views.assignments', 'onboarding.search.commands.assignmentsWords', 'assignment', () => store.go('assignments')),
+    // The Study Hub, and each of its tabs by name (they were views of their own).
+    command('studyHub', 'common.views.studyHub', 'onboarding.search.commands.studyHubWords', 'graduation-cap', () => store.go('study')),
+    command('assignments', 'common.views.assignments', 'onboarding.search.commands.assignmentsWords', 'assignment', () => store.openStudy('assignments')),
     command('calendar', 'common.views.calendar', 'onboarding.search.commands.calendarWords', 'calendar', () => store.go('calendar')),
-    command('cards', 'common.views.flashcards', 'onboarding.search.commands.flashcardsWords', 'cards', () => store.go('cards')),
+    command('cards', 'common.views.flashcards', 'onboarding.search.commands.flashcardsWords', 'cards', () => store.openStudy('cards')),
+    command('courses', 'common.views.courses', 'onboarding.search.commands.coursesWords', 'book', () => store.openStudy('courses')),
     command('study', 'onboarding.search.commands.study', 'onboarding.search.commands.studyWords', 'cards', () => void cards.study(null, t('onboarding.search.allDecks'))),
     command('importCalendar', 'onboarding.search.commands.importCalendar', 'onboarding.search.commands.importCalendarWords', 'download', () => void importCalendar()),
     command('files', 'common.views.files', 'onboarding.search.commands.filesWords', 'files', () => store.go('files')),
     command('friends', 'common.views.friends', 'onboarding.search.commands.friendsWords', 'users', () => store.go('friends')),
-    command('galaxy', 'common.views.galaxy', 'onboarding.search.commands.galaxyWords', 'galaxy', () => store.go('galaxy')),
     ...(assistantAvailable()
       ? [{ id: 'assistant', title: assistantName(), icon: 'callout', keywords: `${searchText('assistant.search.words')} ${tEn('assistant.open')}`, run: () => store.go('assistant') }]
       : []),

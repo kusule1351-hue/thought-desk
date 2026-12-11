@@ -148,9 +148,11 @@ test('formulas in search, flashcards and exports', async ({ page }) => {
   });
 
   await test.step('formula-only cards count, and study shows them typeset', async () => {
-    await page.click('.sidebar >> text=Flashcards');
+    await page.click('.sidebar >> text=Study Hub');
+    await page.locator('.hub-bar').getByRole('radio', { name: /^Flashcards/ }).click();
     await expect(page.locator('main')).toContainText(/2 cards|2 new|\b2\b/);
-    await page.locator('button:has-text("Study")').first().click();
+    // In the view: the sidebar's Study Hub row says "Study" too.
+    await page.locator('main button:has-text("Study")').first().click();
     await expect(page.locator('.face .katex').first()).toBeVisible();
     await page.keyboard.press('Escape');
   });

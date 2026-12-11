@@ -36,7 +36,7 @@ test('a form on the web: share, answer, collect into a row, update, stop', async
   await signedIn(page);
 
   // A database with a form view of its own.
-  await page.click('.section-head:has-text("Databases") .section-add', { force: true });
+  await page.locator('.sidebar .create').getByRole('button', { name: 'New database' }).click();
   await page.click('.tile:has-text("Tasks")');
   await page.waitForTimeout(500);
   await page.keyboard.type('Homework');
@@ -103,14 +103,16 @@ test('a form on the web: share, answer, collect into a row, update, stop', async
     await reader.goto(url);
     await expect(reader.locator('h1')).toHaveText('Homework sign-up');
 
-    // Settings lists it.
+    // Settings lists it. (A closed sheet fades out for a moment, link and all: let it go first.)
     await sheet(page).getByRole('button', { name: 'Close' }).click();
+    await expect(sheet(page)).toBeHidden();
     await page.keyboard.press(`${MOD}+Comma`);
     await page.getByRole('tablist', { name: 'Settings' }).getByRole('tab').first().click();
-    const settings = page.getByRole('dialog');
+    const settings = page.getByRole('dialog', { name: 'Settings' });
     await expect(settings.getByText('Forms on the web')).toBeVisible();
     await expect(settings.getByText(url)).toBeVisible();
     await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
 
     // Stop sharing: the link goes.
     await page.getByRole('button', { name: 'Share to Web…' }).click();
@@ -131,7 +133,7 @@ test('a form’s questions in its own words: settings, dragging, checks on the w
   await signedIn(page);
 
   // A reading list (title, text, choices, stars, many choices, a number, a date) with an email and a yes-or-no property more.
-  await page.click('.section-head:has-text("Databases") .section-add', { force: true });
+  await page.locator('.sidebar .create').getByRole('button', { name: 'New database' }).click();
   await page.click('.tile:has-text("Reading list")');
   await page.waitForTimeout(500);
   await page.keyboard.type('Book club');

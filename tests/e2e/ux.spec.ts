@@ -21,7 +21,8 @@ test('a new install guides you in', async ({ page }) => {
   });
 
   await test.step('empty Flashcards offers to start a deck with a card in it', async () => {
-    await page.click('.sidebar >> text=Flashcards');
+    await page.click('.sidebar >> text=Study Hub');
+    await page.locator('.hub-bar').getByRole('radio', { name: /^Flashcards/ }).click();
     const start = page.locator('button:has-text("Start a deck")');
     await expect(start).toHaveCount(1);
     await start.click();

@@ -4,7 +4,7 @@
 // library, and shows it behind the play button, offline too. Nothing else asks.
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
-import { canvasesSection, newCanvas, storedBoard, viewport } from './canvas-kit';
+import { canvasesList, newCanvas, storedBoard, viewport } from './canvas-kit';
 
 const YT = 'spUNpyF58BY';
 const YT2 = 'jNQXAC9IVRw';
@@ -81,7 +81,7 @@ async function expectStill(card: ReturnType<typeof cardFor>, width = 1280) {
 async function drawAgain(page: Page) {
   await page.locator('.sidebar').getByText('Design review', { exact: true }).first().click();
   await expect(page.locator('.board')).toHaveCount(0);
-  await canvasesSection(page).locator('[role="treeitem"]').first().click();
+  await canvasesList(page).locator('[role="treeitem"]').first().click();
   await expect(page.locator('.board .viewport')).toBeVisible();
 }
 

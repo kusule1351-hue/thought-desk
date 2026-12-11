@@ -202,14 +202,11 @@
     "title": "Barra lateral",
     "show": {
       "home": "Mostrar Início na barra lateral",
-      "assignments": "Mostrar Atividades na barra lateral",
+      "study": "Mostrar Central de estudos na barra lateral",
       "calendar": "Mostrar Calendário na barra lateral",
       "files": "Mostrar Arquivos na barra lateral",
-      "cards": "Mostrar Flashcards na barra lateral",
       "friends": "Mostrar Cowork na barra lateral",
-      "galaxy": "Mostrar Galáxia na barra lateral",
       "favorites": "Mostrar Favoritos na barra lateral",
-      "courses": "Mostrar Disciplinas na barra lateral",
       "databases": "Mostrar Bancos de dados na barra lateral",
       "tags": "Mostrar Tags na barra lateral"
     },

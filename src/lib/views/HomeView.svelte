@@ -190,7 +190,7 @@
       <section>
         <h2 class="group-title">
           <span>{t('planner.home.nextUp')}</span>
-          <button class="see-all" onclick={() => store.go('assignments')}>{t('common.views.assignments')} <Icon name="chevron-right" size={12} stroke={2.2} /></button>
+          <button class="see-all" onclick={() => store.openStudy('assignments')}>{t('common.views.assignments')} <Icon name="chevron-right" size={12} stroke={2.2} /></button>
         </h2>
         {#if next.length}
           <div class="group">
@@ -225,7 +225,7 @@
       <section>
         <h2 class="group-title">
           <span>{t('planner.home.cardsAhead')}</span>
-          <button class="see-all" onclick={() => store.go('cards')}>{t('common.views.flashcards')} <Icon name="chevron-right" size={12} stroke={2.2} /></button>
+          <button class="see-all" onclick={() => store.openStudy('cards')}>{t('common.views.flashcards')} <Icon name="chevron-right" size={12} stroke={2.2} /></button>
         </h2>
         {#if cardDays.some(Boolean)}
           <div class="group graph">

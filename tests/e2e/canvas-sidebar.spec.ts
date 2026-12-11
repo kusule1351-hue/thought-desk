@@ -1,48 +1,37 @@
 // Making a canvas from anywhere (docs/canvas.md, Making one): the sidebar's
-// Canvases section and its +, the search palette, Ctrl+Shift+N and the "/"
+// New canvas row and its Canvases list (a tab of the switcher under the top
+// rows, docs/sidebar-tidy.md), the search palette, Ctrl+Shift+N and the "/"
 // menu. Canvases show whenever the build has them: there is no setting.
-import { test, expect, open, MOD } from './fixtures';
-import { canvasesSection, enableCanvas, newCanvas } from './canvas-kit';
+import { test, expect, open, sidebarList, MOD } from './fixtures';
+import { canvasesList, canvasesTab, enableCanvas, newCanvas } from './canvas-kit';
 
-const rows = (page: import('@playwright/test').Page) => canvasesSection(page).locator('[role="treeitem"]');
+const rows = (page: import('@playwright/test').Page) => canvasesList(page).locator('[role="treeitem"]');
 
-test.describe('the Canvases section', () => {
-  test('lists canvases; its + shows on hover and to the keyboard, and makes one', async ({ page }) => {
+test.describe('the Canvases list', () => {
+  test('a tab of the switcher; empty, it offers the first canvas; it lists them, and can be hidden', async ({ page }) => {
     await enableCanvas(page);
     await open(page);
-    const section = canvasesSection(page);
-    const plus = section.getByRole('button', { name: 'New canvas' });
+    const add = canvasesList(page).getByRole('button', { name: 'Add a canvas' });
+
+    await test.step('its tab has the canvas icon, and there is no + beside it (New canvas is a top row)', async () => {
+      await expect(canvasesTab(page)).toBeVisible();
+      await expect(canvasesTab(page).locator('[data-icon="canvas"]')).toHaveCount(1);
+      await expect(page.locator('.sidebar .lists [data-icon="plus"]')).toHaveCount(0);
+      await expect(page.locator('.sidebar .section-head', { hasText: 'Canvases' })).toHaveCount(0);
+    });
 
     await test.step('empty: a row that makes the first one', async () => {
-      await expect(section.locator('.section-title')).toHaveText('Canvases');
-      await expect(section.getByRole('button', { name: 'Add a canvas' })).toBeVisible();
+      await sidebarList(page, 'Canvases');
+      await expect(add).toBeVisible();
       await expect(rows(page)).toHaveCount(0);
-    });
-
-    await test.step('the + is hidden until the header is hovered', async () => {
-      await page.mouse.move(900, 600);
-      await expect(plus).toHaveCSS('opacity', '0');
-      await section.locator('.section-head').hover();
-      await expect(plus).toHaveCSS('opacity', '1');
-      await expect(plus).toHaveAttribute('data-tip', 'New canvas');
-      await expect(plus).toHaveAttribute('data-tip-key', `Ctrl+Shift+N`);
-    });
-
-    await test.step('…and whenever the keyboard is on the header', async () => {
-      await page.mouse.move(900, 600);
-      await expect(plus).toHaveCSS('opacity', '0');
-      await section.locator('.section-title').focus();
-      await page.keyboard.press('Tab');
-      await expect(plus).toBeFocused();
-      await expect(plus).toHaveCSS('opacity', '1');
-      await page.keyboard.press('Enter');
+      await add.click();
       await expect(page.locator('.board .viewport')).toBeVisible();
     });
 
     await test.step('the new canvas is listed, open, and in the page tree too', async () => {
       await expect(rows(page)).toHaveCount(1);
       await expect(rows(page).first()).toHaveAttribute('aria-selected', 'true');
-      await expect(section.getByRole('button', { name: 'Add a canvas' })).toHaveCount(0);
+      await expect(add).toHaveCount(0);
       const id = await page.evaluate(async () => (await import('/src/lib/store.svelte.ts' as string)).store.currentId);
       await expect(page.locator('[role=tree][aria-label=Pages] .row[aria-selected="true"]')).toHaveCount(1);
       expect(id).toBeTruthy();
@@ -56,29 +45,29 @@ test.describe('the Canvases section', () => {
       await expect(rows(page)).toHaveCount(0);
     });
 
-    await test.step('it can be hidden like the other sections, and shown again', async () => {
-      await section.locator('.section-title').click({ button: 'right' });
+    await test.step('it can be hidden like the other lists (right-click its tab), and shown again', async () => {
+      await canvasesTab(page).click({ button: 'right' });
       await page.getByRole('menuitem', { name: 'Hide from Sidebar' }).click();
-      await expect(canvasesSection(page)).toHaveCount(0);
+      await expect(canvasesTab(page)).toHaveCount(0);
+      await expect(canvasesList(page)).toHaveCount(0);
+      await expect(page.locator('.sidebar').getByRole('tab', { name: 'Favorites', exact: true })).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator('.toast', { hasText: 'Canvases is hidden.' })).toBeVisible();
       await page.locator('.toast', { hasText: 'Canvases is hidden.' }).getByRole('button', { name: 'Undo' }).click();
-      await expect(canvasesSection(page)).toHaveCount(1);
+      // Back, and chosen again: the choice was kept while it was hidden.
+      await expect(canvasesTab(page)).toHaveAttribute('aria-selected', 'true');
+      await expect(canvasesList(page)).toHaveCount(1);
     });
   });
 
   test.describe('on a touch screen', () => {
     test.use({ hasTouch: true });
-    test('the + always shows, with a 44px target', async ({ page }) => {
+    test("the switcher's tabs grow to a 44px target", async ({ page }) => {
       await enableCanvas(page);
       await open(page);
       expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
-      const plus = canvasesSection(page).getByRole('button', { name: 'New canvas' });
-      await expect(plus).toHaveCSS('opacity', '1');
-      const target = await plus.evaluate((el) => {
-        const s = getComputedStyle(el, '::after');
-        return { w: s.width, h: s.height, position: s.position };
-      });
-      expect(target).toEqual({ w: '44px', h: '44px', position: 'absolute' });
+      for (const tab of await page.locator('.sidebar').getByRole('tab').all()) {
+        expect((await tab.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
     });
   });
 });
@@ -152,8 +141,11 @@ test.describe('who sees it', () => {
   test('without the build flag there is no canvas anywhere, and a canvas page is kept safe', async ({ page }) => {
     await enableCanvas(page, { flag: false });
     await open(page);
-    await expect(canvasesSection(page)).toHaveCount(0);
+    await expect(canvasesTab(page)).toHaveCount(0);
+    await expect(canvasesList(page)).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'New canvas' })).toHaveCount(0);
+    // The switcher has two buttons: Favorites and Databases.
+    await expect(page.locator('.sidebar').getByRole('tab')).toHaveText(['Favorites', 'Databases']);
 
     // Its shortcut does nothing, and the palette doesn't offer it.
     await page.keyboard.press(`${MOD}+Shift+KeyN`);
@@ -187,7 +179,7 @@ test.describe('who sees it', () => {
     // Saved by a test build that had a "Show Canvas" switch, turned off.
     await enableCanvas(page, { prefs: { canvasOn: false } });
     await open(page);
-    await expect(canvasesSection(page)).toBeVisible();
+    await expect(canvasesTab(page)).toBeVisible();
 
     await page.evaluate(async () => {
       const { ui } = await import('/src/lib/ui.svelte.ts' as string);

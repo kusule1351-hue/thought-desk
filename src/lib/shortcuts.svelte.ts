@@ -20,7 +20,6 @@ export type ShortcutId =
   | 'goFiles'
   | 'goCards'
   | 'goFriends'
-  | 'goGalaxy'
   | 'sidebar'
   | 'theme'
   | 'settings'
@@ -112,12 +111,12 @@ export const SHORTCUTS: ShortcutDef[] = [
   { id: 'moveTabLeft', label: t('settings.commands.moveTabLeft'), group: 'tabs', defaults: ['Mod+Shift+PageUp'] },
   { id: 'moveTabRight', label: t('settings.commands.moveTabRight'), group: 'tabs', defaults: ['Mod+Shift+PageDown'] },
   { id: 'goHome', label: t('common.views.home'), group: 'goTo', defaults: ['Mod+Digit1'] },
+  // Assignments and Flashcards are tabs of the Study Hub: these open it on theirs.
   { id: 'goAssignments', label: t('common.views.assignments'), group: 'goTo', defaults: ['Mod+Digit2'] },
   { id: 'goCalendar', label: t('common.views.calendar'), group: 'goTo', defaults: ['Mod+Digit3'] },
   { id: 'goFiles', label: t('common.views.files'), group: 'goTo', defaults: ['Mod+Digit4'] },
   { id: 'goCards', label: t('common.views.flashcards'), group: 'goTo', defaults: ['Mod+Digit5'] },
   { id: 'goFriends', label: t('common.views.friends'), group: 'goTo', defaults: ['Mod+Digit6'] },
-  { id: 'goGalaxy', label: t('common.views.galaxy'), group: 'goTo', defaults: ['Mod+Digit7'] },
   { id: 'calendarPrev', label: t('settings.commands.calendarPrev'), group: 'calendar', defaults: ['ArrowLeft'], bare: true },
   { id: 'calendarNext', label: t('settings.commands.calendarNext'), group: 'calendar', defaults: ['ArrowRight'], bare: true },
   { id: 'calendarToday', label: t('settings.commands.calendarToday'), group: 'calendar', defaults: ['KeyT'], bare: true },

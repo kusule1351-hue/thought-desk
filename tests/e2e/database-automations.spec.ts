@@ -1,7 +1,7 @@
 // Databases: the timeline and form views, row templates, sub-items,
 // automations (and undoing what they did) and button properties.
 import type { Page } from '@playwright/test';
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 
 const cell = (page: Page, r: number, c: number) => page.locator(`.td[data-r="${r}"][data-c="${c}"]`);
 const colOf = async (page: Page, name: string) =>
@@ -10,6 +10,7 @@ const colOf = async (page: Page, name: string) =>
 test('timeline, form, templates, sub-items, automations and buttons', async ({ page }) => {
   await page.setViewportSize({ width: 1360, height: 860 });
   await open(page);
+  await sidebarList(page, 'Databases');
   await page.click('.sidebar >> text=Reading list');
   const rowCount = page.locator('.db-row:has-text("Reading list") .count');
 

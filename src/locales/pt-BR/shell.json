@@ -12,7 +12,6 @@
     "views": "Visualizações",
     "sections": {
       "favorites": "Favoritos",
-      "courses": "Disciplinas",
       "databases": "Bancos de dados",
       "pages": "Páginas"
     },
@@ -40,29 +39,21 @@
       "one": "{count} esperando por você",
       "other": "{count} esperando por você"
     },
-    "openAssignments": {
-      "one": "{count} atividade em aberto",
-      "other": "{count} atividades em aberto"
-    },
-    "newCourse": "Nova disciplina",
-    "addCourse": "Adicionar uma disciplina",
-    "moveCourseUp": "Mover para cima",
-    "moveCourseDown": "Mover para baixo",
     "newDatabase": "Novo banco de dados",
     "addDatabase": "Adicionar um banco de dados",
+    "create": "Criar",
+    "lists": "Listas",
+    "noFavorites": "Favorite uma página para mantê-la aqui",
     "addPage": "Adicionar uma página",
     "hideItem": "Ocultar da barra lateral",
     "customize": "Personalizar barra lateral…",
     "hidden": {
       "home": "Início está oculto. Configurações → Barra lateral mostra de novo.",
-      "assignments": "Atividades está oculto. Configurações → Barra lateral mostra de novo.",
+      "study": "Central de estudos está oculta. Configurações → Barra lateral mostra de novo.",
       "calendar": "Calendário está oculto. Configurações → Barra lateral mostra de novo.",
       "files": "Arquivos está oculto. Configurações → Barra lateral mostra de novo.",
-      "flashcards": "Flashcards está oculto. Configurações → Barra lateral mostra de novo.",
       "friends": "Cowork está oculto. Configurações → Barra lateral mostra de novo.",
-      "galaxy": "Galáxia está oculta. Configurações → Barra lateral mostra de novo.",
       "favorites": "Favoritos está oculto. Configurações → Barra lateral mostra de novo.",
-      "courses": "Disciplinas está oculto. Configurações → Barra lateral mostra de novo.",
       "databases": "Bancos de dados está oculto. Configurações → Barra lateral mostra de novo.",
       "tags": "Tags está oculto. Configurações → Barra lateral mostra de novo."
     }

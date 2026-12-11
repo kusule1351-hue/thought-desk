@@ -13,12 +13,13 @@
   "notes": "Notas",
   "views": {
     "home": "Início",
+    "studyHub": "Central de estudos",
     "assignments": "Atividades",
     "calendar": "Calendário",
     "files": "Arquivos",
     "flashcards": "Flashcards",
+    "courses": "Disciplinas",
     "friends": "Cowork",
-    "galaxy": "Galáxia",
     "trash": "Lixeira",
     "settings": "Configurações",
     "search": "Buscar"

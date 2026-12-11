@@ -12,7 +12,6 @@
     "views": "Vistas",
     "sections": {
       "favorites": "Favoritos",
-      "courses": "Cursos",
       "databases": "Bases de datos",
       "pages": "Páginas"
     },
@@ -40,26 +39,21 @@
       "one": "{count} te está esperando",
       "other": "{count} te están esperando"
     },
-    "openAssignments": {
-      "one": "{count} tarea pendiente",
-      "other": "{count} tareas pendientes"
-    },
-    "newCourse": "Nuevo curso",
-    "addCourse": "Añadir un curso",
     "newDatabase": "Nueva base de datos",
     "addDatabase": "Añadir una base de datos",
+    "create": "Crear",
+    "lists": "Listas",
+    "noFavorites": "Añade una página a Favoritos para tenerla aquí",
     "addPage": "Añadir una página",
     "hideItem": "Ocultar de la barra lateral",
     "customize": "Personalizar barra lateral…",
     "hidden": {
       "home": "Inicio está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
-      "assignments": "Tareas está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
+      "study": "Centro de estudio está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
       "calendar": "Calendario está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
       "files": "Archivos está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
-      "flashcards": "Tarjetas está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
       "friends": "Cowork está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
       "favorites": "Favoritos está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
-      "courses": "Cursos está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
       "databases": "Bases de datos está oculto. Ajustes → Barra lateral lo muestra de nuevo.",
       "tags": "Etiquetas está oculto. Ajustes → Barra lateral lo muestra de nuevo."
     }

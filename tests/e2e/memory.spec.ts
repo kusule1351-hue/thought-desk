@@ -1,6 +1,6 @@
 // Going round the app many times must not keep growing memory: pages,
 // databases, search and the calendar let go of what they made when you leave.
-import { test, expect, open } from './fixtures';
+import { test, expect, open, sidebarList } from './fixtures';
 
 test.use({ viewport: { width: 1360, height: 860 } });
 
@@ -45,6 +45,8 @@ test('memory stays flat while moving around the app', async ({ page }) => {
   }
 
   await open(page);
+  // Reading list is opened from the sidebar's Databases list.
+  await sidebarList(page, 'Databases');
   // Warm up first, so caches and lazily loaded code are in place.
   for (let i = 0; i < 4; i++) await round();
   const before = await measure();

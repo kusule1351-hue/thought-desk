@@ -6,7 +6,7 @@
 // and the build flag are in canvas-sidebar.spec.ts; videos in canvas-video.spec.ts.
 import type { Page } from '@playwright/test';
 import { test, expect, open, MOD } from './fixtures';
-import { camera, canvasesSection, centre, enableCanvas, items, newCanvas, storedBoard, tool, viewport } from './canvas-kit';
+import { camera, centre, enableCanvas, items, newCanvas, storedBoard, tool, untilTyping, viewport } from './canvas-kit';
 
 const PNG_1PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -22,6 +22,7 @@ async function place(page: Page, toolId: string, wx: number, wy: number, words =
   await tool(page, toolId).click();
   const p = await screenOf(page, wx, wy);
   await page.mouse.click(p.x, p.y);
+  await untilTyping(page);
   if (words) await page.keyboard.type(words);
   await page.keyboard.press('Escape');
 }
@@ -57,6 +58,7 @@ test.describe('making a canvas', () => {
     await test.step('text: double-click the empty board', async () => {
       const p = await screenOf(page, -300, -200);
       await page.mouse.dblclick(p.x, p.y);
+      await untilTyping(page);
       await page.keyboard.type('A thought');
       await page.keyboard.press('Escape');
       await expect(page.locator('.board .k-text')).toContainText('A thought');
@@ -74,6 +76,7 @@ test.describe('making a canvas', () => {
       await expect(tool(page, 'shape')).toHaveAttribute('aria-label', 'Ellipse');
       const p = await screenOf(page, 500, -200);
       await page.mouse.click(p.x, p.y);
+      await untilTyping(page);
       await page.keyboard.press('Escape');
       await expect(page.locator('.board .k-shape.ellipse')).toHaveCount(1);
     });
@@ -340,6 +343,7 @@ test.describe('changing items', () => {
     const p = await screenOf(page, 0, 0);
     await page.mouse.dblclick(p.x, p.y);
     await expect(items(page)).toHaveCount(1);
+    await untilTyping(page);
     await page.keyboard.press('Escape');
     await expect(items(page)).toHaveCount(0);
     await expect((await storedBoard(page)).items).toEqual([]);
@@ -432,7 +436,8 @@ test.describe('keeping and finding', () => {
 
     await page.reload();
     await page.locator('.sidebar').waitFor();
-    if (!(await page.locator('.board').isVisible())) await page.locator('.sidebar').getByText('Plans board').click();
+    // (A canvas is in the Canvases list and the page tree alike: its row in the tree, whichever list is showing.)
+    if (!(await page.locator('.board').isVisible())) await page.locator('.sidebar').getByRole('tree', { name: 'Pages', exact: true }).getByText('Plans board').click();
     await expect(item(page, 'Kept note')).toBeVisible();
     await expect(item(page, 'Kept text')).toBeVisible();
     await expect(page.locator('.board g.edge[data-edge]')).toHaveCount(1);
@@ -482,7 +487,7 @@ test.describe('keeping and finding', () => {
     expect(json.nodes.find((n: { text: string }) => n.text.includes('Export me')).color).toBe('3');
 
     // Into a new canvas: the file brings both items back.
-    await canvasesSection(page).getByRole('button', { name: 'New canvas' }).click();
+    await newCanvas(page, { open: false });
     await expect(items(page)).toHaveCount(0);
     const chooser = page.waitForEvent('filechooser');
     await pageMenu(page, 'Import JSON Canvas…');

@@ -316,14 +316,11 @@
   /** Each sidebar item's switch, by its key (sidebar-items.ts): a new item needs its sentence here. */
   const SHOW_IN_SIDEBAR = {
     home: 'settings.sidebar.show.home',
-    assignments: 'settings.sidebar.show.assignments',
+    study: 'settings.sidebar.show.study',
     calendar: 'settings.sidebar.show.calendar',
     files: 'settings.sidebar.show.files',
-    cards: 'settings.sidebar.show.cards',
     friends: 'settings.sidebar.show.friends',
-    galaxy: 'settings.sidebar.show.galaxy',
     favorites: 'settings.sidebar.show.favorites',
-    courses: 'settings.sidebar.show.courses',
     databases: 'settings.sidebar.show.databases',
     canvases: 'canvas.sidebar.show',
     tags: 'settings.sidebar.show.tags',

@@ -29,16 +29,18 @@ export async function enableCanvas(page: Page, opts: { flag?: boolean; prefs?: R
   );
 }
 
-/** The sidebar's Canvases section. */
-export const canvasesSection = (page: Page) => page.locator('.sidebar section.canvases');
+/** The sidebar's list of canvases: its switcher's panel while the Canvases tab is chosen (none otherwise). */
+export const canvasesList = (page: Page) => page.locator('.sidebar [role="tabpanel"][data-list="canvases"]');
+/** The switcher's Canvases tab. */
+export const canvasesTab = (page: Page) => page.locator('.sidebar').getByRole('tab', { name: 'Canvases', exact: true });
 
-/** Opens the app with the canvas on and makes a new canvas with the Canvases section's +. */
+/** Opens the app with the canvas on and makes a new canvas with the sidebar's New canvas row. */
 export async function newCanvas(page: Page, opts: { open?: boolean } = {}) {
   if (opts.open !== false) {
     await enableCanvas(page);
     await open(page);
   }
-  await canvasesSection(page).getByRole('button', { name: 'New canvas' }).click();
+  await page.locator('.sidebar .create').getByRole('button', { name: 'New canvas' }).click();
   await expect(page.locator('.board .viewport')).toBeVisible();
   // The first draw (camera, dots) happens on the next frame.
   await page.waitForTimeout(100);
@@ -47,6 +49,16 @@ export async function newCanvas(page: Page, opts: { open?: boolean } = {}) {
 export const viewport = (page: Page) => page.locator('.board .viewport');
 export const items = (page: Page) => page.locator('.board [data-item]');
 export const tool = (page: Page, id: string) => page.locator(`.board [data-tool="${id}"]`);
+
+/**
+ * Waits until the card just made (or opened) for typing has the keyboard. Its editor
+ * is there as soon as the click lands, but TipTap focuses it on the next animation
+ * frame (Item.svelte's focus('end')): keys sent before that go to whatever had
+ * focus and are lost.
+ */
+export async function untilTyping(page: Page) {
+  await expect(page.locator('.board .item.editing [contenteditable="true"]')).toBeFocused();
+}
 
 /** The camera as the board's world transform shows it. */
 export async function camera(page: Page): Promise<{ x: number; y: number; z: number }> {

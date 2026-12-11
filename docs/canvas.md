@@ -34,7 +34,7 @@ One switch, the **build flag** (`src/lib/canvas-flag.ts`, a copy of
 
 | Flag | What shows |
 |---|---|
-| off | Nothing canvas-related: no sidebar section, palette command, `/canvas`, shortcut or canvas keys in Settings → Keyboard. A canvas page that came from elsewhere (sync, a dev build) opens as a quiet "not available in this version" note, never in the text editor (which would write over it). |
+| off | Nothing canvas-related: no sidebar row or list (the switcher has two buttons), palette command, `/canvas`, shortcut or canvas keys in Settings → Keyboard. A canvas page that came from elsewhere (sync, a dev build) opens as a quiet "not available in this version" note, never in the text editor (which would write over it). |
 | on | Everything below. |
 
 `canvasAvailable()` decides both how a page renders and whether there are ways to make
@@ -43,13 +43,12 @@ saved value is dropped when prefs are read, so it changes nothing.
 
 ## Making one
 
-- **Sidebar**: a top-level *Canvases* section (before Tags) lists every canvas, oldest
-  first, wherever it sits in the page tree; empty, it shows *Add a canvas*. The **+**
-  in its header makes one in one click. It shows when the header is hovered or
-  anything in it has keyboard focus (it's always in the tab order), and always on a
-  touch screen, where its target is 44×44. The section folds, and can be hidden from
-  its right-click menu or Settings → Sidebar (*Show Canvases in the sidebar*), like
-  the other sections.
+- **Sidebar**: the *New canvas* row among the top rows makes one in one click. The
+  *Canvases* button of the switcher under them (beside Favorites and Databases,
+  docs/sidebar-tidy.md) lists every canvas, oldest first, wherever it sits in the page
+  tree; empty, it shows *Add a canvas*. Making a canvas any way turns the switcher to
+  that list. The button can be hidden from its right-click menu or Settings → Sidebar
+  (*Show Canvases in the sidebar*), like the other lists.
 - **Search palette**: the *New Canvas* command, and a *New canvas “…”* row under
   Create that names it after what was typed.
 - **Shortcut**: *New canvas*, Ctrl+Shift+N (⌘⇧N), works anywhere, including on a
@@ -128,7 +127,7 @@ always joins two items: one let go over empty space is cancelled (no free ends i
 - **Search, backlinks, file usage for free.** The canvas sends its items' words (and
   link titles and addresses) as the page's search text, so global search finds them and
   opens the canvas.
-- Backups, trash, duplicate, the workspace export and the Galaxy work unchanged.
+- Backups, trash, duplicate and the workspace export work unchanged.
 - No schema migration: `pages.kind` already exists and syncs.
 
 ### Rust changes (small)
@@ -620,7 +619,7 @@ file (picker, drop, paste), web cards (the sites table plus any https site that 
 it, click to load, a link face when refused), page preview, link (web or database),
 connectors with labels and arrowheads, select / marquee /
 move / resize / snap, duplicate, copy/paste, z-order, undo/redo, context bar and menus,
-toolbar, the sidebar's Canvases section, palette, `/canvas` and Ctrl+Shift+N, keyboard
+toolbar, the sidebar's New canvas row and Canvases list, palette, `/canvas` and Ctrl+Shift+N, keyboard
 and screen-reader support, persistence and sync through the page path,
 global search, backlinks from embedded pages, PNG and JSON Canvas export, JSON Canvas
 import.

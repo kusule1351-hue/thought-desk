@@ -82,6 +82,21 @@
     },
     "deleteUnused": "“{name}” será excluída."
   },
+  "courses": {
+    "summary": {
+      "one": "{count} disciplina",
+      "other": "{count} disciplinas"
+    },
+    "openAssignments": {
+      "one": "{count} atividade em aberto",
+      "other": "{count} atividades em aberto"
+    },
+    "new": "Nova disciplina",
+    "emptyTitle": "Nenhuma disciplina ainda",
+    "emptyText": "Adicione suas disciplinas para reunir as atividades, o horário de aulas, as notas e os flashcards de cada uma.",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo"
+  },
   "sessionNotes": {
     "title": "{title} — {date}",
     "untitled": "Aula — {date}"
