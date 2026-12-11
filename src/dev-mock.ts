@@ -1288,7 +1288,9 @@ mockIPC((cmd, payload) => {
         return { ...find(a.id) };
       case 'create_page': {
         if (a.parentId && dbData.schemas[a.parentId]) throw 'Add rows to a database with its New button';
+        if (a.kind && a.kind !== 'canvas') throw 'Unknown kind of page';
         const r = make(a.parentId ?? null, a.title ?? '', a.icon ?? '');
+        if (a.kind) r.kind = a.kind;
         rows.push(r);
         place(r.id, r.parentId, a.index ?? null);
         return meta(r);
@@ -1593,6 +1595,18 @@ mockIPC((cmd, payload) => {
         return null;
       case 'trim_memory':
         return null;
+      case 'embed_check': {
+        // A browser can't read another site's headers: tests answer with window.__embedCheck(url).
+        const answer = (window as { __embedCheck?: (url: string) => unknown }).__embedCheck?.(a.url);
+        return answer ?? { verdict: 'unknown', reason: 'dev' };
+      }
+      case 'thumbnail_fetch': {
+        // A video's still (embed.rs). Nothing is fetched from the web here: tests answer with
+        // window.__thumbnailFetch(url) (bytes, or a throw for a 404 or no network); without it, offline.
+        const fetchStill = (window as { __thumbnailFetch?: (url: string) => unknown }).__thumbnailFetch;
+        if (!fetchStill) throw new Error('offline');
+        return fetchStill(a.url);
+      }
       case 'export_pdf':
         window.print();
         return `Downloads/${a.title}.pdf`;

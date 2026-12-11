@@ -18,6 +18,7 @@
   import TabStrip, { type StripTab } from './TabStrip.svelte';
   import NavRow from './NavRow.svelte';
   import DatabaseView from '../db/DatabaseView.svelte';
+  import { canvasLoader } from '../canvas/lazy.svelte';
   import { api } from '../api';
   import { databases } from '../databases.svelte';
   import { split } from '../split.svelte';
@@ -70,7 +71,7 @@
     void showingRoom;
     place.leave();
     scrolled = false;
-    if (!id || showingKind === 'database') {
+    if (!id || showingKind === 'database' || showingKind === 'canvas') {
       page = null;
       return;
     }
@@ -89,6 +90,11 @@
     return () => {
       cancelled = true;
     };
+  });
+
+  // A canvas's view is loaded the first time one is shown (lib/canvas).
+  $effect(() => {
+    if (showingKind === 'canvas') canvasLoader.load();
   });
 
   // An empty pane is ready for typing a page's name.
@@ -144,6 +150,7 @@
 
   <div
     class="pane-scroller"
+    class:fill={showingKind === 'canvas'}
     bind:this={scroller}
     use:paneSize
     onscroll={() => {
@@ -154,6 +161,11 @@
     {#if showing?.kind === 'database'}
       {#if databases.loaded}
         {#key showing.id}<DatabaseView id={showing.id} />{/key}
+      {/if}
+    {:else if showing?.kind === 'canvas'}
+      {#if canvasLoader.view}
+        {@const CanvasView = canvasLoader.view}
+        {#key showing.id}<CanvasView page={showing} />{/key}
       {/if}
     {:else if showing && page && page.id === showing.id}
       {#key `${page.id}:${page.sharedRoom ?? ''}:${cowork.isLive(page.id)}`}<PageView {page} />{/key}
@@ -217,6 +229,11 @@
     scrollbar-gutter: stable both-edges;
     /* Inside the card's rounded foot. */
     border-radius: 0 0 var(--r-lg) var(--r-lg);
+  }
+  /* A canvas fills the pane and pans itself. */
+  .pane-scroller.fill {
+    overflow: hidden;
+    scrollbar-gutter: auto;
   }
   .picker {
     display: flex;

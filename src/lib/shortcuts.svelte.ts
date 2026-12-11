@@ -8,6 +8,7 @@
 import { ALT, MOD, isMac } from './platform';
 import { prefs } from './prefs.svelte';
 import { t } from './i18n';
+import { canvasAvailable } from './canvas-flag';
 
 export type ShortcutId =
   | 'search'
@@ -38,17 +39,46 @@ export type ShortcutId =
   | 'calendarToday'
   | 'zoomIn'
   | 'zoomOut'
-  | 'zoomReset';
+  | 'zoomReset'
+  | CanvasShortcut;
+
+/** Making a canvas (anywhere), then a canvas's tools and zoom (lib/canvas/Board.svelte): plain keys, only while the board has focus. */
+export type CanvasShortcut =
+  | 'newCanvas'
+  | 'canvasSelect'
+  | 'canvasHand'
+  | 'canvasText'
+  | 'canvasSticky'
+  | 'canvasRect'
+  | 'canvasEllipse'
+  | 'canvasConnector'
+  | 'canvasImage'
+  | 'canvasVideo'
+  | 'canvasPage'
+  | 'canvasDatabase'
+  | 'canvasLink'
+  | 'canvasEmbed'
+  | 'canvasZoomIn'
+  | 'canvasZoomOut'
+  | 'canvasZoom100'
+  | 'canvasZoomFit'
+  | 'canvasZoomSelection';
 
 /** The sections shortcuts are listed in, in order, and what each is called. */
-export const SHORTCUT_GROUPS = ['general', 'tabs', 'goTo', 'calendar'] as const;
+export const SHORTCUT_GROUPS = ['general', 'tabs', 'goTo', 'calendar', 'canvas'] as const;
 export type ShortcutGroup = (typeof SHORTCUT_GROUPS)[number];
 export const SHORTCUT_GROUP_LABELS: Record<ShortcutGroup, string> = {
   general: t('settings.shortcutGroups.general'),
   tabs: t('settings.shortcutGroups.tabs'),
   goTo: t('settings.shortcutGroups.goTo'),
   calendar: t('settings.shortcutGroups.calendar'),
+  canvas: t('canvas.shortcutGroup'),
 };
+
+/** Whether a section is listed: the canvas's only in builds that have canvases (canvas-flag.ts). */
+export function groupShown(group: ShortcutGroup): boolean {
+  return group !== 'canvas' || canvasAvailable();
+}
 
 export interface ShortcutDef {
   id: ShortcutId;
@@ -91,7 +121,31 @@ export const SHORTCUTS: ShortcutDef[] = [
   { id: 'calendarPrev', label: t('settings.commands.calendarPrev'), group: 'calendar', defaults: ['ArrowLeft'], bare: true },
   { id: 'calendarNext', label: t('settings.commands.calendarNext'), group: 'calendar', defaults: ['ArrowRight'], bare: true },
   { id: 'calendarToday', label: t('settings.commands.calendarToday'), group: 'calendar', defaults: ['KeyT'], bare: true },
+  { id: 'newCanvas', label: t('canvas.new'), group: 'canvas', defaults: ['Mod+Shift+KeyN'] },
+  { id: 'canvasSelect', label: t('canvas.tools.select'), group: 'canvas', defaults: ['KeyV'], bare: true },
+  { id: 'canvasHand', label: t('canvas.tools.hand'), group: 'canvas', defaults: ['KeyH'], bare: true },
+  { id: 'canvasText', label: t('canvas.tools.text'), group: 'canvas', defaults: ['KeyT'], bare: true },
+  { id: 'canvasSticky', label: t('canvas.tools.sticky'), group: 'canvas', defaults: ['KeyN'], bare: true },
+  { id: 'canvasRect', label: t('canvas.tools.rect'), group: 'canvas', defaults: ['KeyR'], bare: true },
+  { id: 'canvasEllipse', label: t('canvas.tools.ellipse'), group: 'canvas', defaults: ['KeyO'], bare: true },
+  { id: 'canvasConnector', label: t('canvas.tools.connector'), group: 'canvas', defaults: ['KeyA'], bare: true },
+  { id: 'canvasImage', label: t('canvas.tools.image'), group: 'canvas', defaults: ['KeyI'], bare: true },
+  { id: 'canvasVideo', label: t('canvas.tools.video'), group: 'canvas', defaults: ['KeyM'], bare: true },
+  { id: 'canvasPage', label: t('canvas.tools.page'), group: 'canvas', defaults: ['KeyP'], bare: true },
+  { id: 'canvasDatabase', label: t('canvas.tools.database'), group: 'canvas', defaults: ['KeyD'], bare: true },
+  { id: 'canvasLink', label: t('canvas.tools.link'), group: 'canvas', defaults: ['KeyL'], bare: true },
+  { id: 'canvasEmbed', label: t('canvas.tools.embed'), group: 'canvas', defaults: ['KeyE'], bare: true },
+  { id: 'canvasZoomIn', label: t('canvas.zoom.in'), group: 'canvas', defaults: ['Equal', 'Shift+Equal', 'NumpadAdd'], bare: true },
+  { id: 'canvasZoomOut', label: t('canvas.zoom.out'), group: 'canvas', defaults: ['Minus', 'NumpadSubtract'], bare: true },
+  { id: 'canvasZoom100', label: t('canvas.zoom.actual'), group: 'canvas', defaults: ['Shift+Digit0'], bare: true },
+  { id: 'canvasZoomFit', label: t('canvas.zoom.fit'), group: 'canvas', defaults: ['Shift+Digit1'], bare: true },
+  { id: 'canvasZoomSelection', label: t('canvas.zoom.selection'), group: 'canvas', defaults: ['Shift+Digit2'], bare: true },
 ];
+
+/** Plain keys of different places never meet (the calendar's T and the canvas's T), and a command this build hides takes no keys from one it shows. */
+function shareKeys(a: ShortcutDef, b: ShortcutDef): boolean {
+  return !(a.bare && b.bare && a.group !== b.group) && groupShown(a.group) && groupShown(b.group);
+}
 
 /** Shortcuts the editor (and the system) own; they can't be reassigned. */
 export const RESERVED: Record<string, string> = {
@@ -253,8 +307,9 @@ class Shortcuts {
   /** Who else uses a shortcut (another command, or the editor). */
   conflict(id: ShortcutId, combo: string): { id?: ShortcutId; label: string } | null {
     if (RESERVED[combo]) return { label: RESERVED[combo] };
+    const own = SHORTCUTS.find((s) => s.id === id)!;
     for (const s of SHORTCUTS) {
-      if (s.id !== id && this.combos(s.id).includes(combo)) return { id: s.id, label: s.label };
+      if (s.id !== id && shareKeys(own, s) && this.combos(s.id).includes(combo)) return { id: s.id, label: s.label };
     }
     return null;
   }
@@ -262,9 +317,10 @@ class Shortcuts {
   /** Sets a command's shortcut (null: none), taking it from another command. */
   set(id: ShortcutId, combo: string | null) {
     const next = { ...prefs.shortcuts };
+    const own = SHORTCUTS.find((s) => s.id === id)!;
     if (combo) {
       for (const s of SHORTCUTS) {
-        if (s.id === id || !this.combos(s.id).includes(combo)) continue;
+        if (s.id === id || !shareKeys(own, s) || !this.combos(s.id).includes(combo)) continue;
         const rest = this.combos(s.id).filter((c) => c !== combo);
         next[s.id] = rest[0] ?? null;
       }
@@ -285,10 +341,11 @@ class Shortcuts {
     }
     const next: Partial<Record<ShortcutId, string | null>> = { ...prefs.shortcuts };
     delete next[id];
-    const defaults = SHORTCUTS.find((s) => s.id === id)!.defaults;
+    const own = SHORTCUTS.find((s) => s.id === id)!;
+    const defaults = own.defaults;
     for (const s of SHORTCUTS) {
       const custom = next[s.id];
-      if (s.id !== id && custom && defaults.includes(custom)) next[s.id] = null;
+      if (s.id !== id && shareKeys(own, s) && custom && defaults.includes(custom)) next[s.id] = null;
     }
     prefs.shortcuts = next;
   }

@@ -3,6 +3,7 @@
   import Icon from './Icon.svelte';
   import { fadeOut, pop } from '../motion';
   import { ui, type MenuItem, type MenuState } from '../ui.svelte';
+  import { closesOnPress } from '../trigger';
 
   let { menu }: { menu: MenuState } = $props();
 
@@ -16,7 +17,15 @@
     menu.items.map((it, i) => ('action' in it && !it.disabled ? i : -1)).filter((i) => i >= 0),
   );
 
+  // A closed menu stays on screen while it fades out. It must not take keys
+  // or clicks meant for what came next (an Escape for the box its item
+  // opened, or a click in a menu opened since). `menu` reads ui.menu live,
+  // so keep the one this menu was opened for.
+  let mine: MenuState | undefined;
+  const closing = () => ui.menu !== mine;
+
   onMount(() => {
+    mine = menu;
     void tick().then(() => {
       // Keep the menu fully on screen.
       // Its laid-out size: the bounding box is still scaled down while it pops in.
@@ -35,9 +44,13 @@
     });
 
     const onDown = (e: MouseEvent) => {
-      if (!el.contains(e.target as Node)) ui.closeMenu();
+      if (closing() || el.contains(e.target as Node)) return;
+      // A press on the menu's own button closes it, and that press's click won't open it again.
+      closesOnPress(mine?.trigger ?? null, e);
+      ui.closeMenu();
     };
     const onKey = (e: KeyboardEvent) => {
+      if (closing()) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -56,13 +69,17 @@
         run(menu.items[selected] as Action);
       }
     };
-    const close = () => ui.closeMenu();
-    window.addEventListener('mousedown', onDown, true);
+    const close = () => {
+      if (!closing()) ui.closeMenu();
+    };
+    // pointerdown, not mousedown: a surface that cancels pointerdown (the canvas board does,
+    // to keep text from being selected) gets no mousedown at all, so the menu stayed open.
+    window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('blur', close);
     window.addEventListener('resize', close);
     return () => {
-      window.removeEventListener('mousedown', onDown, true);
+      window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('blur', close);
       window.removeEventListener('resize', close);
@@ -70,7 +87,7 @@
   });
 
   function run(item: Action) {
-    if (item.disabled) return;
+    if (item.disabled || closing()) return;
     ui.closeMenu();
     item.action();
   }

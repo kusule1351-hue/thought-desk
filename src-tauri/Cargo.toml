@@ -41,6 +41,11 @@ zeroize = "1"
 # only brings the window forward: single-instance's "deep-link" feature, which
 # would hand the link's text to the app, stays off (see main.rs).
 tauri-plugin-deep-link = "2"
+# Asking a web page whether it may be shown in a canvas card (embed.rs), after a
+# click. Both are already in the build through the updater, with the same
+# features: these lines add no crate.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
 
 # Small, fast release binary: the app is mostly I/O bound, so favour size.
 [profile.release]

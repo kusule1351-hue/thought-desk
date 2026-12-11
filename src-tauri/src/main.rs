@@ -9,6 +9,7 @@ mod commands;
 mod cowork;
 mod databases;
 mod db;
+mod embed;
 mod export;
 mod import;
 mod files;
@@ -264,6 +265,8 @@ fn main() {
             commands::export_document,
             commands::export_pdf,
             commands::trim_memory,
+            embed::embed_check,
+            embed::thumbnail_fetch,
             commands::list_cards,
             commands::list_decks,
             commands::card_schedule,

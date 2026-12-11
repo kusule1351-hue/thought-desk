@@ -138,12 +138,15 @@ class Library {
     }
   }
 
-  /** Copies files into the library. Returns the ones that made it. */
-  async add(files: File[]): Promise<FileMeta[]> {
+  /**
+   * Copies files into the library. Returns the ones that made it. `quiet`: nothing is
+   * said about a file that didn't (something the app adds by itself, like a video's still).
+   */
+  async add(files: File[], { quiet = false } = {}): Promise<FileMeta[]> {
     const added: FileMeta[] = [];
     for (const file of files) {
       if (file.size > MAX_BYTES) {
-        ui.toast(t('library.files.tooLarge', { name: file.name, limit: t('common.units.megabytes', { size: MAX_MB }) }));
+        if (!quiet) ui.toast(t('library.files.tooLarge', { name: file.name, limit: t('common.units.megabytes', { size: MAX_MB }) }));
         continue;
       }
       try {
@@ -151,7 +154,8 @@ class Library {
         this.files.push(meta);
         added.push(meta);
       } catch (e) {
-        ui.error(e);
+        if (quiet) console.warn(e);
+        else ui.error(e);
       }
     }
     return added;

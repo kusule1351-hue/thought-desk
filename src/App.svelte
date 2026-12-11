@@ -77,6 +77,8 @@
   import { cards } from './lib/cards.svelte';
   import { databases } from './lib/databases.svelte';
   import DatabaseView from './lib/db/DatabaseView.svelte';
+  import { canvasLoader } from './lib/canvas/lazy.svelte';
+  import { canvasAvailable } from './lib/canvas-flag';
   import FormulaEditor from './lib/db/FormulaEditor.svelte';
   import NewDatabaseSheet from './lib/db/NewDatabaseSheet.svelte';
 
@@ -126,6 +128,10 @@
     if (store.view !== 'assistant' || AssistantView) return;
     void import('./lib/views/AssistantView.svelte').then((m) => (AssistantView = m.default)).catch(ui.error);
   });
+  // A canvas page the same way (lib/canvas).
+  $effect(() => {
+    if (store.view === 'page' && store.current?.kind === 'canvas') canvasLoader.load();
+  });
 
   let page = $state<Page | null>(null);
   let words = $state(0);
@@ -165,6 +171,9 @@
   const ACTIONS: Partial<Record<ShortcutId, () => void>> = {
     search: () => (ui.searchOpen = !ui.searchOpen),
     newPage: () => void store.create(null),
+    newCanvas: () => {
+      if (canvasAvailable()) void store.create(null, { kind: 'canvas' });
+    },
     capture: () => {
       if (!ui.capture) ui.capture = { text: '' };
     },
@@ -299,8 +308,8 @@
     const id = store.currentId;
     void currentRoom;
     place.leave();
-    // A database shows its rows, not a body.
-    if (!id || currentKind === 'database') {
+    // A database shows its rows, not a body; a canvas reads its own (CanvasView).
+    if (!id || currentKind === 'database' || currentKind === 'canvas') {
       page = null;
       return;
     }
@@ -530,7 +539,7 @@
       lead={prefs.sidebarOpen ? undefined : sidebarToggle}
     />
     <PaneNav {words} {scrolled} />
-    <div class="scroller" class:fill={(store.view === 'galaxy' && prefs.galaxyOn) || store.view === 'assistant'} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
+    <div class="scroller" class:fill={(store.view === 'galaxy' && prefs.galaxyOn) || store.view === 'assistant' || (store.view === 'page' && currentKind === 'canvas')} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
       {#if store.view === 'home'}
         {#if planner.loaded && library.loaded}<HomeView />{/if}
       {:else if store.view === 'tag' && store.tag}
@@ -556,6 +565,11 @@
       {:else if store.view === 'page' && store.current?.kind === 'database'}
         {#if databases.loaded}
           {#key store.currentId}<DatabaseView id={store.current.id} />{/key}
+        {/if}
+      {:else if store.view === 'page' && store.current?.kind === 'canvas'}
+        {#if canvasLoader.view}
+          {@const CanvasView = canvasLoader.view}
+          {#key store.currentId}<CanvasView page={store.current} />{/key}
         {/if}
       {:else if page && store.currentId === page.id}
         {#key `${page.id}:${page.sharedRoom ?? ''}:${cowork.isLive(page.id)}`}

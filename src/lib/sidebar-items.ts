@@ -2,10 +2,11 @@
 
 import { t, type MessageKey } from './i18n';
 import { prefs } from './prefs.svelte';
+import { canvasAvailable } from './canvas-flag';
 import { ui } from './ui.svelte';
 
 /** An item's id, as prefs.sidebarHidden keeps it. */
-export type SidebarItem = 'home' | 'assignments' | 'calendar' | 'files' | 'cards' | 'friends' | 'galaxy' | 'favorites' | 'courses' | 'databases' | 'tags';
+export type SidebarItem = 'home' | 'assignments' | 'calendar' | 'files' | 'cards' | 'friends' | 'galaxy' | 'favorites' | 'courses' | 'databases' | 'canvases' | 'tags';
 
 export const SIDEBAR_ITEMS: { key: SidebarItem; label: string }[] = [
   { key: 'home', label: t('common.views.home') },
@@ -18,6 +19,8 @@ export const SIDEBAR_ITEMS: { key: SidebarItem; label: string }[] = [
   { key: 'favorites', label: t('shell.sidebar.sections.favorites') },
   { key: 'courses', label: t('shell.sidebar.sections.courses') },
   { key: 'databases', label: t('shell.sidebar.sections.databases') },
+  // Only in builds with canvases (canvas-flag.ts).
+  ...(canvasAvailable() ? [{ key: 'canvases' as const, label: t('canvas.sidebar.title') }] : []),
   { key: 'tags', label: t('common.tags') },
 ];
 
@@ -33,6 +36,7 @@ const HIDDEN = {
   favorites: 'shell.sidebar.hidden.favorites',
   courses: 'shell.sidebar.hidden.courses',
   databases: 'shell.sidebar.hidden.databases',
+  canvases: 'canvas.sidebar.hidden',
   tags: 'shell.sidebar.hidden.tags',
 } as const satisfies Record<SidebarItem, MessageKey>;
 
