@@ -66,6 +66,10 @@ interface Stored {
   lastView: string;
   /** The Study Hub's tab last shown: "assignments", "cards" or "courses". */
   studyTab: string;
+  /** The Plan board last shown (null: the first one). */
+  planBoard: string | null;
+  /** Plan hides its Done columns' cards. */
+  planHideDone: boolean;
   /** The list the sidebar's switcher shows: Favorites, Databases or Canvases. */
   sidebarList: SidebarList;
   weekStart: WeekStart;
@@ -214,6 +218,8 @@ const defaults: Stored = {
   lastPageId: null,
   lastView: 'home',
   studyTab: 'assignments',
+  planBoard: null,
+  planHideDone: false,
   sidebarList: 'favorites',
   weekStart: localeWeekStart(),
   calendarMode: 'month',
@@ -279,6 +285,8 @@ function read(): Stored {
       // A "Show Canvas" switch existed in canvas test builds; the build flag alone decides now.
       delete (stored as { canvasOn?: boolean }).canvasOn;
       if (typeof stored.zoom !== 'number' || !(stored.zoom >= 0.5 && stored.zoom <= 3)) stored.zoom = 1;
+      if (typeof stored.planBoard !== 'string') stored.planBoard = null;
+      if (typeof stored.planHideDone !== 'boolean') stored.planHideDone = false;
       // On its own: should it ever fail, only it is skipped, not every other preference.
       try {
         retireOldViews(stored);
@@ -322,6 +330,8 @@ class Prefs {
   lastPageId = $state<string | null>(this.#initial.lastPageId);
   lastView = $state(this.#initial.lastView);
   studyTab = $state(this.#initial.studyTab);
+  planBoard = $state<string | null>(this.#initial.planBoard);
+  planHideDone = $state(this.#initial.planHideDone);
   sidebarList = $state<SidebarList>(this.#initial.sidebarList);
   weekStart = $state<WeekStart>(this.#initial.weekStart);
   calendarMode = $state<CalendarMode>(this.#initial.calendarMode);
@@ -386,6 +396,8 @@ class Prefs {
       lastPageId: this.lastPageId,
       lastView: this.lastView,
       studyTab: this.studyTab,
+      planBoard: this.planBoard,
+      planHideDone: this.planHideDone,
       sidebarList: this.sidebarList,
       weekStart: this.weekStart,
       calendarMode: this.calendarMode,

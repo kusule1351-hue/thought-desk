@@ -190,7 +190,7 @@ mod tests {
         db.save_chat(A, "back", "{}").unwrap();
         assert_eq!(db.get_chat(A).unwrap().unwrap().meta.title, "back");
         let version: i64 = db.conn().query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
-        assert_eq!(version, 14);
+        assert_eq!(version, 15);
         // Chats stay on this computer: no sync record, no sync trigger.
         let conn = db.conn();
         let marked: i64 = conn.query_row("SELECT count(*) FROM sync_record WHERE entity LIKE '%chat%'", [], |r| r.get(0)).unwrap();

@@ -10,11 +10,12 @@ import { ui } from './ui.svelte';
  * Courses became the Study Hub, and the Galaxy went: prefs.svelte.ts moves
  * their old ids over.)
  */
-export type SidebarItem = 'home' | 'study' | 'calendar' | 'files' | 'friends' | 'favorites' | 'databases' | 'canvases' | 'tags';
+export type SidebarItem = 'home' | 'study' | 'plan' | 'calendar' | 'files' | 'friends' | 'favorites' | 'databases' | 'canvases' | 'tags';
 
 export const SIDEBAR_ITEMS: { key: SidebarItem; label: string }[] = [
   { key: 'home', label: t('common.views.home') },
   { key: 'study', label: t('common.views.studyHub') },
+  { key: 'plan', label: t('plan.title') },
   { key: 'calendar', label: t('common.views.calendar') },
   { key: 'files', label: t('common.views.files') },
   { key: 'friends', label: t('common.views.friends') },
@@ -29,6 +30,7 @@ export const SIDEBAR_ITEMS: { key: SidebarItem; label: string }[] = [
 const HIDDEN = {
   home: 'shell.sidebar.hidden.home',
   study: 'shell.sidebar.hidden.study',
+  plan: 'plan.sidebar.hidden',
   calendar: 'shell.sidebar.hidden.calendar',
   files: 'shell.sidebar.hidden.files',
   friends: 'shell.sidebar.hidden.friends',

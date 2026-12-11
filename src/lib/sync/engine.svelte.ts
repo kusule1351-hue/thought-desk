@@ -15,6 +15,7 @@ import { api } from '../api';
 import { cards } from '../cards.svelte';
 import { databases } from '../databases.svelte';
 import { library } from '../library.svelte';
+import { plan } from '../plan.svelte';
 import { planner } from '../planner.svelte';
 import { store } from '../store.svelte';
 import { tags } from '../tags.svelte';
@@ -85,6 +86,7 @@ async function refreshStores(entities: string[]) {
   if (has('file', 'attachment')) jobs.push(library.load());
   if (has('tag')) jobs.push(tags.load(), store.refresh());
   if (has('review') && !has('page')) jobs.push(cards.load());
+  if (has('plan_board', 'plan_column', 'plan_card') && plan.loaded) jobs.push(plan.load());
   const results = await Promise.allSettled(jobs);
   for (const r of results) if (r.status === 'rejected') console.warn('Sync: could not reload something', r.reason);
 }

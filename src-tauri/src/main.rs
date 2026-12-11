@@ -20,6 +20,7 @@ mod looks;
 mod memory;
 mod organize;
 mod pdf;
+mod plan;
 mod planner;
 mod reminders;
 mod secrets;
@@ -248,6 +249,8 @@ fn main() {
             commands::list_events,
             commands::create_event,
             commands::update_event,
+            commands::plan_load,
+            commands::plan_save,
             commands::list_tags,
             commands::set_item_tags,
             commands::set_tag_color,

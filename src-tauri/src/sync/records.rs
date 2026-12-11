@@ -174,6 +174,46 @@ pub(crate) const SPECS: &[Spec] = &[
         trashable: false,
         touched: "1",
     },
+    // Plan (plan.rs). Nothing is ever removed for good, so a board, column or
+    // card a column or card points at may only be missing for a while, until
+    // its record comes: those are plain text, not references, and the app
+    // skips what it can't place.
+    Spec {
+        entity: "plan_board",
+        table: "plan_boards",
+        key: &["id"],
+        fields: &["name", "sort_key", "deleted", "created_at", "updated_at"],
+        refs: &[],
+        needs: &[],
+        ordered: false,
+        trashable: false,
+        touched: "max(updated_at, created_at)",
+    },
+    Spec {
+        entity: "plan_column",
+        table: "plan_columns",
+        key: &["id"],
+        fields: &["board_id", "name", "kind", "sort_key", "collapsed", "deleted", "created_at", "updated_at"],
+        refs: &[],
+        needs: &[],
+        ordered: false,
+        trashable: false,
+        touched: "max(updated_at, created_at)",
+    },
+    Spec {
+        entity: "plan_card",
+        table: "plan_cards",
+        key: &["id"],
+        fields: &[
+            "board_id", "column_id", "sort_key", "number", "assignment_id", "title", "notes", "course_id", "page_id", "due_date",
+            "priority", "points", "estimate_min", "checklist", "deleted", "created_at", "updated_at",
+        ],
+        refs: &[("course_id", "courses"), ("page_id", "pages")],
+        needs: &[],
+        ordered: false,
+        trashable: false,
+        touched: "max(updated_at, created_at)",
+    },
 ];
 
 fn spec_of(entity: &str) -> Option<(usize, &'static Spec)> {
@@ -1509,6 +1549,37 @@ pub(crate) fn set_meta(conn: &Connection, key: &str, value: &str) -> Result<()> 
         "INSERT INTO sync_meta (key, value) VALUES (?1, ?2) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
         [key, value],
     )?;
+    Ok(())
+}
+
+/// Stamps records that every copy makes the same way on its own (Plan's first
+/// board), as if made at the dawn of time: an edit made anywhere wins over
+/// them. They aren't sent either, since every copy has them already. Records
+/// that already have stamps (from here or elsewhere) are left as they are.
+pub(crate) fn stamp_as_seed(tx: &Transaction, entity: &str, ids: &[&str]) -> Result<()> {
+    if meta(tx, "enabled")?.is_none() {
+        // Turning sync on later stamps them from their time, which is 0.
+        return Ok(());
+    }
+    let Some((_, spec)) = spec_of(entity) else {
+        return Ok(());
+    };
+    let stamp = make(1, 0, &device(tx)?);
+    for id in ids {
+        let mut state = load_state(tx, entity, id)?;
+        if !state.stamps.is_empty() || state.gone.is_some() {
+            continue;
+        }
+        let Some(fields) = read_fields(tx, spec, id)? else {
+            continue;
+        };
+        for (field, value) in &fields {
+            state.set(field, &stamp, value);
+        }
+        state.unsent = false;
+        save_state(tx, entity, id, &state)?;
+        tx.prepare_cached("DELETE FROM sync_changed WHERE entity = ?1 AND id = ?2")?.execute([entity, id])?;
+    }
     Ok(())
 }
 

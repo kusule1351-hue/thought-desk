@@ -14,7 +14,7 @@ pub(crate) mod order;
 pub(crate) mod records;
 pub(crate) mod setup;
 #[cfg(test)]
-mod testkit;
+pub(crate) mod testkit;
 pub(crate) mod text;
 pub(crate) mod vault;
 

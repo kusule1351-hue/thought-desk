@@ -12,9 +12,9 @@ import type { PageMeta, PagePatch } from './types';
 const SAVE_DELAY = 400;
 
 /** What fills the main area: a page, a tag's items, a course, or an app view. */
-export type View = 'page' | 'tag' | 'course' | 'home' | 'study' | 'calendar' | 'files' | 'friends' | 'assistant';
+export type View = 'page' | 'tag' | 'course' | 'home' | 'study' | 'plan' | 'calendar' | 'files' | 'friends' | 'assistant';
 export type AppView = Exclude<View, 'page' | 'tag' | 'course'>;
-export const VIEWS: AppView[] = ['home', 'study', 'calendar', 'files', 'friends', 'assistant'];
+export const VIEWS: AppView[] = ['home', 'study', 'plan', 'calendar', 'files', 'friends', 'assistant'];
 
 /** The Study Hub's tabs (views/StudyHub.svelte). */
 export type StudyTab = 'assignments' | 'cards' | 'courses';
@@ -24,7 +24,7 @@ export const isStudyTab = (v: unknown): v is StudyTab => STUDY_TABS.includes(v a
 /** A place in the app (one step of back/forward history). */
 export interface Entry {
   view: View;
-  /** The page id, tag name or course id; the Study Hub's tab. */
+  /** The page id, tag name or course id; the Study Hub's tab; the Plan's board (null: the last one shown). */
   id: string | null;
 }
 
@@ -84,6 +84,8 @@ class Store {
   courseId = $state<string | null>(null);
   /** The Study Hub's tab while it's showing (view "study"). */
   studyTab = $state<StudyTab>(isStudyTab(prefs.studyTab) ? prefs.studyTab : 'assignments');
+  /** The Plan's board while it's showing (view "plan"); null: the first board (plan.svelte.ts checks it exists). */
+  planBoard = $state<string | null>(prefs.planBoard);
   saving = $state(false);
   #history = $state<Entry[]>([]);
   #historyIndex = $state(-1);
@@ -378,9 +380,10 @@ class Store {
     if (push) this.#push({ view: 'page', id });
   }
 
-  /** Shows Home, the Study Hub (on its last tab), Calendar, Files, Friends or the assistant. */
+  /** Shows Home, the Study Hub (on its last tab), Plan (on its last board), Calendar, Files, Friends or the assistant. */
   go(view: AppView, { push = true }: { push?: boolean } = {}) {
     if (view === 'study') return this.openStudy(null, { push });
+    if (view === 'plan') return this.openPlan(null, { push });
     // The assistant's page exists only while the assistant does: a remembered or restored place
     // there (the flag was turned off since) shows Home instead of an empty window.
     if (view === 'assistant' && !assistantAvailable()) view = 'home';
@@ -414,6 +417,28 @@ class Store {
     this.tag = null;
     this.courseId = null;
     if (push) this.#push({ view: 'study', id: next });
+  }
+
+  /**
+   * Shows Plan on `board`, or on the board it was last on. Switching boards
+   * isn't a new place either (like the Study Hub's tabs): Back leaves Plan.
+   */
+  openPlan(board: string | null = null, { push = true }: { push?: boolean } = {}) {
+    const next = board ?? prefs.planBoard;
+    prefs.planBoard = next;
+    prefs.lastView = 'plan';
+    if (this.view === 'plan') {
+      if (this.planBoard === next) return;
+      this.planBoard = next;
+      this.#replace({ view: 'plan', id: next });
+      return;
+    }
+    this.view = 'plan';
+    this.planBoard = next;
+    this.currentId = null;
+    this.tag = null;
+    this.courseId = null;
+    if (push) this.#push({ view: 'plan', id: next });
   }
 
   /** Shows everything tagged `name`. */
@@ -497,13 +522,16 @@ class Store {
     else if (entry.view === 'course') this.openCourse(entry.id ?? '', { push: false });
     else if (entry.view === 'page') this.open(entry.id ?? '', { push: false });
     else if (entry.view === 'study') this.openStudy(entry.id, { push: false });
+    else if (entry.view === 'plan') this.openPlan(entry.id, { push: false });
     else this.go(entry.view, { push: false });
   }
 
   /** The place showing now. */
   get place(): Entry {
     const v = this.view;
-    return { view: v, id: v === 'page' ? this.currentId : v === 'tag' ? this.tag : v === 'course' ? this.courseId : v === 'study' ? this.studyTab : null };
+    const id =
+      v === 'page' ? this.currentId : v === 'tag' ? this.tag : v === 'course' ? this.courseId : v === 'study' ? this.studyTab : v === 'plan' ? this.planBoard : null;
+    return { view: v, id };
   }
 
   /** The active tab's history, to keep while another tab is showing. */

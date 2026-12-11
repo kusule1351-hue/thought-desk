@@ -721,6 +721,19 @@ impl Db {
             tx.execute_batch("PRAGMA user_version = 14;")?;
             tx.commit()?;
         }
+        // Plan. Another build may have used 15 first: the shelved Da Vinci
+        // branch numbered its `blueprints` table 15, so a database it opened
+        // says 15 and has no Plan tables. So they're looked for, not just the
+        // number (SCHEMA_V15 is all `IF NOT EXISTS`), and the number never
+        // goes down. Without them, opening fails: sync's triggers need them.
+        if version < 15 || !has_tables(&conn, &crate::plan::TABLES)? {
+            let tx = conn.transaction()?;
+            tx.execute_batch(crate::plan::SCHEMA_V15)?;
+            if version < 15 {
+                tx.execute_batch("PRAGMA user_version = 15;")?;
+            }
+            tx.commit()?;
+        }
         Ok(())
     }
 
@@ -1405,6 +1418,21 @@ pub(crate) fn replace_ids(content: &str, map: &HashMap<String, String>) -> Strin
     out
 }
 
+/// Whether every one of these tables is in the database.
+fn has_tables(conn: &Connection, names: &[&str]) -> Result<bool> {
+    for name in names {
+        let found: bool = conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM main.sqlite_master WHERE type = 'table' AND name = ?1)",
+            [name],
+            |r| r.get(0),
+        )?;
+        if !found {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
 /// Returns unused space to the file system. Databases made before
 /// incremental vacuuming was turned on get one full VACUUM (which turns it
 /// on), when there's space worth winning or right after an upgrade.
@@ -1575,6 +1603,67 @@ mod tests {
         drop(db);
         let db = Db::open(&dir).unwrap();
         assert_eq!(children(&db, None).len(), 1, "reopening must not seed again");
+    }
+
+    /// The version, every table/index/trigger as written, and the Plan rows.
+    fn shape(db: &Db) -> (i64, Vec<(String, String)>, Vec<String>) {
+        let conn = db.conn();
+        let version = conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
+        let mut stmt = conn
+            .prepare("SELECT type || ' ' || name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type, name")
+            .unwrap();
+        let schema = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap();
+        let mut stmt = conn
+            .prepare(
+                "SELECT id FROM plan_boards UNION ALL SELECT id FROM plan_columns UNION ALL SELECT id || ' ' || title FROM plan_cards ORDER BY 1",
+            )
+            .unwrap();
+        let rows = stmt.query_map([], |r| r.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap();
+        (version, schema, rows)
+    }
+
+    #[test]
+    fn migrating_again_changes_nothing() {
+        use crate::plan::{CardPatch, PlanChanges, DEFAULT_BOARD};
+        let dir = TempDir::new("td-test");
+        let db = Db::open(&dir).unwrap();
+        db.plan_load().unwrap();
+        db.plan_save(PlanChanges {
+            cards: vec![CardPatch {
+                id: "0b9a1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d".into(),
+                board_id: Some(DEFAULT_BOARD.into()),
+                column_id: Some(Some("plan-col-todo".into())),
+                sort_key: Some("a0".into()),
+                title: Some("Stays".into()),
+                ..Default::default()
+            }],
+            ..Default::default()
+        })
+        .unwrap();
+        let before = shape(&db);
+        assert_eq!(before.0, 15);
+        assert_eq!(before.2.len(), 1 + 4 + 1, "the board, its four columns and the card");
+
+        db.migrate().unwrap();
+        db.migrate().unwrap();
+        assert_eq!(shape(&db), before, "nothing to do the second time");
+
+        // What runs when a table is missing, over a database that has them all:
+        // tables and indexes alike are left as they are.
+        db.conn().execute_batch(crate::plan::SCHEMA_V15).unwrap();
+        assert_eq!(shape(&db), before);
+
+        // Half a Plan (one table gone): only that one comes back, the rest is kept.
+        db.conn().execute_batch("DROP TABLE plan_cards").unwrap();
+        db.migrate().unwrap();
+        let after = shape(&db);
+        assert_eq!((after.0, &after.1), (before.0, &before.1), "same version and schema, indexes included");
+        assert_eq!(after.2.len(), 1 + 4, "the board and columns kept; the dropped card is gone with its table");
+
+        // And opening the file again is the same.
+        drop(db);
+        let db = Db::open(&dir).unwrap();
+        assert_eq!(shape(&db), after);
     }
 
     #[test]

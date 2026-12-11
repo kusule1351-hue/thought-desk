@@ -15,6 +15,7 @@ use crate::import::{Import, ImportFolder};
 use crate::library::{FileMeta, FilePatch, FileUsage};
 use crate::location::{FolderState, Location};
 use crate::organize::{Tag, Todo};
+use crate::plan::{PlanChanges, PlanData};
 use crate::planner::{Assignment, AssignmentPatch, Course, CoursePatch, Event, EventPatch, OccurrencePage};
 use crate::reminders::{Reminder, Reminders};
 use crate::secrets::Secrets;
@@ -268,6 +269,18 @@ pub fn create_event(db: State<Db>, input: EventPatch) -> Result<Event> {
 #[tauri::command(async)]
 pub fn update_event(db: State<Db>, id: String, patch: EventPatch) -> Result<Event> {
     db.update_event(&id, patch)
+}
+
+// -------------------------------------------------------------------- plan
+
+#[tauri::command(async)]
+pub fn plan_load(db: State<Db>) -> Result<PlanData> {
+    db.plan_load()
+}
+
+#[tauri::command(async)]
+pub fn plan_save(db: State<Db>, changes: PlanChanges) -> Result<()> {
+    db.plan_save(changes)
 }
 
 // ---------------------------------------------------- tags, links, to-dos

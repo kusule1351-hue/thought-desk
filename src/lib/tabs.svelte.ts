@@ -29,6 +29,7 @@ export interface Tab {
 const VIEW_LABELS: Record<Exclude<AppView, 'assistant'>, { title: Exclude<MessageKey, PluralKey>; icon: string }> = {
   home: { title: 'common.views.home', icon: 'home' },
   study: { title: 'common.views.studyHub', icon: 'graduation-cap' },
+  plan: { title: 'plan.title', icon: 'board' },
   calendar: { title: 'common.views.calendar', icon: 'calendar' },
   files: { title: 'common.views.files', icon: 'files' },
   friends: { title: 'common.views.friends', icon: 'users' },
