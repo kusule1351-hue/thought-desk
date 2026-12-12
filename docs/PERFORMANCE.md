@@ -6,11 +6,12 @@ How Thought Desk stays small and fast, and how it was tested. For the short vers
 
 | | Thought Desk | Typical Electron notes app |
 |---|---|---|
-| Installer / binary | ~4.4 MB exe | 80–200 MB |
-| Memory, open | ~115 MB | 300–600 MB |
-| Memory, minimized | ~95 MB | unchanged |
+| Installer / binary | ~5 MB installer, ~10 MB exe | 80–200 MB |
+| Memory, open | ~200 MB (~300 MB in a well-used workspace) | 300–600 MB |
 
-*Private working set summed over all processes, measured on Windows 11 with the release build.*
+*Memory summed over the app and its WebView2 processes, idle on a fresh workspace (median of 11 launches: ~7 MB Rust core, ~190 MB WebView2). Measured on Windows 11 with the v0.11.0 release build (Intel Core 5 210H laptop, December 2026). The macOS disk image is ~12 MB, the Linux .deb ~7 MB and the AppImage ~85 MB.*
+
+Switching views takes ~31 ms (median); opening a 120 MB, 5,882-page stress database ~23 ms.
 
 - **System WebView instead of a bundled Chromium.** Tauri renders with the WebView2 runtime that ships with Windows.
 - **Tiny frontend runtime.** Svelte compiles to plain DOM code; the JS heap sits around 3–5 MB.
@@ -32,7 +33,7 @@ Tested against a workspace of 7,500 pages (a 2 MB book among them), 2,000 files,
 
 Databases were tested the same way: a 50,000-row tracker linked to a 5,000-row one, 40 smaller databases, notes on thousands of rows and 100,000 edits:
 
-- **Rows are read when a database is first shown,** not at start-up, so databases you aren't using cost nothing: with 58,000 rows the app starts at about 185 MB instead of 260 MB. The databases you opened lately are read in the background once start-up settles, and hovering one in the sidebar starts reading it, so even the 49,000-row table opens in 0.02–0.13 s.
+- **Rows are read when a database is first shown,** not at start-up, so databases you aren't using cost nothing: with 58,000 rows the app started at about 185 MB instead of 260 MB (an October 2026 build, before the figures above). The databases you opened lately are read in the background once start-up settles, and hovering one in the sidebar starts reading it, so even the 49,000-row table opens in 0.02–0.13 s.
 - **Saving a value takes about 0.2 ms.** Rows keep their gallery picture with them, so listing them never reads their pages.
 - **A row's place in its database is its own order key,** so deleting or restoring one row never renumbers the other 50,000 (it took over a minute; now it's instant).
 - **Big tables stay quick in the window:** rows aren't wrapped one value at a time, sort values are worked out once per row, search remembers each row's text between keystrokes, and rows out of sight skip layout. Sorting 50,000 rows takes about 0.3 s, editing a cell 0.1 s.

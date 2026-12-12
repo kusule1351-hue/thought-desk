@@ -41,9 +41,9 @@ Thought Desk is free and open source. [**❤️ Sponsor it**](https://github.com
 Pages inside pages, a block editor with <code>/</code> commands and Markdown shortcuts, and math you type as LaTeX: <code>$\frac{dC}{dt}$</code> becomes a real formula.
 </td>
 <td width="50%" valign="top">
-<img src=".github/readme/plan.webp" alt="The calendar, showing a month of classes and assignments">
+<img src=".github/readme/plan.webp" alt="A Plan board with To Do, In Progress, Review and Done columns, mixing tasks with assignments">
 <h3>Plan</h3>
-Assignments sorted by when they're due, and a calendar of your classes and deadlines. Import your schedule from Canvas, Google Calendar or Outlook.
+Assignments sorted by when they're due, a calendar of your classes and deadlines, and boards that carry your tasks and assignments from To do to Done. Import your schedule from Canvas, Google Calendar or Outlook.
 </td>
 </tr>
 <tr>
@@ -68,6 +68,7 @@ Invite a friend to a page and write at the same time, with each other's cursors 
 <h3>And the rest</h3>
 
 - Tabs and split view
+- Infinite canvases for pages, sticky notes, pictures and arrows
 - Search everything with <kbd>Ctrl</kbd> <kbd>K</kbd>
 - Quick Capture from anywhere
 - Course pages, grades and lecture notes in one click
@@ -92,8 +93,8 @@ Invite a friend to a page and write at the same time, with each other's cursors 
 
 | | Thought Desk | A typical Electron notes app |
 |---|---|---|
-| Download | **under 5 MB** | 80–200 MB |
-| Memory while open | **about 115 MB** | 300–600 MB |
+| Download | **about 5 MB** on Windows | 80–200 MB |
+| Memory while open | **about 200 MB** (300 MB in a well-used workspace) | 300–600 MB |
 
 Built with Rust, Tauri and Svelte on the web view your system already has, instead of shipping its own copy of Chrome. It's tested against workspaces of 7,500 pages and databases of 50,000 rows. [How it stays fast →](docs/PERFORMANCE.md)
 
@@ -101,7 +102,7 @@ Built with Rust, Tauri and Svelte on the web view your system already has, inste
 
 | System | Get it |
 |---|---|
-| **Windows 10 and 11** | [Installer](https://thoughtdesk.org/download/windows), under 5 MB. It isn't code-signed yet, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**. Signing through [SignPath](https://thoughtdesk.org/code-signing) is on its way, and so is a Microsoft Store version. |
+| **Windows 10 and 11** | [Installer](https://thoughtdesk.org/download/windows), about 5 MB. It isn't code-signed yet, so Windows may show "Windows protected your PC": click **More info**, then **Run anyway**. Signing through [SignPath](https://thoughtdesk.org/code-signing) is on its way, and so is a Microsoft Store version. |
 | **macOS** | [Disk image](https://thoughtdesk.org/download/mac) for Apple silicon and Intel, signed and notarized by Apple. |
 | **Linux** | [AppImage](https://thoughtdesk.org/download/linux), or the [.deb](https://thoughtdesk.org/download/linux-deb) for Ubuntu and Debian. |
 

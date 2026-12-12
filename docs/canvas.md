@@ -7,7 +7,7 @@ database), rectangles and ellipses, and arrows between them. A canvas is a **pag
 in the page tree, syncs, is found by search, can be linked, trashed, restored and
 duplicated like any page.
 
-Status: v1, behind a build flag (no setting). Free, no limits.
+Status: v1, on in release builds since 0.11.0 through a build flag (no setting). Free, no limits.
 
 ## Goals
 
@@ -30,7 +30,8 @@ fast enough on a DOM board with live page previews to be clearly better.
 One switch, the **build flag** (`src/lib/canvas-flag.ts`, a copy of
 `publish-flag.ts`): `VITE_CANVAS === '1'`, or in a dev build
 `window.__canvasBeta === true` (read each time, no reload). A release build ignores
-`__canvasBeta`; `release.yml` does not set `VITE_CANVAS`.
+`__canvasBeta`; `release.yml` sets `VITE_CANVAS: '1'`, so release builds have Canvas
+since 0.11.0. A build made any other way leaves it out unless it sets the flag too.
 
 | Flag | What shows |
 |---|---|
@@ -96,9 +97,8 @@ so a fix to a site's embed form reaches every card already made.
 **`youtube` (round 2) is now `embed`.** `kindOf()` in `canvas/model.ts` reads a stored
 `youtube` item as `embed` (`fromDoc` and `makeItem` go through it, and JSON Canvas import
 reads a `youtube` extra as `embed`), and the next save writes `embed`. Its address was already canonical, so nothing else
-changes. An app from before this change would read an `embed` item as a text card; that's
-acceptable while canvases are behind the build flag, and must be kept in mind before they
-ship.
+changes. An app from before this change would read an `embed` item as a text card; no
+release ever did, since Canvas first shipped (in 0.11.0) with `embed` already in place.
 
 **Connector** `{ id, fromNode, fromSide, fromEnd, toNode, toSide, toEnd, color, label }`.
 Sides are `top|right|bottom|left`, or `''` for "the side facing the other item"
@@ -641,9 +641,6 @@ Web cards, still open:
 - Remember per site, across restarts, that it refuses frames (today it's per session).
 - Figma, Google files and Miro boards need public links; a private one shows the site's
   own sign-in page in the card.
-- An app from before this change reads an `embed` item as a text card: before canvases
-  leave the build flag, release the reading side first (or keep writing `youtube` for
-  YouTube cards).
 - Some sites answer the header check differently from a browser (bot checks). A wrong
   "allowed" (or "unknown", say offline) shows the web view's own "refused to connect"
   page in the card, since the board can't see that from outside the frame (Open in

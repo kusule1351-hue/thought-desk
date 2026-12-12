@@ -816,12 +816,12 @@ code {
   corner-shape: round;
   background: var(--fill-2);
 }
-/* Out of the larger figure: under 5 of 200 MB, 115 of 600 MB. */
+/* Out of the larger figure: about 5 of 200 MB, 200 of 600 MB. */
 .w-download {
-  --w: 2%;
+  --w: 2.5%;
 }
 .w-memory {
-  --w: 19%;
+  --w: 33%;
 }
 .w-full {
   --w: 100%;
