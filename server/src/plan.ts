@@ -78,6 +78,13 @@ export function productsFor(env: PlanEnv, cadence: unknown): string[] {
 
 const base = (env: PlanEnv) => (env.POLAR_API || 'https://api.polar.sh').replace(/\/$/, '');
 
+/**
+ * The version of Polar's API every request is made against (the `Polar-Version` header). Pinned, so Polar
+ * changing its default (to 2027-01 in January 2027) changes nothing here. Webhook payloads follow the endpoint's
+ * own `api_version` setting in Polar, which is set to the same version.
+ */
+export const POLAR_VERSION = '2026-10';
+
 export class PolarError extends Error {
   /**
    * `code`: Polar's own short name for what went wrong ("insufficient_scope", "Unauthorized"), when it gave one.
@@ -113,7 +120,7 @@ async function codeOf(res: Response): Promise<string> {
 export async function polar<T>(env: PlanEnv, path: string, init: { method?: string; body?: unknown; as?: string } = {}): Promise<T | null> {
   const res = await fetch(base(env) + path, {
     method: init.method ?? 'GET',
-    headers: { Authorization: `Bearer ${init.as ?? env.POLAR_ACCESS_TOKEN}`, Accept: 'application/json', ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    headers: { Authorization: `Bearer ${init.as ?? env.POLAR_ACCESS_TOKEN}`, Accept: 'application/json', 'Polar-Version': POLAR_VERSION, ...(init.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     signal: AbortSignal.timeout(TIMEOUT),
   });

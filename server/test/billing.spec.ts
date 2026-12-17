@@ -166,6 +166,7 @@ describe('which plan an account is on', () => {
     expect(asked('/state')).toHaveLength(1);
     expect(asked('/state')[0].url).toBe(`${POLAR}/v1/customers/external/${sub}/state`);
     expect(asked('/state')[0].headers.get('authorization')).toBe('Bearer polar_test');
+    expect(asked('/state')[0].headers.get('polar-version')).toBe('2026-10');
     await plan(sub);
     await plan(sub);
     expect(asked('/state')).toHaveLength(1);
@@ -267,6 +268,7 @@ describe('checkout', () => {
     expect(made).toHaveLength(1);
     expect(made[0].method).toBe('POST');
     expect(made[0].headers.get('authorization')).toBe('Bearer polar_test');
+    expect(made[0].headers.get('polar-version')).toBe('2026-10');
     expect(made[0].body).toMatchObject({ products: [PRO], external_customer_id: sub, success_url: 'https://thoughtdesk.org/pro/welcome', customer_email: 'me@example.com' });
     // What was agreed to, and when, goes with the purchase.
     expect(made[0].body?.metadata.terms_version).toBe(TERMS);
