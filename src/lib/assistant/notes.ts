@@ -21,6 +21,7 @@ import { getText, getTextSerializersFromSchema, type Editor } from '@tiptap/core
 import { Fragment, type Node as PMNode, type Schema } from '@tiptap/pm/model';
 import { api } from '../api';
 import { cowork } from '../cowork.svelte';
+import { newCardId } from '../editor/flashcard';
 import { editorsOf } from '../editor/open-editors';
 import { titleOf } from '../editor/page-link';
 import { blocksMarkdown, type JNode } from '../markdown';
@@ -91,19 +92,21 @@ export interface NoteState {
   editors: Editor[];
 }
 
-/** The note as it is this moment: from its open editor, else from what is stored. */
+/** A note's blocks this moment: from its open editor, else from what is stored. */
+async function bodyOf(pageId: string, editors: Editor[]): Promise<JNode[]> {
+  if (editors.length) return (editors[0].getJSON() as JNode).content ?? [];
+  // What was just typed elsewhere is written down first.
+  window.dispatchEvent(new Event('td:flush'));
+  await store.flush();
+  return docOf((await api.getPage(pageId)).content).content ?? [];
+}
+
+/** The note as it is this moment. */
 export async function noteState(id: unknown): Promise<NoteState> {
   const page = pageFor(id);
   if (page.kind === 'database') throw new ToolError('That is a database, not a note. Use read_database.');
   const editors = editorsOf(page.id);
-  let json: JNode[];
-  if (editors.length) json = (editors[0].getJSON() as JNode).content ?? [];
-  else {
-    // What was just typed elsewhere is written down first.
-    window.dispatchEvent(new Event('td:flush'));
-    await store.flush();
-    json = docOf((await api.getPage(page.id)).content).content ?? [];
-  }
+  const json = await bodyOf(page.id, editors);
   const markdown = blocksMarkdown(json, titleOf);
   const blocks = json.map((node, i) => ({ markdown: standIn(node) ?? markdown[i], locked: locked(node) }));
   return { page: store.untracked.get(page.id) ?? page, version: versionOf(json), json, blocks, editors };
@@ -381,6 +384,22 @@ export async function createNote(title: string, blocks: JNode[], parentId: strin
   window.dispatchEvent(new CustomEvent('td:page-saved', { detail: { id: meta.id, content } }));
   await syncNow(meta.id);
   return store.untracked.get(meta.id) ?? meta;
+}
+
+/**
+ * A card the person wrote themselves (the iPhone's Quick Add), at the end of a
+ * note. It is kept as typed, not read as Markdown, and it isn't the
+ * assistant's doing: a note kept from the assistant takes it too.
+ */
+export async function appendCard(pageId: string, front: string, back: string) {
+  const editors = editorsOf(pageId);
+  const blocks = await bodyOf(pageId, editors);
+  const last = blocks[blocks.length - 1];
+  // It goes in the empty line a note often ends with, not under it.
+  const kept = last?.type === 'paragraph' && !last.content?.length ? blocks.slice(0, -1) : blocks;
+  const side = (type: string, text: string): JNode => ({ type, content: [{ type: 'text', text }] });
+  const card: JNode = { type: 'flashcard', attrs: { id: newCardId() }, content: [side('flashcardFront', front), side('flashcardBack', back)] };
+  await write(pageId, [...kept, card], editors);
 }
 
 /** Cards as blocks, from fronts and backs. */

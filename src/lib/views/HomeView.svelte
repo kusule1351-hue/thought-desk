@@ -10,6 +10,7 @@
   import { itemsByDay } from '../calendar.svelte';
   import { clock } from '../clock.svelte';
   import { addDays, dueState, formatDate, parseDate, startOfWeek, toISODate } from '../dates';
+  import { isPhone } from '../platform';
   import { planner } from '../planner.svelte';
   import { prefs } from '../prefs.svelte';
   import { store } from '../store.svelte';
@@ -151,7 +152,7 @@
       <div class="eyebrow date">{dateLine}</div>
       <h1 class="view-title">{greeting}</h1>
       <p class="view-sub">{summary}</p>
-      <SponsorGoal />
+      {#if !isPhone}<SponsorGoal />{/if}
     </div>
   </header>
 

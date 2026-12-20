@@ -4,6 +4,7 @@
   import Icon from './Icon.svelte';
   import TreeItem, { drag, pageDragImage } from './TreeItem.svelte';
   import Segmented from '../ui/Segmented.svelte';
+  import { phone } from '../phone.svelte';
   import { prefs, type SidebarList } from '../prefs.svelte';
   import { shownInSidebar, sidebarItemMenu } from '../sidebar-items';
   import { assistantAvailable } from '../assistant/flag';
@@ -175,7 +176,7 @@
   const list = $derived<SidebarList | null>(lists.some((l) => l.value === prefs.sidebarList) ? prefs.sidebarList : (lists[0]?.value ?? null));
 </script>
 
-<aside class="sidebar" class:resizing style:width="{prefs.sidebarWidth}px">
+<aside class="sidebar" class:resizing style:width="{phone.wide ? 232 : prefs.sidebarWidth}px">
   <div class="head" data-tauri-drag-region>
     <div class="brand" data-tauri-drag-region>
       <Logo size={20} />

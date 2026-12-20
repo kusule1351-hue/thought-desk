@@ -40,6 +40,9 @@ export type RemindEvents = 0 | 5 | 10 | 15 | 30;
 export const SIDEBAR_LISTS = ['favorites', 'databases', 'canvases'] as const;
 export type SidebarList = (typeof SIDEBAR_LISTS)[number];
 
+/** What a closed iPhone's Notes tab lists (MobileHome.svelte). */
+export type NotesSegment = 'pages' | 'databases';
+
 /** A tab as remembered between runs: where it is, and the live session it's in. */
 export interface SavedTab {
   id: string;
@@ -72,6 +75,8 @@ interface Stored {
   planHideDone: boolean;
   /** The list the sidebar's switcher shows: Favorites, Databases or Canvases. */
   sidebarList: SidebarList;
+  /** The iPhone's Notes tab: its pages or its databases, whichever was last shown. */
+  notesSegment: NotesSegment;
   weekStart: WeekStart;
   calendarMode: CalendarMode;
   filesLayout: FilesLayout;
@@ -221,6 +226,7 @@ const defaults: Stored = {
   planBoard: null,
   planHideDone: false,
   sidebarList: 'favorites',
+  notesSegment: 'pages',
   weekStart: localeWeekStart(),
   calendarMode: 'month',
   filesLayout: 'grid',
@@ -287,6 +293,7 @@ function read(): Stored {
       if (typeof stored.zoom !== 'number' || !(stored.zoom >= 0.5 && stored.zoom <= 3)) stored.zoom = 1;
       if (typeof stored.planBoard !== 'string') stored.planBoard = null;
       if (typeof stored.planHideDone !== 'boolean') stored.planHideDone = false;
+      if (stored.notesSegment !== 'databases') stored.notesSegment = 'pages';
       // On its own: should it ever fail, only it is skipped, not every other preference.
       try {
         retireOldViews(stored);
@@ -333,6 +340,7 @@ class Prefs {
   planBoard = $state<string | null>(this.#initial.planBoard);
   planHideDone = $state(this.#initial.planHideDone);
   sidebarList = $state<SidebarList>(this.#initial.sidebarList);
+  notesSegment = $state<NotesSegment>(this.#initial.notesSegment);
   weekStart = $state<WeekStart>(this.#initial.weekStart);
   calendarMode = $state<CalendarMode>(this.#initial.calendarMode);
   filesLayout = $state<FilesLayout>(this.#initial.filesLayout);
@@ -399,6 +407,7 @@ class Prefs {
       planBoard: this.planBoard,
       planHideDone: this.planHideDone,
       sidebarList: this.sidebarList,
+      notesSegment: this.notesSegment,
       weekStart: this.weekStart,
       calendarMode: this.calendarMode,
       filesLayout: this.filesLayout,

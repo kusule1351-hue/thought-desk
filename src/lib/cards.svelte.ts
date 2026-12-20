@@ -4,6 +4,7 @@ import { untrack } from 'svelte';
 import { api } from './api';
 import { clock } from './clock.svelte';
 import { addDays } from './dates';
+import { STARTERS } from './editor/starters';
 import { t } from './i18n';
 import { isDue, schedule, type Grade } from './srs';
 import { store } from './store.svelte';
@@ -89,6 +90,23 @@ class Cards {
       return;
     }
     ui.study = { title, cards: queue };
+  }
+
+  /** Writes a card at the end of a deck, or in a new one (no `pageId`). Says whether it was written. */
+  async add(pageId: string | null, front: string, back: string): Promise<boolean> {
+    try {
+      // Read the first time it's needed: it brings the assistant's side of notes along.
+      const { appendCard } = await import('./assistant/notes');
+      const starter = STARTERS.find((s) => s.key === 'cards')!;
+      const id = pageId ?? (await store.create(null, { open: false, title: starter.title(''), icon: starter.icon }))?.id;
+      if (!id) return false;
+      await appendCard(id, front, back);
+      await this.load();
+      return true;
+    } catch (e) {
+      ui.error(e);
+      return false;
+    }
   }
 
   /** Records an answer; returns the card's new state. */

@@ -5,8 +5,10 @@
   import Icon from '../components/Icon.svelte';
   import Value from './Value.svelte';
   import { databases } from '../databases.svelte';
+  import { dueNow } from './due';
   import { fileUrl, normalizeFileUrl } from '../api';
   import { library } from '../library.svelte';
+  import { phone } from '../phone.svelte';
   import { store } from '../store.svelte';
   import { ui } from '../ui.svelte';
   import { t } from '../i18n';
@@ -32,6 +34,8 @@
 
   const page = $derived(store.byId.get(row.id));
   const AUTO_SKIP = new Set(['title', 'created', 'edited', 'id', 'text']);
+  /** Values Value.svelte already draws as a tag (or a control) of their own. */
+  const TAGGED = new Set(['select', 'status', 'multiSelect', 'course', 'tags', 'files', 'relation', 'checkbox', 'button']);
 
   /** What shows under the title: chosen properties, or the first few filled in. */
   const shown = $derived.by((): Property[] => {
@@ -44,6 +48,16 @@
     if (chosen) return props.filter((p) => chosen.includes(p.id) && p.type !== 'title' && (filled(p) || p.type === 'checkbox'));
     return props.filter((p) => !AUTO_SKIP.has(p.type) && filled(p)).slice(0, 4);
   });
+
+  // A closed iPhone's card: a line or two of the row's own text under its title,
+  // then everything else as small tags in one row. What the board is already
+  // sorted into columns by isn't said again.
+  const snippet = $derived.by(() => {
+    if (!phone.compact) return '';
+    const text = (view.config.shown ? shown : databases.props(dbId)).find((p) => p.type === 'text' && databases.get(row, p));
+    return text ? databases.text(row, text) : '';
+  });
+  const marks = $derived(phone.compact ? shown.filter((p) => p.type !== 'text' && !(view.type === 'board' && p.id === view.config.group)) : []);
 
   const picture = $derived.by(() => {
     if (cover === 'none') return null;
@@ -116,11 +130,22 @@
         <span class:untitled={!page?.title}>{page?.title || t('common.untitled')}</span>
       </div>
     {/if}
-    {#each shown as p (p.id)}
-      <div class="prop" data-tip={p.name}>
-        <Value {dbId} {row} prop={p} compact wrap={p.type === 'multiSelect' || p.type === 'tags'} />
-      </div>
-    {/each}
+    {#if phone.compact}
+      {#if snippet}<p class="snippet">{snippet}</p>{/if}
+      {#if marks.length}
+        <div class="marks">
+          {#each marks as p (p.id)}
+            <span class="mark" class:plain={!TAGGED.has(p.type)} class:due={dueNow(dbId, row, p)}><Value {dbId} {row} prop={p} compact wrap /></span>
+          {/each}
+        </div>
+      {/if}
+    {:else}
+      {#each shown as p (p.id)}
+        <div class="prop" data-tip={p.name}>
+          <Value {dbId} {row} prop={p} compact wrap={p.type === 'multiSelect' || p.type === 'tags'} />
+        </div>
+      {/each}
+    {/if}
   </div>
   <button
     class="more"
@@ -233,5 +258,68 @@
   }
   .card:hover .more {
     opacity: 1;
+  }
+
+  /* A closed iPhone: a white card on the column's gray. It has no … of its own:
+     a tap opens the row's page, whose menu duplicates and deletes it. */
+  :global(html.phone-compact) .card {
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+  :global(html.phone-compact) .card .more {
+    display: none;
+  }
+  :global(html.phone-compact) .body {
+    gap: 0;
+    padding: 12px 14px;
+  }
+  :global(html.phone-compact) .title {
+    line-height: 19px;
+    letter-spacing: -0.006em;
+  }
+  :global(html.phone-compact) .title-input {
+    font-size: 16px;
+  }
+  .snippet {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    margin: 5px 0 0;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 17px;
+    color: var(--text-3);
+    overflow-wrap: anywhere;
+  }
+  .marks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mark.plain {
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 5px;
+    background: var(--tag);
+    font-size: 12px;
+    font-weight: var(--fw-500);
+    color: var(--text-2);
+  }
+  .mark.due {
+    color: var(--due);
+  }
+  .mark :global(.pill) {
+    color: var(--text-2);
   }
 </style>

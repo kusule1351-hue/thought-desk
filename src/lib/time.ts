@@ -21,6 +21,28 @@ export function relativeWhen(ms: number, now = Date.now()): { kind: 'now' | 'rel
   return { kind: 'date', text: fmt.date(ms) };
 }
 
+/** The day, short enough for a narrow column: "Dec 14", or "Dec 2025" in another year. */
+const shortDay = (ms: number, now: number) =>
+  fmt.date(ms, new Date(ms).getFullYear() === new Date(now).getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', year: 'numeric' });
+
+/** How long ago, in the fewest letters: "12m", "3h", then the day ("Dec 14"). For the end of a list's row. */
+export function shortAge(ms: number, now = Date.now()): string {
+  const min = Math.max(1, Math.round((now - ms) / 60_000));
+  if (min < 60) return fmt.number(min, { style: 'unit', unit: 'minute', unitDisplay: 'narrow' });
+  if (min < 1440) return fmt.number(Math.floor(min / 60), { style: 'unit', unit: 'hour', unitDisplay: 'narrow' });
+  return shortDay(ms, now);
+}
+
+/** The same as a phrase of its own: "12m ago", "3h ago", "2d ago", then the day. */
+export function shortAgo(ms: number, now = Date.now()): string {
+  const min = Math.max(1, Math.round((now - ms) / 60_000));
+  const opts = { numeric: 'always', style: 'narrow' } as const;
+  if (min < 60) return fmt.relative(-min, 'minute', opts);
+  if (min < 1440) return fmt.relative(-Math.floor(min / 60), 'hour', opts);
+  if (min < 7 * 1440) return fmt.relative(-Math.floor(min / 1440), 'day', opts);
+  return shortDay(ms, now);
+}
+
 /** "512 B", "1.5 KB", "3.2 MB": powers of 1,024, up to MB, the numbers ungrouped ("1023.5 MB"). */
 export function formatBytes(n: number): string {
   const one = { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false };

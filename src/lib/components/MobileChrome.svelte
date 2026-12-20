@@ -1,284 +1,246 @@
 <script lang="ts">
+  /**
+   * The closed iPhone's top bar. Over a tab: its large title and Settings (what
+   * makes something new is in the dock, PhoneTabBar); over the calendar, the
+   * month in its place, which opens a menu of months, and Today. Over a pushed
+   * screen: Back, named after the tab it came from, the title in the middle,
+   * and the page's own buttons (a database's are its + and its … menu).
+   */
   import Icon from './Icon.svelte';
-  import PageIcon from './PageIcon.svelte';
+  import { assistantName } from '../assistant/face.svelte';
+  import { calendar } from '../calendar.svelte';
+  import { clock } from '../clock.svelte';
+  import { addMonths, parseDate, startOfMonth } from '../dates';
+  import { pageMenuItems } from '../page-actions';
+  import { phone, type PhoneTab } from '../phone.svelte';
+  import { planner } from '../planner.svelte';
   import { store } from '../store.svelte';
   import { ui } from '../ui.svelte';
   import { t } from '../i18n';
+  import { fmt } from '../i18n/format';
 
-  let { wide = false }: { wide?: boolean } = $props();
+  let { words = 0 }: { words?: number } = $props();
 
+  const TAB_NAMES: Record<PhoneTab, string> = {
+    notes: t('shell.phone.notes'),
+    study: t('shell.phone.study'),
+    calendar: t('common.views.calendar'),
+    search: t('shell.phone.search'),
+  };
+
+  const page = $derived(store.view === 'page' ? store.current : null);
   const title = $derived.by(() => {
-    if (store.view === 'page') return store.current?.title || t('common.untitled');
-    if (store.view === 'study') return t('common.views.studyHub');
-    if (store.view === 'calendar') return t('common.views.calendar');
-    if (store.view === 'home') return '';
-    return t('common.views.home');
+    if (page) {
+      if (page.kind === 'database') return page.title || t('common.untitledDatabase');
+      // A note has its own title under the bar, so the bar names what it's in.
+      const parent = page.kind !== 'canvas' && page.parentId ? store.byId.get(page.parentId) : undefined;
+      return parent?.title || page.title || t('common.untitled');
+    }
+    switch (store.view) {
+      case 'tag':
+        return `#${store.tag ?? ''}`;
+      case 'course':
+        return (store.courseId && planner.courseById.get(store.courseId)?.name) || t('common.untitled');
+      case 'plan':
+        return t('plan.title');
+      case 'files':
+        return t('common.views.files');
+      case 'friends':
+        return t('common.views.friends');
+      case 'assistant':
+        return assistantName();
+      default:
+        return '';
+    }
   });
+  /** The database on screen's own buttons. */
+  const database = $derived(page?.kind === 'database' ? phone.database : null);
 
-  const showBack = $derived(store.view !== 'home' || !!store.currentId);
-  const pageOpen = $derived(store.view === 'page');
-  const showPlaces = $derived(wide || !pageOpen);
-  const dbs = $derived(store.pages.filter((p) => !p.deletedAt && p.kind === 'database'));
-  let dbList = $state(false);
+  function more(e: MouseEvent) {
+    if (!page) return;
+    const anchor = e.currentTarget as Element;
+    const own = pageMenuItems(page.id, { words });
+    ui.openMenuAt(anchor, database ? [...database.items(anchor), { separator: true }, ...own] : own, { alignRight: true });
+  }
 
-  function goHome() {
-    dbList = false;
-    store.go('home');
+  // ------------------------------------------------------------- the month
+
+  const month = $derived(startOfMonth(calendar.cursor));
+  const monthTitle = $derived(fmt.date(parseDate(month), { month: 'long', year: 'numeric' }));
+
+  /** The year's months, with the year before and the year after at either end. */
+  function months(e: MouseEvent) {
+    const year = Number(month.slice(0, 4));
+    const january = `${month.slice(0, 4)}-01-01`;
+    const go = (first: string) => () => calendar.turnTo(first);
+    ui.openMenuAt(e.currentTarget as Element, [
+      { label: String(year - 1), icon: 'chevron-left', action: go(addMonths(month, -12)) },
+      { separator: true },
+      ...fmt.monthNames().map((label, i) => {
+        const first = addMonths(january, i);
+        return { label, checked: first === month, action: go(first) };
+      }),
+      { separator: true },
+      { label: String(year + 1), icon: 'chevron-right', action: go(addMonths(month, 12)) },
+    ]);
   }
 </script>
 
-<header class="phone-top">
-  {#if showBack}
-    <button class="icon-btn" type="button" onclick={() => (store.canGoBack ? store.back() : goHome())} aria-label={t('shell.titleBar.back')}>
-      <Icon name="arrow-left" />
+{#snippet settings()}
+  <button class="act" type="button" onclick={() => (ui.settingsOpen = true)} aria-label={t('common.views.settings')}><Icon name="settings" size={20} stroke={1.6} /></button>
+{/snippet}
+
+{#if phone.detail}
+  <header class="phone-top pushed">
+    <button class="back" type="button" onclick={() => phone.back()} aria-label={t('shell.titleBar.back')}>
+      <Icon name="chevron-left" size={22} stroke={2.2} />
+      <span>{TAB_NAMES[phone.tab]}</span>
     </button>
-  {:else}
-    <span class="spacer"></span>
-  {/if}
-  <strong>{title}</strong>
-  <button class="icon-btn" type="button" onclick={() => (ui.settingsOpen = true)} aria-label={t('common.views.settings')}>
-    <Icon name="settings" />
-  </button>
-</header>
-
-{#if wide}
-  <aside class="phone-side">
-    <button type="button" class:on={store.view === 'home'} onclick={goHome}>{t('common.views.home')}</button>
-    {#each store.roots as page (page.id)}
-      <button type="button" class:on={store.currentId === page.id} onclick={() => store.open(page.id)}>
-        <PageIcon icon={page.icon} />
-        <span>{page.title || t('common.untitled')}</span>
-      </button>
-    {/each}
-  </aside>
-{/if}
-
-{#if dbList}
-  <div class="phone-sheet" role="dialog" aria-label={t('shell.phone.databases')}>
-    <div class="sheet-head">
-      <strong>{t('shell.phone.databases')}</strong>
-      <button type="button" onclick={() => (dbList = false)} aria-label={t('common.actions.close')}><Icon name="x" /></button>
+    <strong>{title}</strong>
+    <div class="actions">
+      {#if database?.add}
+        <button class="act ink" type="button" onclick={database.add} aria-label={t('dbTable.newRow')}><Icon name="plus" size={21} stroke={2} /></button>
+      {/if}
+      {#if page}
+        {#if page.kind !== 'database'}
+          <button
+            class="act"
+            type="button"
+            onclick={() => store.toggleFavorite(page.id)}
+            aria-pressed={!!page.favorite}
+            aria-label={page.favorite ? t('shell.titleBar.removeFavorite') : t('shell.titleBar.addFavorite')}
+          >
+            <Icon name="star" size={18} filled={!!page.favorite} />
+          </button>
+        {/if}
+        <button class="act ink" type="button" onclick={more} aria-label={t('common.actions.more')}><Icon name="more" size={20} stroke={2} /></button>
+      {/if}
     </div>
-    {#if dbs.length}
-      <ul>
-        {#each dbs as db (db.id)}
-          <li>
-            <button
-              type="button"
-              onclick={() => {
-                dbList = false;
-                store.open(db.id);
-              }}
-            >
-              <PageIcon icon={db.icon} />
-              <span>{db.title || t('common.untitledDatabase')}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p>{t('shell.phone.emptyDatabases')}</p>
-    {/if}
-    <button class="new-db" type="button" onclick={() => { dbList = false; ui.newDatabase = { parentId: null }; }}>
-      {t('shell.sidebar.newDatabase')}
-    </button>
-  </div>
-{/if}
-
-{#if showPlaces}
-<nav class="phone-bar" aria-label={t('shell.phone.places')}>
-  <button type="button" class:on={store.view === 'home' && !dbList} onclick={goHome}>
-    <Icon name="home" />
-    <span>{t('common.views.home')}</span>
-  </button>
-  <button type="button" class:on={store.view === 'study'} onclick={() => { dbList = false; store.go('study'); }}>
-    <Icon name="graduation-cap" />
-    <span>{t('shell.phone.study')}</span>
-  </button>
-  <button type="button" class:on={store.view === 'calendar'} onclick={() => { dbList = false; store.go('calendar'); }}>
-    <Icon name="calendar" />
-    <span>{t('common.views.calendar')}</span>
-  </button>
-  <button type="button" class:on={dbList} onclick={() => (dbList = !dbList)}>
-    <Icon name="database" />
-    <span>{t('shell.phone.databases')}</span>
-  </button>
-</nav>
-{/if}
-
-{#if showPlaces}
-<div class="phone-actions">
-  <button type="button" class="search" onclick={() => (ui.searchOpen = true)}>
-    <Icon name="search" />
-    <span>{t('shell.phone.search')}</span>
-  </button>
-  <button type="button" class="new" onclick={() => void store.create(null)} aria-label={t('shell.phone.newPage')}>
-    <Icon name="page-plus" />
-  </button>
-</div>
+  </header>
+{:else if phone.tab === 'calendar'}
+  <header class="phone-top">
+    <h1 class="month">
+      <button type="button" onclick={months} aria-haspopup="menu">
+        {monthTitle}
+        <Icon name="chevron-down" size={15} stroke={2} />
+      </button>
+    </h1>
+    <div class="actions">
+      <button class="today" type="button" onclick={() => calendar.turnTo(clock.today)}>{t('planner.calendar.today')}</button>
+      {@render settings()}
+    </div>
+  </header>
+{:else}
+  <header class="phone-top">
+    <h1>{TAB_NAMES[phone.tab]}</h1>
+    <div class="actions">{@render settings()}</div>
+  </header>
 {/if}
 
 <style>
   .phone-top {
+    flex: none;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    padding: calc(10px + env(safe-area-inset-top)) 12px 8px;
-    min-height: 48px;
+    min-height: 44px;
+    padding: calc(env(safe-area-inset-top) + 4px) 5px 0 16px;
+    box-sizing: content-box;
+    user-select: none;
   }
-  .phone-top strong {
-    flex: 1;
-    text-align: center;
+  h1 {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .month {
+    overflow: visible;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.014em;
+  }
+  .month button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 44px;
+  }
+  .month :global(.icon) {
+    margin-top: 1px;
+    color: var(--text-3);
+  }
+  .today {
+    height: 44px;
+    padding: 0 8px;
+    font-size: 15px;
+    color: var(--text-2);
+  }
+  /* Over a pushed screen: a bar of its own, lifted off the page, with a line
+     along its foot. The status bar above it stays the page's colour. Equal
+     sides, so the title stays in the middle whatever they hold. */
+  .pushed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+    padding: env(safe-area-inset-top) 5px 0 4px;
+    background: linear-gradient(var(--bg), var(--bg)) top / 100% env(safe-area-inset-top) no-repeat var(--panel);
+    box-shadow: inset 0 -1px 0 var(--row-line);
+  }
+  .back {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    max-width: 100%;
+    min-width: 44px;
+    height: 44px;
+    padding-right: 8px;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .back span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .back :global(.icon) {
+    flex: none;
+  }
+  strong {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-align: center;
   }
-  .spacer {
-    width: 36px;
-  }
-  .icon-btn {
-    width: 36px;
-    height: 36px;
-    border: 0;
-    border-radius: 18px;
-    background: var(--panel, rgb(127 127 127 / 0.12));
-    color: inherit;
-    display: grid;
-    place-items: center;
-  }
-  .phone-bar {
-    position: fixed;
-    left: calc(12px + env(safe-area-inset-left));
-    right: calc(12px + env(safe-area-inset-right));
-    bottom: calc(64px + env(safe-area-inset-bottom));
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 4px;
-    padding: 6px;
-    border-radius: 18px;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 0 0 1px var(--hairline);
-    z-index: 40;
-  }
-  .phone-bar button,
-  .phone-actions button {
-    border: 0;
-    background: transparent;
-    color: var(--text-3);
-    font: inherit;
-  }
-  .phone-bar button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    padding: 6px 2px;
-    font-size: 11px;
-    border-radius: 12px;
-  }
-  .phone-bar button.on {
-    color: var(--text);
-    background: rgb(127 127 127 / 0.12);
-  }
-  .phone-actions {
-    position: fixed;
-    left: calc(12px + env(safe-area-inset-left));
-    right: calc(12px + env(safe-area-inset-right));
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    display: flex;
-    gap: 10px;
-    z-index: 41;
-  }
-  .phone-actions .search {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 46px;
-    padding: 0 14px;
-    border-radius: 23px;
-    background: var(--panel, rgb(127 127 127 / 0.14));
-    color: var(--text-3);
-  }
-  .phone-actions .new {
-    width: 46px;
-    height: 46px;
-    border-radius: 23px;
-    background: var(--text);
-    color: var(--bg);
-    display: grid;
-    place-items: center;
-  }
-  .phone-side {
-    display: none;
-  }
-  .phone-sheet {
-    position: fixed;
-    left: calc(12px + env(safe-area-inset-left));
-    right: calc(12px + env(safe-area-inset-right));
-    bottom: calc(124px + env(safe-area-inset-bottom));
-    max-height: 50vh;
-    overflow: auto;
-    padding: 12px;
-    border-radius: 18px;
-    background: var(--bg);
-    box-shadow: 0 12px 40px rgb(0 0 0 / 0.28), 0 0 0 1px var(--hairline);
-    z-index: 42;
-  }
-  .sheet-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-  .sheet-head button,
-  .phone-sheet li button,
-  .new-db {
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-  }
-  .phone-sheet ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .phone-sheet li button {
-    display: flex;
-    gap: 10px;
-    width: 100%;
-    padding: 10px 4px;
-    text-align: left;
-  }
-  :global(html.phone-wide) .phone-side {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    width: 280px;
+  .actions {
     flex: none;
-    align-self: stretch;
-    min-height: 0;
-    overflow: auto;
-    padding: 8px;
-    border-right: 1px solid var(--hairline);
-  }
-  :global(html.phone-wide) .phone-side button {
+    justify-self: end;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 10px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: left;
   }
-  :global(html.phone-wide) .phone-side button.on {
-    background: rgb(127 127 127 / 0.12);
+  .act {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 44px;
+    color: var(--text-2);
+  }
+  .act.ink {
+    color: var(--text);
+  }
+  .back:active,
+  .today:active,
+  .month button:active,
+  .act:active {
+    opacity: 0.5;
   }
 </style>

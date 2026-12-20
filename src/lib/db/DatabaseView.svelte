@@ -25,13 +25,16 @@
   import { databases, VIEW_NAMES } from '../databases.svelte';
   import { prefs } from '../prefs.svelte';
   import { store } from '../store.svelte';
-  import { ui } from '../ui.svelte';
+  import { ui, type MenuItem } from '../ui.svelte';
   import { randomIcon } from '../page-icon';
   import { OPS, ruleActive, ruleText } from './query';
   import { option } from './schema';
   import type { DbView, FilterRule, Property, ViewType } from '../types';
   import { t, type TextKey } from '../i18n';
+  import { fmt } from '../i18n/format';
+  import { phone } from '../phone.svelte';
   import { isPhone, plainEditable } from '../platform';
+  import Segmented from '../ui/Segmented.svelte';
   type Label = TextKey;
 
   let {
@@ -51,7 +54,7 @@
   const schema = $derived(databases.schemas[id]);
   const views = $derived(databases.views(id));
   const chosen = $derived(embedded ? viewId : prefs.dbViews[id]);
-  const view = $derived(views.find((v) => v.id === chosen) ?? views[0]);
+  const view = $derived(views.find((v) => v.id === chosen) ?? (embedded ? views[0] : phone.firstView(views)));
   let search = $state('');
   let searching = $state(false);
   const result = $derived(view ? databases.query(id, view, search) : { rows: [], groups: null });
@@ -95,7 +98,14 @@
   });
 
   $effect(() => {
-    if (ui.focusTitle !== id || !titleEl) return;
+    if (ui.focusTitle !== id) return;
+    // A closed iPhone has the title in its top bar, not on the page: it's asked for instead.
+    if (phoneBar) {
+      ui.focusTitle = null;
+      untrack(() => void rename());
+      return;
+    }
+    if (!titleEl) return;
     ui.focusTitle = null;
     void tick().then(() => {
       titleEl?.focus();
@@ -157,7 +167,8 @@
   }
 
   function openSettings() {
-    if (settingsBtn) panel = { kind: 'settings', anchor: settingsBtn };
+    const anchor = settingsBtn ?? phoneTools;
+    if (anchor) panel = { kind: 'settings', anchor };
   }
 
   /** "Status is Done, Doing", "Due is before today"… for the chips (worded by query.ts, beside the filters' labels). */
@@ -172,7 +183,8 @@
 
   // ------------------------------------------------------------------ tabs
 
-  function addViewMenu(e: MouseEvent) {
+  /** `only`: offers just that layout (the iPhone's Table and Board, when there's no such view yet). */
+  function addViewMenu(anchor: Element, only?: ViewType) {
     const types: { type: ViewType; icon: string; hint: Label }[] = [
       { type: 'table', icon: 'table', hint: 'dbTable.layoutHint.table' },
       { type: 'board', icon: 'board', hint: 'dbTable.addViewHint.board' },
@@ -184,10 +196,10 @@
       { type: 'form', icon: 'form', hint: 'dbTable.layoutHint.form' },
     ];
     ui.openMenuAt(
-      e.currentTarget as Element,
+      anchor,
       [
         { header: t('dbTable.addView') },
-        ...types.map((layout) => ({
+        ...types.filter((layout) => !only || layout.type === only).map((layout) => ({
           label: VIEW_NAMES[layout.type],
           icon: layout.icon,
           hint: t(layout.hint),
@@ -251,6 +263,63 @@
     form: 'form',
   };
 
+  // ------------------------------------------------- a closed iPhone's bar
+
+  const phoneBar = $derived(phone.compact && !embedded);
+  /** Table and Board, and the layout showing when it's another one (picked from the menu), so one is always lit. */
+  const phoneLayouts = $derived.by(() => {
+    const types: ViewType[] = ['table', 'board'];
+    if (view && !types.includes(view.type)) types.push(view.type);
+    return types.map((type) => ({ value: type, label: VIEW_NAMES[type] }));
+  });
+  let phoneViews = $state<HTMLDivElement>();
+  let phoneTools = $state<HTMLDivElement>();
+
+  /** Shows the first view of that layout. A new view is saved for every computer, so it's offered, not just made. */
+  function showLayout(type: ViewType) {
+    if (view?.type === type) return;
+    const v = views.find((x) => x.type === type);
+    if (v) show(v);
+    else if (phoneViews) addViewMenu(phoneViews, type);
+  }
+
+  /** The top bar's … menu: every view, and what the desktop's toolbar has beside Filter and Sort. */
+  function phoneItems(anchor: Element): MenuItem[] {
+    const rows = view?.type !== 'chart' && view?.type !== 'form';
+    return [
+      ...views.map((v) => ({ label: v.name || VIEW_NAMES[v.type], icon: ICONS[v.type], checked: v.id === view?.id, action: () => show(v) })),
+      { label: t('dbTable.addView'), icon: 'plus', action: () => addViewMenu(anchor) },
+      { separator: true },
+      ...(view?.type !== 'form' ? [{ label: t('dbTable.toolbar.searchRows'), icon: 'search', action: () => (searching = true) }] : []),
+      { label: t('dbTable.viewSettings'), icon: 'sliders', action: () => (panel = { kind: 'settings', anchor }) },
+      { label: t('dbTable.toolbar.automations'), icon: 'bolt', action: () => (panel = { kind: 'automations', anchor }) },
+      ...(rows ? [{ label: t('dbTable.toolbar.templates'), icon: 'template', action: () => (panel = { kind: 'templates', anchor }) }] : []),
+      { separator: true },
+      { label: t('common.actions.rename'), icon: 'pencil', action: () => void rename() },
+    ];
+  }
+
+  /** Asks for the database's name (a new one's, or another). */
+  async function rename() {
+    const now = store.byId.get(id)?.title ?? '';
+    const r = await ui.prompt({
+      title: now ? t('common.actions.rename') : t('dbTable.newDatabase.title'),
+      value: now,
+      placeholder: t('common.untitledDatabase'),
+    });
+    if (r && r.value !== now) store.update(id, { title: r.value }, { immediate: true });
+  }
+
+  const phoneAdds = $derived(!!view && view.type !== 'chart' && view.type !== 'form');
+  $effect(() => {
+    if (!phoneBar) return;
+    const mine = { add: phoneAdds ? () => void addRow() : null, items: phoneItems };
+    phone.database = mine;
+    return () => {
+      if (phone.database === mine) phone.database = null;
+    };
+  });
+
   /** Adds a row (from `template`, or the view's default) where the view shows it. */
   async function addRow(template?: string) {
     if (!view) return;
@@ -292,6 +361,8 @@
     class="dbv"
     class:embedded
     class:dropping
+    class:on-phone={phoneBar}
+    class:on-paper={phoneBar && view.type === 'table'}
     data-db={id}
     ondragover={onDragOver}
     ondragleave={(e) => !(e.currentTarget as Element).contains(e.relatedTarget as Node) && (dropping = false)}
@@ -304,7 +375,7 @@
           <span>{meta.title || t('common.untitledDatabase')}</span>
         </button>
       </div>
-    {:else}
+    {:else if !phoneBar}
       <header class="head" class:has-icon={!!meta.icon}>
         {#if meta.icon}
           <button class="db-icon" onclick={pickIcon} data-tip={t('dbTable.header.changeIcon')}><PageIcon icon={meta.icon} /></button>
@@ -341,6 +412,29 @@
       </header>
     {/if}
 
+    {#if phoneBar}
+    <div class="phone-bar" bind:this={phoneTools}>
+      <div class="phone-views" style:width="{phoneLayouts.length * 76}px" bind:this={phoneViews}>
+        <Segmented options={phoneLayouts} value={view.type} onchange={showLayout} label={t('dbTable.viewTabs')} fill />
+      </div>
+      {#if view.type !== 'form'}
+        <button class="phone-tool" class:on={activeFilters.length > 0} bind:this={filterBtn} onclick={(e) => (panel = { kind: 'filter', anchor: e.currentTarget as Element })}>
+          <Icon name="filter" size={13} /> {t('dbTable.toolbar.filter')}{#if activeFilters.length}<span class="n">{fmt.number(activeFilters.length)}</span>{/if}
+        </button>
+        {#if view.type !== 'chart' && view.type !== 'calendar'}
+          <button class="phone-tool" class:on={sorts.length > 0} onclick={(e) => (panel = { kind: 'sort', anchor: e.currentTarget as Element })}>
+            <Icon name="sort" size={13} /> {t('dbTable.toolbar.sort')}{#if sorts.length}<span class="n">{fmt.number(sorts.length)}</span>{/if}
+          </button>
+        {/if}
+      {/if}
+    </div>
+    {#if view.type !== 'form' && (searching || search)}
+      <div class="phone-find">
+        <!-- svelte-ignore a11y_autofocus -->
+        <input type="search" bind:value={search} placeholder={t('dbTable.toolbar.searchRows')} autofocus onblur={() => !search && (searching = false)} aria-label={t('dbTable.toolbar.searchRows')} />
+      </div>
+    {/if}
+    {:else}
     <div class="bar">
       <div class="tabs" role="tablist" aria-label={t('dbTable.viewTabs')}>
         {#each views as v (v.id)}
@@ -357,7 +451,7 @@
             <span>{v.name || VIEW_NAMES[v.type]}</span>
           </button>
         {/each}
-        <button class="icon-btn add-view" onclick={addViewMenu} aria-label={t('dbTable.addView')} data-tip={t('dbTable.addView')}><Icon name="plus" size={15} /></button>
+        <button class="icon-btn add-view" onclick={(e) => addViewMenu(e.currentTarget as Element)} aria-label={t('dbTable.addView')} data-tip={t('dbTable.addView')}><Icon name="plus" size={15} /></button>
       </div>
       <div class="tools">
         {#if view.type === 'form'}
@@ -425,8 +519,10 @@
         {/if}
       </div>
     </div>
+    {/if}
 
-    {#if activeFilters.length || sorts.length || search}
+    <!-- (On a closed iPhone, Filter and Sort count what's on themselves.) -->
+    {#if !phoneBar && (activeFilters.length || sorts.length || search)}
       <div class="chips">
         {#each sorts as s (s.prop)}
           <button class="chip small" onclick={(e) => (panel = { kind: 'sort', anchor: e.currentTarget as Element })}>
@@ -686,6 +782,89 @@
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
     box-shadow: inset 1px 0 0 color-mix(in srgb, var(--on-accent, #fff) 25%, transparent);
+  }
+  /* A closed iPhone, under its top bar (which has the title, + and …): one row,
+     Table | Board at the left, Filter and Sort at the right, then the view down
+     to the screen's foot. */
+  .on-phone {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .dbv.on-phone {
+    padding: 0;
+  }
+  .phone-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    margin: 7px 0;
+    padding: 0 var(--page-pad);
+  }
+  .phone-views {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: auto;
+  }
+  .phone-views :global(.segmented button) {
+    padding: 0 6px;
+  }
+  .phone-tool {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 9px;
+    border: 1px solid var(--panel-line);
+    border-radius: 8px;
+    background: var(--panel);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  /* 28px to look at, 44px to touch. */
+  .phone-tool::after {
+    content: '';
+    position: absolute;
+    inset: -9px -3px;
+  }
+  .phone-tool:active,
+  .phone-tool.on {
+    color: var(--text);
+  }
+  .phone-tool.on {
+    font-weight: 600;
+  }
+  .phone-tool .n {
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-find {
+    flex: none;
+    padding: 0 var(--page-pad) 8px;
+  }
+  .phone-find input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 10px;
+    background: var(--seg-track);
+    font-size: 16px;
+  }
+  .on-phone .view-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-top: 0;
+  }
+  .on-phone.on-paper .view-body {
+    background: var(--panel);
   }
   .chips {
     display: flex;

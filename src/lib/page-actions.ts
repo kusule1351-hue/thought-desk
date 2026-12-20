@@ -8,6 +8,7 @@ import { titleOf } from './editor/page-link';
 import { buildExtensions } from './editor/extensions';
 import { store } from './store.svelte';
 import { ui, type MenuItem } from './ui.svelte';
+import { phone } from './phone.svelte';
 import { prefs } from './prefs.svelte';
 import { toDocx } from './docx';
 import { exportImage } from './export-images';
@@ -125,11 +126,17 @@ function keepItem(id: string): MenuItem[] {
 /** A database's menu: no sub-pages or document exports, but CSV. */
 function databaseMenuItems(id: string, sidebar: boolean): MenuItem[] {
   const page = store.byId.get(id)!;
-  const view = databases.view(id, prefs.dbViews[id]);
+  const views = databases.views(id);
+  const view = views.find((v) => v.id === prefs.dbViews[id]) ?? phone.firstView(views);
   return [
     { label: page.favorite ? t('pages.menu.removeFromFavorites') : t('pages.menu.addToFavorites'), icon: 'star', action: () => store.toggleFavorite(id) },
-    { label: t('pages.menu.openInNewTab'), icon: 'plus', hint: t('pages.menu.modClick', { mod: MOD }), action: () => void tabs.openPage(id) },
-    { label: t('common.actions.openToTheSide'), icon: 'split', hint: t('pages.menu.altClick'), action: () => split.show(id) },
+    // (A closed iPhone has no tabs and no second pane.)
+    ...(phone.compact
+      ? []
+      : [
+          { label: t('pages.menu.openInNewTab'), icon: 'plus', hint: t('pages.menu.modClick', { mod: MOD }), action: () => void tabs.openPage(id) },
+          { label: t('common.actions.openToTheSide'), icon: 'split', hint: t('pages.menu.altClick'), action: () => split.show(id) },
+        ]),
     ...(sidebar
       ? [
           {

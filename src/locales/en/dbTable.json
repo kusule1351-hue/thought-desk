@@ -96,8 +96,12 @@
     "noMatches": "No rows match this view.",
     "@noMatches": "shown in a table whose rows are all hidden by the view's filters or search",
     "noRows": "No rows yet. Click <strong>New</strong>, or paste rows from a spreadsheet.",
-    "@noRows": "shown in a table with no rows at all; <strong>New</strong> is the name of the New button (the same word as that button)"
+    "@noRows": "shown in a table with no rows at all; <strong>New</strong> is the name of the New button (the same word as that button)",
+    "noRowsYet": "No rows yet",
+    "@noRowsYet": "the same, on an iPhone, over the New row button"
   },
+  "newRow": "New row",
+  "@newRow": "button under a table's last row on an iPhone, that adds a row",
   "calculate": "Calculate",
   "@calculate": "shown on hover under a table column: click to pick a sum, count or average for the column (a verb)",
   "header": {

@@ -32,6 +32,8 @@
     "@newCardIn": "screen-reader name of the + button at the top of a board column; {column} is the column's name",
     "newCard": "New card",
     "@newCard": "tooltip of the + button at the top of a board column",
+    "addItem": "Add item",
+    "@addItem": "button under the last card of a board column on an iPhone, that adds a card to that column",
     "showMore": {
       "one": "Show more ({count} left)",
       "other": "Show more ({count} left)"

@@ -1,6 +1,6 @@
 /** Calendar navigation, items per day, and drag-to-reschedule. */
 
-import { addDays, diffDays, minutes, occurrences, todayISO, fromMinutes, type Occurrence } from './dates';
+import { addDays, diffDays, minutes, occurrences, startOfMonth, todayISO, fromMinutes, type Occurrence } from './dates';
 import { planner } from './planner.svelte';
 import { store } from './store.svelte';
 import { databases } from './databases.svelte';
@@ -50,6 +50,13 @@ class CalendarState {
     this.cursor = date;
     this.selected = date;
     store.go('calendar');
+  }
+
+  /** A closed iPhone turns to the month of `date`, where today is chosen if it's in it, else the first. */
+  turnTo(date: string) {
+    const today = todayISO();
+    this.cursor = date;
+    this.selected = date.slice(0, 7) === today.slice(0, 7) ? today : startOfMonth(date);
   }
 
   /** Moves the dragged item to `day` (and `time`, for timed events). */

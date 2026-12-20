@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MOD } from '../platform';
+  import { isPhone, MOD } from '../platform';
   /** Type something, pick what it is, press Enter. Used on Home and in the capture sheet. */
   import { onMount } from 'svelte';
   import Icon from '../components/Icon.svelte';
@@ -28,6 +28,8 @@
     { value: 'assignment', label: t('planner.capture.kind.assignment'), icon: 'assignment' },
     { value: 'event', label: t('planner.capture.kind.event'), icon: 'calendar' },
   ];
+  /** An iPhone shows the four as words alone, so they all fit. */
+  const options = isPhone ? kinds.map(({ value, label }) => ({ value, label })) : kinds;
   const placeholders: Record<CaptureKind, string> = {
     todo: t('planner.capture.placeholder.todo'),
     note: t('planner.capture.placeholder.note'),
@@ -73,7 +75,7 @@
 <div class="capture" class:inline>
   <div class="top">
     <Segmented
-      options={kinds}
+      {options}
       value={kind}
       onchange={(v) => {
         kind = v;
@@ -99,7 +101,7 @@
       <button class="btn small primary" onclick={save} disabled={!text.trim() || saving}>{t('common.actions.save')}</button>
     {/if}
   </div>
-  {#if inline}
+  {#if inline && !isPhone}
     <p class="hint">
       <Icon name="bolt" size={12} stroke={2} />
       <Rich key="planner.capture.hint" params={{ mod: MOD }} />
@@ -119,6 +121,18 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+  }
+  /* An iPhone (an opened Duo's pane is about 437px): the kinds fill the card's
+     width, each with the room its word needs, and the date and time go on a
+     line under them. A longer word than fits is shortened, never cut off. */
+  :global(html.phone) .top > :global(.segmented) {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  :global(html.phone) .top > :global(.segmented > button) {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px;
   }
   .when {
     display: flex;

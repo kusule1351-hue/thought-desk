@@ -28,6 +28,8 @@
     "@noDueDate": "shown where an assignment's due date would be, when it has none",
     "todayAt": "Today, {time}",
     "@todayAt": "when an assignment is due, if that's today; {time} is a time of day (3:05 PM)",
+    "tonightAt": "Tonight, {time}",
+    "@tonightAt": "on an iPhone, when an assignment is due, if that's this evening; {time} is a time of day after 6:00 PM (11:59 PM)",
     "tomorrowAt": "Tomorrow, {time}",
     "@tomorrowAt": "when an assignment is due, if that's tomorrow; {time} is a time of day (3:05 PM)",
     "yesterdayAt": "Yesterday, {time}",

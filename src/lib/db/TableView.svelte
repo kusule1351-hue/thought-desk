@@ -14,6 +14,7 @@
   import Popover from './Popover.svelte';
   import Value from './Value.svelte';
   import CellEditor, { type Move } from './CellEditor.svelte';
+  import PhoneRowSheet from './PhoneRowSheet.svelte';
   import PropertyMenu from './PropertyMenu.svelte';
   import { databases, type CellSet } from '../databases.svelte';
   import { colorVar } from '../colors';
@@ -25,9 +26,11 @@
   import { calcLabel, pinFirst, pinLast, type Group } from './query';
   import { CALC_LABELS, CALC_SHORT, EDITABLE, TYPES, TYPE_GROUPS, TYPE_GROUP_LABELS, calcsFor, checkboxText, typeInfo } from './schema';
   import { GUTTER, freezeEligibility, planFreeze } from './freeze';
+  import { dueNow } from './due';
   import { comboLabel } from '../shortcuts.svelte';
   import { t } from '../i18n';
   import { isPhone } from '../platform';
+  import { phone } from '../phone.svelte';
   import { fmt } from '../i18n/format';
   import Rich from '../i18n/Rich.svelte';
   import type { CalcFn, DbRow, DbView, Property, PropertyType } from '../types';
@@ -54,10 +57,26 @@
   };
 
   const c = $derived(view.config);
-  const columns = $derived(databases.props(dbId).filter((p) => p.type === 'title' || !(c.hidden ?? []).includes(p.id)));
+  // A closed iPhone reads the table rather than typing into it: the title leads
+  // and stays put while the rest scrolls, and a tap opens the row in a sheet.
+  const compact = $derived(phone.compact);
+  const gutter = $derived(compact ? 8 : GUTTER);
+  /** Its columns, narrow enough for three or four to show at once; a narrower one set on a computer stays. */
+  const PHONE_WIDTH: Partial<Record<PropertyType, number>> = {
+    title: 132, text: 160, number: 84, select: 108, status: 108, multiSelect: 140, date: 104, checkbox: 72, url: 140, email: 150, files: 140,
+    relation: 140, tags: 130, course: 100, id: 72,
+  };
+  /** Sums and counts under the columns are set on a computer; the row for them shows here only when there are some. */
+  const calcs = $derived(!compact || Object.values(view.config.calc ?? {}).some((fn) => fn !== 'none'));
+  const ordered = $derived.by(() => {
+    const all = databases.props(dbId);
+    return compact ? [...all.filter((p) => p.type === 'title'), ...all.filter((p) => p.type !== 'title')] : all;
+  });
+  const columns = $derived(ordered.filter((p) => p.type === 'title' || !(c.hidden ?? []).includes(p.id)));
   const widthOf = (p: Property) => c.widths?.[p.id] ?? WIDTH[p.type] ?? 180;
   let resizing = $state<{ id: string; w: number } | null>(null);
-  const width = (p: Property) => (resizing?.id === p.id ? resizing.w : widthOf(p));
+  const width = (p: Property) =>
+    resizing?.id === p.id ? resizing.w : compact ? Math.min(c.widths?.[p.id] ?? Infinity, PHONE_WIDTH[p.type] ?? 130) : widthOf(p);
 
   // ------------------------------------------------------- frozen columns
   // The view stores the property its pins end at. The frozen prefix is every
@@ -68,15 +87,16 @@
 
   const pinned = $derived.by(() =>
     planFreeze({
-      propIds: databases.props(dbId).map((p) => p.id),
+      propIds: ordered.map((p) => p.id),
       columns: columns.map((p) => ({ id: p.id, width: width(p) })),
-      freezeThrough: c.freezeThrough,
+      freezeThrough: compact ? ordered[0]?.id : c.freezeThrough,
       viewport: viewportW,
+      gutter,
     }),
   );
   const pinnedLeft = $derived.by(() => {
     const left = new Map<string, number>();
-    let x = GUTTER;
+    let x = gutter;
     for (const id of pinned.pinned) {
       left.set(id, x);
       const p = columns.find((col) => col.id === id);
@@ -130,8 +150,8 @@
     void tick().then(measure);
   });
 
-  const template = $derived(`40px ${columns.map((p) => `${width(p)}px`).join(' ')} 44px`);
-  const total = $derived(40 + columns.reduce((n, p) => n + width(p), 0) + 44);
+  const template = $derived(`${gutter}px ${columns.map((p) => `${width(p)}px`).join(' ')} 44px`);
+  const total = $derived(gutter + columns.reduce((n, p) => n + width(p), 0) + 44);
   const manual = $derived(!(c.sorts ?? []).length);
 
   // ------------------------------------------------------- rows on screen
@@ -361,8 +381,16 @@
   // Dragging across cells selects a block.
   let dragging = false;
 
+  /** The row open in the iPhone's sheet; `fresh` when it was just added. */
+  let sheet = $state<{ id: string; fresh?: boolean } | null>(null);
+
+  function onRowTap(e: MouseEvent, row: DbRow) {
+    if (!compact || (e.target as Element).closest('button, a, input, .v-check')) return;
+    sheet = { id: row.id };
+  }
+
   function onCellDown(e: MouseEvent, r: number, col: number) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || compact) return;
     const target = e.target as Element;
     if (target.closest('button, a, input')) return;
     // A finger drag has to scroll the table. preventDefault on the press
@@ -738,6 +766,10 @@
       if (bottom) freshLast = [...freshLast, made.id];
       else fresh = [made.id, ...fresh];
     }
+    if (compact) {
+      sheet = { id: made.id, fresh: true };
+      return;
+    }
     await tick();
     const r = flat.findIndex((x) => x.id === made.id);
     if (r >= 0) {
@@ -769,6 +801,7 @@
 
 {#snippet rowEl(row: DbRow)}
   {@const r = indexOf.get(row.id) ?? -1}
+  <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div
     class="tr"
     class:picked={picked.has(row.id)}
@@ -778,6 +811,7 @@
     style:grid-template-columns={template}
     role="row"
     tabindex="-1"
+    onclick={(e) => onRowTap(e, row)}
     ondragover={(e) => onRowOver(e, row)}
     ondrop={onRowDrop}
   >
@@ -812,6 +846,7 @@
         class:right={p.type === 'number' || (p.type === 'formula' && databases.kind(dbId, p) === 'number') || (p.type === 'rollup' && databases.kind(dbId, p) === 'number')}
         class:center={p.type === 'checkbox'}
         class:computed={!EDITABLE.has(p.type)}
+        class:due={compact && dueNow(dbId, row, p)}
         style:left={pinnedSet.has(p.id) ? `${pinnedLeft.get(p.id) ?? 0}px` : null}
         data-r={r}
         data-c={col}
@@ -819,7 +854,7 @@
         tabindex="-1"
         onmousedown={(e) => onCellDown(e, r, col)}
         onmouseenter={() => onCellEnter(r, col)}
-        ondblclick={() => startEdit({ r, c: col })}
+        ondblclick={() => !compact && startEdit({ r, c: col })}
       >
         {#if tree && p.type === 'title'}
           {@const kids = tree.kids.get(row.id) ?? 0}
@@ -899,7 +934,7 @@
           data-prop={p.id}
           role="columnheader"
           tabindex="-1"
-          draggable="true"
+          draggable={!compact}
           ondragstart={(e) => {
             dragCol = p.id;
             e.dataTransfer?.setData('text/plain', p.name);
@@ -913,12 +948,12 @@
           onclick={(e) => (menuFor = { prop: p, anchor: e.currentTarget as Element })}
           data-tip={p.config.description || undefined}
         >
-          <Icon name={typeInfo(p.type).icon} size={14} />
+          {#if !compact}<Icon name={typeInfo(p.type).icon} size={14} />{/if}
           <span class="name">{p.name}</span>
           {#if (c.sorts ?? []).some((s) => s.prop === p.id)}
             <Icon name={(c.sorts ?? []).find((s) => s.prop === p.id)?.dir === 'desc' ? 'arrow-down' : 'arrow-up'} size={12} />
           {/if}
-          {#if lastPinned === p.id}
+          {#if lastPinned === p.id && !compact}
             <span class="pin-mark" data-tip={pinned.overflow ? t('dbTable.freeze.frozenOverflow') : t('dbTable.freeze.frozen')} aria-label={t('dbTable.freeze.frozen')}><Icon name="pin" size={11} /></span>
           {/if}
           <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -957,7 +992,7 @@
         {@const shownIds = new Set(visible.map((r) => r.id))}
         {#each shownGroups as g (g.key)}
           {#if !g.rows.length || g.rows.some((r) => shownIds.has(r.id)) || collapsed.has(g.key)}
-            <div class="group-row" style:left={pinned.pinned.length ? `${pinned.width}px` : null}>
+            <div class="group-row" style:left={pinned.pinned.length && !compact ? `${pinned.width}px` : null}>
               <button class="chev" class:closed={collapsed.has(g.key)} onclick={() => toggleGroup(g.key)} aria-label={collapsed.has(g.key) ? t('dbTable.group.show') : t('dbTable.group.hide')}><Icon name="chevron-down" size={13} stroke={2.2} /></button>
               {#if g.key && g.color}<span class="pill" class:status={databases.prop(dbId, c.group)?.type === 'status'} style:--pill={g.color}><span>{g.label}</span></span>{:else}<span class="g-label">{g.label}</span>{/if}
               <span class="g-count">{fmt.number(g.total ?? g.rows.length)}</span>
@@ -977,14 +1012,17 @@
         <div class="empty-row">
           {#if databases.rowsOf(dbId).length}
             {t('dbTable.empty.noMatches')}
+          {:else if compact}
+            {t('dbTable.empty.noRowsYet')}
           {:else}
             <Rich key="dbTable.empty.noRows" />
           {/if}
         </div>
       {/if}
 
-      <button class="add-row" onclick={() => newRow(undefined, undefined, true)}><Icon name="plus" size={14} /> {t('common.actions.new')}</button>
+      <button class="add-row" onclick={() => newRow(undefined, undefined, true)}><Icon name="plus" size={14} /> {compact ? t('dbTable.newRow') : t('common.actions.new')}</button>
 
+      {#if calcs}
       <div class="calc" style:grid-template-columns={template}>
         <div class="calc-gutter" class:pinned={pinned.pinned.length > 0} style:left="0px"></div>
         {#each columns as p (p.id)}
@@ -1010,6 +1048,7 @@
           </button>
         {/each}
       </div>
+      {/if}
     </div>
   </div>
 </div>
@@ -1017,6 +1056,12 @@
 {#if editing}
   {#key editing}
     <CellEditor {dbId} row={editing.row} prop={editing.prop} anchor={editing.el} initial={editing.initial} onclose={endEdit} />
+  {/key}
+{/if}
+
+{#if sheet}
+  {#key sheet.id}
+    <PhoneRowSheet rowId={sheet.id} fresh={sheet.fresh} onclose={() => (sheet = null)} />
   {/key}
 {/if}
 
@@ -1565,5 +1610,80 @@
     flex: 1;
     font-size: var(--fs-ui);
     font-weight: var(--fw-600);
+  }
+
+  /* A closed iPhone: quiet gray names over white rows, a hairline between rows
+     and one at the title's edge (ending with the last row), and nothing else
+     drawn: no lines between columns. */
+  :global(html.phone-compact) .head-wrap {
+    box-shadow:
+      inset 0 1px 0 var(--row-line),
+      inset 0 -1px 0 var(--row-line);
+  }
+  :global(html.phone-compact) .th {
+    height: 34px;
+    font-size: 12px;
+    color: var(--text-3);
+  }
+  :global(html.phone-compact) .th.pinned.frozen-end {
+    box-shadow:
+      inset -1px 0 0 var(--row-line),
+      inset 0 1px 0 var(--row-line),
+      inset 0 -1px 0 var(--row-line);
+  }
+  :global(html.phone-compact) .tr {
+    min-width: 100%;
+    box-shadow: inset 0 -1px 0 var(--row-line);
+  }
+  :global(html.phone-compact) .td {
+    padding: 4px 8px;
+    box-shadow: none;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  :global(html.phone-compact) .td.due {
+    color: var(--due);
+  }
+  :global(html.phone-compact) .td :global(.v-title) {
+    font-size: 14px;
+    color: var(--text);
+  }
+  :global(html.phone-compact) .td.pinned,
+  :global(html.phone-compact) .calc-cell.pinned,
+  :global(html.phone-compact) .calc-gutter.pinned,
+  :global(html.phone-compact) .gutter.pinned {
+    background: var(--panel);
+  }
+  :global(html.phone-compact) .head .gutter.pinned {
+    background: var(--bg);
+    box-shadow:
+      inset 0 1px 0 var(--row-line),
+      inset 0 -1px 0 var(--row-line);
+  }
+  :global(html.phone-compact) .tr .gutter.pinned {
+    box-shadow: inset 0 -1px 0 var(--row-line);
+  }
+  :global(html.phone-compact) .td.pinned.frozen-end {
+    box-shadow:
+      inset -1px 0 0 var(--row-line),
+      inset 0 -1px 0 var(--row-line);
+  }
+  :global(html.phone-compact) .calc-cell.pinned.frozen-end {
+    box-shadow: none;
+  }
+  :global(html.phone-compact) .tr:active,
+  :global(html.phone-compact) .tr:active .td.pinned,
+  :global(html.phone-compact) .tr:active .gutter.pinned {
+    background: color-mix(in srgb, var(--text) 5%, var(--panel));
+  }
+  :global(html.phone-compact) .add-row {
+    min-width: 100%;
+    box-shadow: none;
+  }
+  :global(html.phone-compact) .calc {
+    box-shadow: inset 0 1px 0 var(--row-line);
+  }
+  :global(html.phone-compact) .empty-row {
+    box-shadow: none;
   }
 </style>

@@ -30,7 +30,12 @@
   import MobileChrome from './lib/components/MobileChrome.svelte';
   import MobileHome from './lib/components/MobileHome.svelte';
   import MobileKeyboard from './lib/components/MobileKeyboard.svelte';
-  import { isPhone, phoneWide } from './lib/platform';
+  import PhoneCalendar from './lib/components/PhoneCalendar.svelte';
+  import PhoneSearch from './lib/components/PhoneSearch.svelte';
+  import PhoneStudy from './lib/components/PhoneStudy.svelte';
+  import PhoneTabBar from './lib/components/PhoneTabBar.svelte';
+  import { phone } from './lib/phone.svelte';
+  import { isPhone } from './lib/platform';
   import TabStrip, { type StripTab } from './lib/components/TabStrip.svelte';
   import PaneNav from './lib/components/PaneNav.svelte';
   import PageView from './lib/components/PageView.svelte';
@@ -91,7 +96,12 @@
   let winWidth = $state(window.innerWidth);
   $effect(() => {
     document.documentElement.classList.toggle('phone', isPhone);
-    document.documentElement.classList.toggle('phone-wide', phoneWide(winWidth));
+    document.documentElement.classList.toggle('phone-wide', phone.wide);
+    document.documentElement.classList.toggle('phone-compact', phone.compact);
+  });
+  // An iPhone Duo unfolds with its sidebar open; it can be hidden again from there.
+  $effect(() => {
+    if (phone.wide) prefs.sidebarOpen = true;
   });
   // While its own page is showing there is one conversation on screen, so the panel stays away (the setting is left as it is).
   const assistantShown = $derived(assistantAvailable() && prefs.assistantShown && prefs.assistantOpen && store.view !== 'assistant');
@@ -220,6 +230,8 @@
     void store.courseId;
     void store.tag;
     void store.studyTab;
+    void phone.tab;
+    void phone.notesSegment;
     if (scroller) scroller.scrollTop = 0;
     scrolled = false;
   });
@@ -229,7 +241,9 @@
   let resizing = $state(false);
   /** The side being worked in, marked so it's clear where typing goes. */
   let activePane = $state<'main' | 'side'>('main');
-  const showSplit = $derived(split.open && panesWidth >= 720);
+  /** The least width for two pages: an opened iPhone Duo (about 669pt) has room for them once its sidebar is hidden. */
+  const splitMin = $derived(phone.wide ? 600 : 720);
+  const showSplit = $derived(split.open && !phone.compact && panesWidth >= splitMin);
   // While a page is dragged over the page area, the layout shows what a drop
   // would do: the page slides aside to open a slot on the right.
   const previewing = $derived(!showSplit && !!split.preview);
@@ -506,16 +520,17 @@
 
 <svelte:window bind:innerWidth={winWidth} onkeydown={onKeydown} onmouseup={onMouseUp} oncontextmenu={onContextMenu} ondragover={onDragOver} ondrop={onDrop} />
 
-<div class="app" class:phone={isPhone} class:page={isPhone && store.view === 'page' && !phoneWide(winWidth)}>
-  {#if !isPhone && prefs.sidebarOpen}
+<div class="app" class:phone={isPhone} class:compact={phone.compact} class:tabbed={phone.compact && !phone.detail}>
+  {#if !phone.compact && prefs.sidebarOpen}
     <div class="sidebar-slot" in:sidebarSlide={{ duration: 280 }} out:sidebarSlide={{ duration: 220 }}>
       <Sidebar />
     </div>
   {/if}
-  {#if isPhone}
-    <MobileChrome wide={phoneWide(winWidth)} />
-    <MobileKeyboard />
+  {#if phone.compact}
+    <MobileChrome {words} />
+    {#if !phone.detail}<PhoneTabBar />{/if}
   {/if}
+  {#if isPhone}<MobileKeyboard />{/if}
   <main class="main">
     <!-- The panes, each a column of its own: its tabs at the very top (in the
          title bar's row, so each page has its tabs right above it), then its
@@ -527,7 +542,7 @@
     <!-- Clicking or focusing a side marks it as the one in use (not an action). -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="main-pane" class:active={showSplit && activePane === 'main'} class:targeted={split.preview === 'main'} onfocusin={() => (activePane = 'main')} onpointerdown={() => (activePane = 'main')}>
-    {#if !isPhone}
+    {#if !phone.compact}
     <TabStrip
       pane="main"
       tabs={mainTabs}
@@ -554,8 +569,8 @@
     {/if}
     <div class="scroller" class:fill={store.view === 'assistant' || store.view === 'plan' || (store.view === 'page' && currentKind === 'canvas')} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
       {#if store.view === 'home'}
-        {#if isPhone}
-          <MobileHome />
+        {#if phone.compact}
+          {#if phone.tab === 'search'}<PhoneSearch />{:else}<MobileHome />{/if}
         {:else if planner.loaded && library.loaded}<HomeView />{/if}
       {:else if store.view === 'tag' && store.tag}
         {#key store.tag}<TagView name={store.tag} />{/key}
@@ -564,11 +579,11 @@
           {#key store.courseId}<CourseView id={store.courseId} />{/key}
         {/if}
       {:else if store.view === 'study'}
-        {#if planner.loaded}<StudyHub tab={store.studyTab} />{/if}
+        {#if planner.loaded}{#if phone.compact}<PhoneStudy />{:else}<StudyHub tab={store.studyTab} />{/if}{/if}
       {:else if store.view === 'plan'}
         {#if planner.loaded}<PlanView />{/if}
       {:else if store.view === 'calendar'}
-        {#if planner.loaded}<CalendarView />{/if}
+        {#if planner.loaded}{#if phone.compact}<PhoneCalendar />{:else}<CalendarView />{/if}{/if}
       {:else if store.view === 'files'}
         {#if library.loaded}<FilesView />{/if}
       {:else if store.view === 'friends'}
@@ -623,7 +638,7 @@
         <SplitPane current={activePane === 'side'} {reserve} />
       </div>
     {/if}
-    <SplitDrop tiled={showSplit} narrow={panesWidth < 720} />
+    <SplitDrop tiled={showSplit} narrow={panesWidth < splitMin} />
     </div>
     {#if assistantShown}
       <div class="assistant-slot" class:overlay={assistantOverlay} style:width="{prefs.assistantWidth}px" use:trackAssistantWidth in:sidebarSlide={{ duration: 280 }} out:sidebarSlide={{ duration: 220 }}>
@@ -705,43 +720,36 @@
     height: 100vh;
     overflow: hidden;
   }
+  /* An iPhone, inside its safe areas. Opened (a Duo), it's the desktop's own layout. */
   .app.phone {
-    flex-direction: column;
     height: 100dvh;
-    padding-right: env(safe-area-inset-right);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  .app.phone.page {
-    padding-bottom: env(safe-area-inset-bottom);
+  /* Closed, one screen at a time under its top bar (MobileChrome, which keeps
+     clear of the status bar itself), down to the screen's foot. */
+  .app.compact {
+    flex-direction: column;
+    padding-top: 0;
+    padding-bottom: 0;
   }
-  .app.phone:not(.page) .scroller {
-    padding-bottom: 148px;
+  .app.compact .main {
+    min-height: 0;
   }
-  .app.phone :global(.work::before) {
+  .app.compact .work::before {
     display: none;
   }
-  :global(html.phone-wide) .app.phone {
-    display: grid;
-    grid-template-columns: 280px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    /* The bars stay fixed over the page, so the grid stops above them. */
-    padding-bottom: calc(148px + env(safe-area-inset-bottom));
+  .app.compact .scroller {
+    padding-bottom: calc(env(safe-area-inset-bottom) + var(--keyboard-h, 0px));
+    /* (A phone's scrollbar lies over the page, so it needs no room kept.) */
+    scrollbar-gutter: auto;
   }
-  :global(html.phone-wide) .app.phone :global(.phone-top) {
-    grid-column: 1 / -1;
-    grid-row: 1;
+  /* Sheets opened from inside a screen (a new assignment, a table's row) lie over the dock. */
+  .app.compact .main-pane {
+    isolation: auto;
   }
-  :global(html.phone-wide) .app.phone :global(.phone-side) {
-    grid-column: 1;
-    grid-row: 2;
-  }
-  :global(html.phone-wide) .app.phone .main {
-    grid-column: 2;
-    grid-row: 2;
-    margin-bottom: 0;
-    min-height: 0;
-    overflow: hidden;
+  /* Over a tab, the last row scrolls clear of the floating dock, or of the keyboard over it. */
+  .app.tabbed .scroller {
+    padding-bottom: max(var(--ios-glass-scroll-pad), calc(var(--keyboard-h, 0px) + 16px));
   }
   /* A page or view arriving: it fades in and settles, rising for a new
      place, or drifting in from the side it came from on Back and Forward.

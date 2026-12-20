@@ -8,6 +8,8 @@
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import NavRow from './NavRow.svelte';
+  import PhoneTools from './PhoneTools.svelte';
+  import { phone } from '../phone.svelte';
   import SyncStatus from '../ui/SyncStatus.svelte';
   import { store } from '../store.svelte';
   import { ui } from '../ui.svelte';
@@ -111,6 +113,7 @@
         <Icon name="more" />
       </button>
     {/if}
+    {#if phone.wide}<PhoneTools />{/if}
   {/snippet}
 </NavRow>
 

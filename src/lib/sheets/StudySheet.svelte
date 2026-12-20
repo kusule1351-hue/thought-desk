@@ -8,6 +8,8 @@
   import { clock } from '../clock.svelte';
   import { t } from '../i18n';
   import { fmt } from '../i18n/format';
+  import { phone } from '../phone.svelte';
+  import { planner } from '../planner.svelte';
   import { prefs } from '../prefs.svelte';
   import { GRADES, gapLabel, schedule, type Grade } from '../srs';
   import { store } from '../store.svelte';
@@ -161,6 +163,34 @@
         ? t('library.study.newAnswerFirst')
         : t('library.study.new'),
   );
+
+  // ----------------------------------------------------- a closed iPhone
+
+  /** The card on screen, counted from 1. */
+  const place = $derived(Math.min(total, learned + 1));
+  /** The course the deck's page is in, for its colour and name over the question. */
+  const course = $derived(source && planner.courses.find((c) => c.pageId && (c.pageId === source.id || store.isInside(source.id, c.pageId))));
+  const deckName = $derived([course?.name, source && source.id !== course?.pageId ? source.title || t('common.untitled') : ''].filter(Boolean).join(' · '));
+
+  function openSource() {
+    const id = source?.id;
+    close();
+    if (id) store.open(id);
+  }
+  /** What the desktop's header and foot hold, behind the bar's … button. */
+  function more(e: MouseEvent) {
+    ui.openMenuAt(
+      e.currentTarget as Element,
+      [
+        { label: t('library.study.shuffle'), checked: prefs.studyShuffle, action: toggleShuffle },
+        { label: t('library.study.answerFirst'), checked: prefs.studyReverse, action: toggleReverse },
+        { separator: true },
+        { label: t('library.study.undo'), icon: 'undo', disabled: !history.length, action: () => void undo() },
+        ...(source ? [{ label: t('library.flashcards.openPage'), icon: 'page', action: openSource }] : []),
+      ],
+      { alignRight: true },
+    );
+  }
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -169,7 +199,74 @@
   {#if nodes.length}<RichText {nodes} />{:else}<span class="missing">{empty}</span>{/if}
 {/snippet}
 
-<Modal onclose={close} width={600} label={t('library.study.label', { title })}>
+{#snippet finished()}
+  <div class="done">
+    <span class="done-icon"><Icon name="check-circle" size={28} /></span>
+    <h3>{t('library.study.complete')}</h3>
+    <p class="summary">
+      {t('library.study.summary', { count: total, percent: remembered, duration })}
+    </p>
+    <div class="breakdown" aria-label={t('library.study.breakdown')}>
+      {#each breakdown as g (g.grade)}
+        <div class="tally g{g.grade}">
+          <strong>{fmt.number(g.n)}</strong>
+          <span>{g.label}</span>
+        </div>
+      {/each}
+    </div>
+    <p class="next">{nextLine}</p>
+  </div>
+{/snippet}
+
+<Modal onclose={close} width={600} label={t('library.study.label', { title })} phone="full">
+{#if phone.compact}
+  <header class="p-bar">
+    <button class="p-back" type="button" onclick={close} aria-label={t('shell.titleBar.back')}>
+      <Icon name="chevron-left" size={22} stroke={2.2} />
+      <span>{t('shell.phone.study')}</span>
+    </button>
+    <strong>{card ? t('shell.phone.cardPlace', { number: place, total }) : title}</strong>
+    <button class="p-more" type="button" onclick={more} aria-label={t('common.actions.more')}><Icon name="more" size={20} stroke={2} /></button>
+  </header>
+  <div class="p-line" role="progressbar" aria-label={t('library.study.label', { title })} aria-valuemin={0} aria-valuemax={total} aria-valuenow={learned}>
+    <span style:width="{card ? (place / total) * 100 : 100}%"></span>
+  </div>
+  {#if card}
+    {#key `${keyOf(card)}:${step}`}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <div class="p-card" onclick={() => (flipped = true)}>
+        <div class="p-eyebrow">
+          {#if course}<span class="dot" style:--dot={planner.courseColor(course.id)}></span>{/if}
+          <span class="p-deck">{deckName}</span>
+          <span class="p-side">{prefs.studyReverse ? t('shell.phone.answer') : t('shell.phone.question')}</span>
+        </div>
+        <div class="p-question">{@render side(question, t('library.study.nothingWritten'))}</div>
+        {#if flipped}
+          <div class="p-answer">
+            <h3>{prefs.studyReverse ? t('shell.phone.question') : t('shell.phone.answer')}</h3>
+            <div class="p-text">{@render side(answerSide, t('library.study.noAnswer'))}</div>
+          </div>
+        {/if}
+      </div>
+    {/key}
+  {:else}
+    <div class="p-done">{@render finished()}</div>
+  {/if}
+  <footer class="p-dock" class:four={card && flipped}>
+    {#if card && flipped}
+      {#each GRADES as g, i (g.grade)}
+        <button type="button" class="p-grade g{g.grade}" onclick={() => answer(g.grade)} disabled={busy}>
+          <span>{g.label}</span>
+          <small>{gapLabel(gaps[i])}</small>
+        </button>
+      {/each}
+    {:else if card}
+      <button type="button" class="p-grade g3" onclick={() => (flipped = true)}><span>{t('library.study.showAnswer')}</span></button>
+    {:else}
+      <button type="button" class="p-grade g3" onclick={close}><span>{t('library.study.done')}</span></button>
+    {/if}
+  </footer>
+{:else}
   <header class="modal-head">
     <h2>{title}</h2>
     <div class="options">
@@ -218,22 +315,7 @@
         </div>
       {/key}
     {:else}
-      <div class="done">
-        <span class="done-icon"><Icon name="check-circle" size={28} /></span>
-        <h3>{t('library.study.complete')}</h3>
-        <p class="summary">
-          {t('library.study.summary', { count: total, percent: remembered, duration })}
-        </p>
-        <div class="breakdown" aria-label={t('library.study.breakdown')}>
-          {#each breakdown as g (g.grade)}
-            <div class="tally g{g.grade}">
-              <strong>{fmt.number(g.n)}</strong>
-              <span>{g.label}</span>
-            </div>
-          {/each}
-        </div>
-        <p class="next">{nextLine}</p>
-      </div>
+      {@render finished()}
     {/if}
   </div>
 
@@ -262,6 +344,7 @@
       </div>
     {/if}
   </footer>
+{/if}
 </Modal>
 
 <style>
@@ -533,5 +616,194 @@
     font-size: var(--fs-footnote);
     line-height: 18px;
     color: var(--text-3);
+  }
+
+  /* A closed iPhone: a bar with the count and a line of progress along its
+     foot, one card that fills the screen and shows its answer under the
+     question, and the answers to give in a dock of four. */
+  .p-bar {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    height: 44px;
+    padding: 0 5px 0 4px;
+    background: var(--panel);
+  }
+  .p-back {
+    justify-self: start;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    height: 44px;
+    padding-right: 8px;
+    font-size: 16px;
+  }
+  .p-bar strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-more {
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .p-back:active,
+  .p-more:active {
+    opacity: 0.5;
+  }
+  .p-line {
+    flex: none;
+    height: 2px;
+    background: var(--row-line);
+  }
+  .p-line span {
+    display: block;
+    height: 100%;
+    background: var(--text);
+    transition: width var(--dur-slow) var(--ease);
+  }
+  .p-card,
+  .p-done {
+    flex: 1;
+    min-height: 0;
+    margin: 16px 16px 0;
+    overflow-y: auto;
+  }
+  .p-card {
+    padding: 22px;
+    border: 1px solid var(--panel-line);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: var(--panel-shadow);
+    animation: rise var(--dur) var(--ease);
+  }
+  .p-done {
+    display: grid;
+    align-content: center;
+  }
+  .p-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--text-3);
+  }
+  .p-eyebrow .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .p-deck,
+  .p-answer h3 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .p-deck {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .p-side {
+    flex: none;
+  }
+  /* Text keeps its spacing and line breaks, as written. */
+  .p-question,
+  .p-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .p-question {
+    margin-top: 16px;
+    font-size: 19.5px;
+    line-height: 26px;
+    font-weight: 700;
+    letter-spacing: -0.014em;
+  }
+  .p-answer {
+    margin-top: 19px;
+    padding-top: 18px;
+    border-top: 1px solid var(--row-line);
+    font-size: 16px;
+    line-height: 24px;
+    animation: rise var(--dur) var(--ease);
+  }
+  .p-answer h3 {
+    margin: 0 0 14px;
+    line-height: 16px;
+    color: var(--text-3);
+  }
+  .p-dock {
+    flex: none;
+    display: grid;
+    gap: 7px;
+    padding: 14px 16px 12px;
+  }
+  .p-dock.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .p-grade {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    border: 1px solid var(--panel-line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: var(--panel-shadow);
+    font-size: 14.5px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+  .p-grade small {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 400;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .p-grade.g1 span {
+    color: var(--due);
+  }
+  .p-grade.g3 {
+    border-color: transparent;
+    background: var(--text);
+    color: var(--bg);
+  }
+  .p-grade.g3 small {
+    color: inherit;
+    opacity: 0.7;
+  }
+  .p-grade:active {
+    opacity: 0.6;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .p-card,
+    .p-answer {
+      animation: none;
+    }
+  }
+  /* The end of a session is a sentence there, not a score. */
+  :global(html.phone-compact) .done-icon {
+    background: var(--fill-2);
+    color: var(--text);
+  }
+  :global(html.phone-compact) .breakdown {
+    display: none;
+  }
+  :global(html.phone-compact) .next {
+    margin-top: 12px;
   }
 </style>

@@ -14,6 +14,8 @@
    */
   import { onMount, tick, type Snippet } from 'svelte';
   import { fadeOut, pop } from '../motion';
+  import { phone } from '../phone.svelte';
+  import { isPhone } from '../platform';
   import { ui } from '../ui.svelte';
   import { closesOnPress, triggerOf } from '../trigger';
 
@@ -52,7 +54,8 @@
     // Its laid-out size: the bounding box is still scaled down while it pops in.
     const r = { width: el.offsetWidth, height: el.offsetHeight };
     const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    // The iPhone's keyboard covers the foot of the screen (always 0 elsewhere).
+    const vh = window.innerHeight - phone.keyboard;
     let left: number;
     let top: number;
     let origin: string;
@@ -76,6 +79,13 @@
     left = Math.max(8, Math.min(left, vw - r.width - 8));
     pos = { left, top: Math.max(8, top), origin };
   }
+
+  // The iPhone's keyboard coming up moves a sheet, and with it the anchor.
+  $effect(() => {
+    if (!isPhone) return;
+    void phone.keyboard;
+    place();
+  });
 
   onMount(() => {
     stack.push(me);

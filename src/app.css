@@ -212,27 +212,161 @@
 html.phone {
   --page-pad: 16px;
   --titlebar-h: 0px;
+  /* Inset-grouped cards: the elevated surface on the page's own colour
+     (#ffffff on #f5f5f7 in light, #2c2c2e on #1c1c1e in dark), a hairline
+     round them, a breath of shadow under them, and the line between rows. */
+  --panel: var(--bg-elevated);
+  --panel-line: rgba(0, 0, 0, 0.05);
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  --row-line: #e5e5ea;
+  /* A segmented control's track and its chosen segment. */
+  --seg-track: #e5e5ea;
+  --seg-on: #ffffff;
+  /* A board's columns, the small gray tags in a table or on a card, and the
+     line icons in a list. */
+  --well: #e9e9ee;
+  --tag: rgba(0, 0, 0, 0.055);
+  --glyph: #6e6e73;
+  /* Overdue, or due tonight: quieter than the app's own danger red. */
+  --due: #d93025;
+  /* The dock at the foot (PhoneTabBar.svelte), the tab bar and the + beside
+     it: how tall it is and how far up it floats, then its glass: its fill, the
+     light caught along its top and foot, its hairline, its shadow, and the
+     chosen tab. */
+  --ios-glass-tabbar-h: 56px;
+  --ios-glass-tabbar-bottom: max(12px, env(safe-area-inset-bottom));
+  --ios-glass-scroll-pad: calc(var(--ios-glass-tabbar-h) + var(--ios-glass-tabbar-bottom) + 16px);
+  --ios-glass-fill: rgba(255, 255, 255, 0.62);
+  --ios-glass-rim-top: inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+  --ios-glass-rim-bottom: inset 0 -0.5px 0 rgba(255, 255, 255, 0.35);
+  --ios-glass-border: 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --ios-glass-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --ios-glass-active-fill: rgba(0, 0, 0, 0.065);
+  --ios-glass-active-rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 0.5px rgba(255, 255, 255, 0.35);
 }
-html.phone .view {
+html.phone[data-theme='dark'] {
+  --panel-line: rgba(255, 255, 255, 0.07);
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  --row-line: #3a3a3c;
+  --seg-track: #2c2c2e;
+  --seg-on: #3a3a3c;
+  --well: #252527;
+  --tag: rgba(255, 255, 255, 0.07);
+  --glyph: #98989d;
+  /* The light theme's red would fall under 4.5:1 on a dark card. */
+  --due: #ff6259;
+  --ios-glass-fill: rgba(44, 44, 46, 0.58);
+  --ios-glass-rim-top: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  --ios-glass-rim-bottom: inset 0 -0.5px 0 rgba(255, 255, 255, 0.06);
+  --ios-glass-border: 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --ios-glass-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --ios-glass-active-fill: rgba(255, 255, 255, 0.12);
+  --ios-glass-active-rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+}
+/* A closed phone's corners: plain arcs on the scale an iPhone draws (its
+   engine has no squircles), so a preview in another engine matches it. */
+html.phone-compact {
+  --corner: round;
+  --r-2xs: 4px;
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 20px;
+}
+html.phone-compact .view {
   padding: 8px var(--page-pad) 24px;
+}
+/* Scrollbars take no room beside a closed phone's page, as on an iPhone. */
+html.phone-compact ::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+/* A note is white paper under its bar, not a card on the page. */
+html.phone-compact .scroller:has(> .page) {
+  background: var(--bg-elevated);
 }
 html.phone .block-handle {
   display: none;
 }
-html.phone .main {
-  min-height: 0;
-  margin-bottom: 148px;
+/* The margins follow the pane (above) on a closed phone too, but closer. */
+html.phone-compact [style*='--pane-w'] {
+  --page-pad: 16px;
 }
-html.phone .app.page .main {
-  margin-bottom: 0;
+/* An opened iPhone Duo is the desktop's layout, tabs and nav row included,
+   with its buttons grown for a finger. */
+html.phone-wide {
+  --titlebar-h: 48px;
 }
-/* Open Duo: the bars sit over a side-by-side layout, and the window padding
-   already keeps the page above them. */
-html.phone-wide .main {
-  margin-bottom: 0;
+html.phone-wide .pane-nav {
+  height: 48px;
 }
-html.phone .page .head,
-html.phone .dbv .head {
+html.phone-wide .pane-nav .icon-btn,
+html.phone-wide .sidebar .head .icon-btn,
+html.phone-wide .strip .icon-btn {
+  width: 40px;
+  height: 40px;
+}
+html.phone-wide .sidebar .collapse {
+  opacity: 1;
+}
+html.phone-wide .sidebar .search,
+html.phone-wide .sidebar .nav-row,
+html.phone-wide .sidebar .row-btn {
+  height: 44px;
+}
+html.phone-wide .sidebar .resizer {
+  display: none;
+}
+/* Nothing hovers: a folder's arrow always shows, with a full-size target, and so does each row's menu. */
+html.phone-wide .sidebar .row {
+  height: 44px;
+}
+html.phone-wide .sidebar .row .chev {
+  opacity: 1;
+}
+html.phone-wide .sidebar .row .glyph.has-kids {
+  opacity: 0;
+}
+html.phone-wide .sidebar .row .chev::after,
+html.phone-wide .strip .tab-close::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+html.phone-wide .strip .tab-close {
+  position: relative;
+}
+html.phone-wide .sidebar .row .actions {
+  opacity: 1;
+}
+html.phone-wide .sidebar .row .act {
+  width: 40px;
+  height: 40px;
+}
+html.phone-wide .sidebar .row .act + .act {
+  display: none;
+}
+html.phone-wide .scroller .btn,
+html.phone-wide .scroller .icon-btn {
+  min-height: 40px;
+}
+html.phone-wide .scroller .icon-btn {
+  min-width: 40px;
+}
+html.phone-wide .dbv .table .th,
+html.phone-wide .dbv .table .td {
+  min-height: 44px;
+}
+html.phone-wide .dbv .table .add-row {
+  height: 44px;
+}
+html.phone-wide .dbv .table .row-tools .open {
+  height: 36px;
+  opacity: 1;
+}
+html.phone-compact .page > .head {
   padding-top: 12px;
 }
 html.phone .page .title,
@@ -243,23 +377,26 @@ html.phone .dbv .desc {
 }
 html.phone .page .head-tools,
 html.phone .dbv .head-tools {
-  position: static;
   opacity: 1;
+}
+html.phone-compact .page .head-tools {
+  position: static;
   margin: 0 0 8px;
 }
-html.phone .dbv .bar {
+/* A database inside a note keeps the desktop's bar, wrapped. */
+html.phone-compact .dbv .bar {
   flex-wrap: wrap;
   gap: 4px 8px;
   padding-bottom: 4px;
 }
-html.phone .dbv .tabs {
+html.phone-compact .dbv .tabs {
   flex: 1 1 100%;
 }
 html.phone .dbv,
 html.phone .dbv .table {
   max-width: 100%;
 }
-html.phone .dbv .body {
+html.phone .dbv .table .body {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -267,62 +404,245 @@ html.phone .dbv .body {
 html.phone .dbv .desc:empty::before {
   opacity: 1;
 }
-html.phone .hub-bar {
-  padding-top: 8px;
+/* A closed phone's table: taller rows to tap, and none of the mouse's handles. */
+html.phone-compact .embedded .table {
+  margin-left: -16px;
+  max-width: calc(100% + 16px);
 }
-html.phone .quick {
-  flex-wrap: wrap;
-  height: auto;
-  min-height: 48px;
-  padding: 8px 10px 8px 14px;
-  row-gap: 8px;
+html.phone-compact .dbv .table .gutter > *,
+html.phone-compact .dbv .table .row-tools,
+html.phone-compact .dbv .table .resize {
+  display: none;
 }
-html.phone .quick-title {
-  flex-grow: 1;
-  flex-shrink: 1;
-  flex-basis: 12rem;
-  min-width: 0;
+html.phone-compact .dbv .table .td {
+  min-height: 44px;
 }
-html.phone .quick-date {
-  width: 9.5rem;
+html.phone-compact .dbv .table .add-row {
+  height: 44px;
+  padding-left: 16px;
+}
+html.phone-compact .dbv .table .empty-row {
+  padding-left: 16px;
+}
+html.phone-compact .dbv .table .g-add,
+html.phone-compact .dbv .table .group-row .chev {
+  width: 44px;
+  height: 44px;
+  opacity: 1;
+}
+html.phone-compact .dbv .table .group-row {
+  height: 44px;
+  padding-left: 0;
+}
+/* And its board: a column at a time, with the next one showing at the edge. */
+html.phone-compact .dbv .board {
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--edge, 0px);
+  -webkit-overflow-scrolling: touch;
+}
+html.phone-compact .dbv .board .column {
+  width: 82vw !important;
+  scroll-snap-align: start;
+}
+html.phone-compact .dbv .board .side {
+  scroll-snap-align: end;
+}
+html.phone-wide .dbv .card .more {
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+/* A value that is one of a few choices is a small gray tag: nothing in a row
+   or on a card is louder than its title. */
+html.phone-compact .dbv .pill {
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--tag);
+  font-size: 12px;
+  color: var(--text);
+}
+html.phone-compact .dbv .pill.status::before {
+  display: none;
+}
+/* A course is plain text in a table, and on a card a tag led by its colour. */
+html.phone-compact .dbv .table .pill.of-course {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: inherit;
+  color: inherit;
+}
+html.phone-compact .dbv .card .pill.of-course::before {
+  content: '';
   flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pill, var(--c-gray));
 }
-html.phone .cal {
+/* Menus, for a finger: their rows are 28px for a mouse. */
+html.phone-compact .menu .item {
+  height: 40px;
+}
+/* Fields under 16px make the iPhone zoom in on focus. */
+html.phone .popover .pop-input {
+  height: 40px;
+  font-size: 16px;
+}
+html.phone .popover .pop-item {
+  min-height: 44px;
+}
+/* Lists on a screen are cards on the page; in a sheet they stay recessed. */
+.phone-card,
+html.phone-compact .scroller .group {
+  overflow: hidden;
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--panel-shadow);
+}
+html.phone-compact .scroller .group-row + .group-row::before {
+  background: var(--row-line);
+}
+/* The heading over a card, the same on every screen: RECENTS, DUE TODAY, NOTES · 2. */
+.phone-heading,
+html.phone-compact .scroller .group-title {
   height: auto;
-  min-height: 0;
-  padding-top: 4px;
+  margin: 18px 4px 7px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
-html.phone .cal .view-actions {
-  flex-wrap: wrap;
+/* A segmented control as iOS draws it: 32px, the chosen segment lifted by its
+   shadow alone, with no line round anything. */
+html.phone-compact .segmented:not(.plain) {
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--seg-track);
 }
-html.phone .cal .first-run {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
+html.phone-compact .segmented:not(.plain) button {
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
 }
-html.phone .cal .first-run .btn {
-  align-self: flex-start;
+html.phone-compact .segmented:not(.plain) button.on {
+  background: var(--seg-on);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.1),
+    0 0.5px 1px rgba(0, 0, 0, 0.06);
+  font-weight: 600;
+  color: var(--text);
 }
-html.phone .cal .body {
-  flex-direction: column;
+html.phone-compact .scroller .btn {
+  height: 36px;
 }
-html.phone .cal .grid-wrap {
+/* The round check on an assignment: 20px to look at, 44px to touch. */
+html.phone .scroller .group .check::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+/* Filter chips: 28px to look at, 44px to touch. White on the page, lifted off
+   it in dark; the chosen one takes the text's colour. */
+.phone-pill {
+  position: relative;
   flex: none;
-  height: 420px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--r-full);
+  --corner-shape: round;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--panel-line);
+  font-size: 13px;
+  font-weight: var(--fw-500);
+  color: var(--text-2);
+  white-space: nowrap;
 }
-html.phone .cal .panel {
-  width: auto;
-  overflow: visible;
-  margin: 12px 0 0;
-  padding: 0 0 16px;
+.phone-pill::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
 }
-html.phone .month .cells {
-  grid-template-rows: repeat(var(--rows), minmax(52px, 1fr));
+.phone-pill:active:not(.on) {
+  color: var(--text);
 }
-html.phone .modal {
+.phone-pill.on {
+  background: var(--text);
+  box-shadow: none;
+  color: var(--bg);
+}
+/* A row of chips, running to the screen's edges. Its padding is the chips' own
+   touch area, which a strip that scrolls would otherwise cut off. */
+.phone-pills {
+  display: flex;
+  gap: 7px;
+  margin: 2px -16px -8px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.phone-pills::-webkit-scrollbar {
+  display: none;
+}
+html.phone-compact .modal {
   width: calc(100vw - 16px) !important;
   max-width: calc(100vw - 16px);
   max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+}
+html.phone-compact .modal.phone-full {
+  width: 100vw !important;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin-top: 0 !important;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  border-radius: 0;
+  background: var(--bg);
+}
+html.phone-compact .modal.phone-full .modal-head {
+  padding: 0 8px 0 16px;
+}
+html.phone-compact .modal.phone-full .modal-head .icon-btn {
+  width: 44px;
+  height: 44px;
+}
+html.phone-compact .modal.phone-full .modal-body {
+  padding: 0 16px 8px;
+}
+html.phone-compact .modal.phone-full .modal-foot {
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  box-shadow: none;
+}
+html.phone-compact .modal.phone-full .modal-foot .actions {
+  flex: 1;
+}
+html.phone-compact .modal.phone-full .modal-foot .actions .btn {
+  flex: 1;
+  height: 48px;
+  font-size: 16px;
+}
+html.phone-compact .modal.phone-bottom {
+  align-self: flex-end;
+  width: 100vw !important;
+  max-width: none;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - var(--keyboard-h, 0px));
+  margin-top: 0 !important;
+  margin-bottom: var(--keyboard-h, 0px);
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - var(--keyboard-h, 0px)));
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
 }
 
 :root[data-theme='dark'] {
@@ -1415,6 +1735,19 @@ input[type='time']::-webkit-calendar-picker-indicator {
 :root[data-text-size='xlarge'] {
   --page-fs: 20px;
   --title-fs: 52px;
+}
+/* A closed phone's page titles are the size of its tabs' (28px), at the same steps. */
+html.phone-compact {
+  --title-fs: 28px;
+}
+html.phone-compact[data-text-size='small'] {
+  --title-fs: 25px;
+}
+html.phone-compact[data-text-size='large'] {
+  --title-fs: 32px;
+}
+html.phone-compact[data-text-size='xlarge'] {
+  --title-fs: 36px;
 }
 .prose {
   font-family: var(--font-page);

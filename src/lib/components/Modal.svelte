@@ -12,6 +12,7 @@
     glass = false,
     closeButton = false,
     windowCorners = false,
+    phone,
     children,
   }: {
     onclose: () => void;
@@ -23,6 +24,8 @@
     closeButton?: boolean;
     /** The app window's own corners, for a sheet that stands in for a window (Settings). */
     windowCorners?: boolean;
+    /** On a closed iPhone: the whole screen, or a sheet up from the foot, over the keyboard (app.css). */
+    phone?: 'full' | 'bottom';
     children: Snippet;
   } = $props();
 
@@ -55,6 +58,8 @@
     class="modal"
     class:glass
     class:window-corners={windowCorners}
+    class:phone-full={phone === 'full'}
+    class:phone-bottom={phone === 'bottom'}
     style:width="{width}px"
     style:margin-top={top}
     role="dialog"

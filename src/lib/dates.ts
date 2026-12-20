@@ -131,7 +131,21 @@ export function formatDue(date: string | null, time: string | null, today = toda
   return t('planner.dates.dateAt', { date: relativeDay(date, today), time: at });
 }
 
-export type DueState = 'done' | 'overdue' | 'today' | 'soon' | 'later' | 'none';
+/** Due this evening: what a closed iPhone calls "Tonight", in red. */
+export function dueTonight(date: string | null, time: string | null, today = todayISO()): boolean {
+  return date === today && !!time && time > '18:00';
+}
+
+/** A due date for a closed iPhone's one line under a title ("Tonight, 11:59 PM", "Tue, Dec 22"). */
+export function shortDue(date: string | null, time: string | null, today = todayISO()): string {
+  if (date && time && dueTonight(date, time, today)) return t('planner.dates.tonightAt', { time: formatTime(time) });
+  if (!date || Math.abs(diffDays(today, date)) <= 1) return formatDue(date, time, today);
+  const sameYear = date.slice(0, 4) === today.slice(0, 4);
+  const day = sameYear ? formatDate(date, { weekday: 'short', month: 'short', day: 'numeric' }) : formatDate(date);
+  return time ? t('planner.dates.dateAt', { date: day, time: formatTime(time) }) : day;
+}
+
+export type DueState ='done' | 'overdue' | 'today' | 'soon' | 'later' | 'none';
 
 /** Urgency of an assignment, for colouring its due label. */
 export function dueState(

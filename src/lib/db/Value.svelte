@@ -107,7 +107,7 @@
   </span>
 {:else if prop.type === 'course'}
   {@const c = planner.courseById.get(v as string)}
-  {#if c}<span class="pill" style:--pill={colorVar(c.color)}><span>{c.name || t('common.untitled')}</span></span>{/if}
+  {#if c}<span class="pill of-course" style:--pill={colorVar(c.color)}><span>{c.name || t('common.untitled')}</span></span>{/if}
 {:else if prop.type === 'tags'}
   <span class="pills" class:wrap>
     {#each v as string[] as tag (tag)}<span class="pill" style:--pill={tags.color(tag)}><span>#{tag}</span></span>{/each}

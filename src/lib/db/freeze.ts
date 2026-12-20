@@ -56,8 +56,8 @@ export interface FreezeCheck {
 }
 
 /** Width of the pinned strip for these columns, gutter included. */
-export function pinnedWidth(columns: FreezeColumn[]): number {
-  return GUTTER + columns.reduce((n, c) => n + c.width, 0);
+export function pinnedWidth(columns: FreezeColumn[], gutter = GUTTER): number {
+  return gutter + columns.reduce((n, c) => n + c.width, 0);
 }
 
 const EMPTY: FreezePlan = {
@@ -103,13 +103,15 @@ export function planFreeze(args: {
   columns: FreezeColumn[];
   freezeThrough?: string | null;
   viewport: number;
+  /** The leading gutter's width when it isn't GUTTER (a closed iPhone's). */
+  gutter?: number;
 }): FreezePlan {
   const { wanted, configured, unresolved } = freezePrefix(args.propIds, args.columns, args.freezeThrough);
   if (!configured) return EMPTY;
   if (unresolved) return { ...EMPTY, configured: true, unresolved: true, viewport: args.viewport };
   if (!wanted.length) return { ...EMPTY, configured: true, viewport: args.viewport };
 
-  const width = pinnedWidth(wanted);
+  const width = pinnedWidth(wanted, args.gutter);
   // The boundary can be the last real column only if a later resize hides the
   // one after it. Then a cut-off strip is still worth a hint, but there is no
   // next column whose sliver could be demanded.

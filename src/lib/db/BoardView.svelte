@@ -8,6 +8,7 @@
   import Icon from '../components/Icon.svelte';
   import Card from './Card.svelte';
   import { databases, type CellSet } from '../databases.svelte';
+  import { phone } from '../phone.svelte';
   import { ui } from '../ui.svelte';
   import { t } from '../i18n';
   import { fmt } from '../i18n/format';
@@ -150,6 +151,14 @@
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="column" class:over={over?.group === g.key && drag?.from !== g.key} style:width="{width}px" ondragover={(e) => onColumnOver(e, g)} ondrop={drop}>
         <div class="col-head">
+          {#if phone.compact}
+            <!-- Its name opens the column's menu: the header keeps to a dot, a name, a count and a +. -->
+            <button class="phone-name" onclick={(e) => columnMenu(e, g)} aria-label="{g.label}, {t('dbViews.board.columnOptions')}">
+              <span class="dot" style:--dot={g.color ?? 'var(--text-4)'}></span>
+              <span class="label">{g.label}</span>
+              <span class="count">{badge(g.rows.length)}</span>
+            </button>
+          {:else}
           {#if g.color}
             <span class="pill" class:status={prop.type === 'status'} style:--pill={g.color}><span>{g.label}</span></span>
           {:else}
@@ -158,7 +167,8 @@
           <span class="count">{badge(g.rows.length)}</span>
           <span class="spacer"></span>
           <button class="icon-btn small" onclick={(e) => columnMenu(e, g)} aria-label={t('dbViews.board.columnOptions')}><Icon name="more" size={14} /></button>
-          <button class="icon-btn small" onclick={() => add(g)} aria-label={t('dbViews.board.newCardIn', { column: g.label })} data-tip={t('dbViews.board.newCard')}><Icon name="plus" size={14} /></button>
+          {/if}
+          <button class="icon-btn small" onclick={() => add(g)} aria-label={t('dbViews.board.newCardIn', { column: g.label })} data-tip={t('dbViews.board.newCard')}><Icon name="plus" size={phone.compact ? 16 : 14} /></button>
         </div>
         <div class="cards">
           {#each cardsOf(g) as row (row.id)}
@@ -187,7 +197,7 @@
             </button>
           {/if}
           {#if over?.group === g.key && over.before === null && drag}<div class="drop-end"></div>{/if}
-          <button class="add" onclick={() => add(g)}><Icon name="plus" size={14} /> {t('common.actions.new')}</button>
+          <button class="add" onclick={() => add(g)}><Icon name="plus" size={14} /> {phone.compact ? t('dbViews.board.addItem') : t('common.actions.new')}</button>
         </div>
       </div>
     {/each}
@@ -349,5 +359,74 @@
     padding: 24px 0;
     color: var(--text-2);
     font-size: var(--fs-ui);
+  }
+
+  /* A closed iPhone: tinted columns as tall as the screen, one at a time with
+     the next showing at the edge (app.css has their width and the snapping). */
+  :global(html.phone-compact) .board {
+    flex: 1;
+    align-items: stretch;
+    padding-top: 4px;
+  }
+  :global(html.phone-compact) .column {
+    gap: 4px;
+    padding: 4px 12px 12px;
+    border-radius: 12px;
+    background: var(--well);
+  }
+  :global(html.phone-compact) .col-head {
+    height: 36px;
+    gap: 0;
+    padding: 0;
+  }
+  .phone-name {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    height: 36px;
+    padding-left: 2px;
+    text-align: left;
+  }
+  .phone-name .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .phone-name .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .phone-name .count {
+    font-size: 13px;
+  }
+  /* 36px in the header, 44px to touch. */
+  :global(html.phone-compact) .col-head .icon-btn.small {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    margin-right: -8px;
+    color: var(--text-3);
+  }
+  :global(html.phone-compact) .col-head .icon-btn.small::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+  :global(html.phone-compact) .cards {
+    gap: 10px;
+  }
+  :global(html.phone-compact) .add {
+    height: 40px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  :global(html.phone-compact) .hidden-col {
+    height: 44px;
   }
 </style>

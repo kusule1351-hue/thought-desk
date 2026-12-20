@@ -1,116 +1,80 @@
 <script lang="ts">
+  /**
+   * The iPhone's formatting bar, flush on top of the software keyboard while a
+   * note is being typed in: text styles and block types, which scroll, and a
+   * key at the end that puts the keyboard away.
+   */
+  import type { Editor } from '@tiptap/core';
   import Icon from './Icon.svelte';
+  import { currentKind, KINDS, turnInto, type BlockKind } from '../editor/blocks';
   import { editorsOf } from '../editor/open-editors';
-  import { turnInto } from '../editor/blocks';
+  import { phone } from '../phone.svelte';
+  import { split } from '../split.svelte';
   import { store } from '../store.svelte';
   import { t } from '../i18n';
 
-  let visible = $state(false);
-  let bottom = $state(0);
+  const BLOCKS = KINDS.filter((k) => k.kind !== 'paragraph');
+
+  /** The editor being typed in (either side of a split view), or none. */
+  let editor = $state.raw<Editor | null>(null);
   let version = $state(0);
 
-  function editor() {
-    const id = store.currentId;
-    return id ? editorsOf(id)[0] : undefined;
-  }
-
-  function place() {
-    const vv = window.visualViewport;
-    if (!vv) {
-      bottom = 0;
-      return;
-    }
-    bottom = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-  }
-
-  function editing(target: EventTarget | null) {
-    const el = target as HTMLElement | null;
-    if (el?.closest?.('.ProseMirror')) return true;
-    const active = document.activeElement as HTMLElement | null;
-    if (active?.closest?.('.ProseMirror')) return true;
-    return !!editor()?.isFocused;
+  function find(): Editor | null {
+    const active = document.activeElement;
+    if (!active?.closest('.ProseMirror')) return null;
+    const open = [store.currentId, split.pageId].flatMap((id) => (id ? editorsOf(id) : []));
+    return open.find((e) => e.view.dom.contains(active)) ?? null;
   }
 
   $effect(() => {
-    const onFocus = (e: FocusEvent) => {
-      visible = editing(e.target);
-      place();
-    };
-    const onBlur = () => {
-      requestAnimationFrame(() => {
-        visible = editing(document.activeElement);
-        place();
-      });
-    };
-    const onView = () => {
-      visible = editing(document.activeElement);
-      place();
-    };
-    document.addEventListener('focusin', onFocus);
-    document.addEventListener('focusout', onBlur);
-    window.visualViewport?.addEventListener('resize', onView);
-    window.visualViewport?.addEventListener('scroll', onView);
+    const look = () => (editor = find());
+    // Focus moving between two fields leaves the first before it reaches the second.
+    const later = () => requestAnimationFrame(look);
+    document.addEventListener('focusin', look);
+    document.addEventListener('focusout', later);
     return () => {
-      document.removeEventListener('focusin', onFocus);
-      document.removeEventListener('focusout', onBlur);
-      window.visualViewport?.removeEventListener('resize', onView);
-      window.visualViewport?.removeEventListener('scroll', onView);
+      document.removeEventListener('focusin', look);
+      document.removeEventListener('focusout', later);
     };
   });
 
-  const ed = $derived.by(() => {
-    void version;
-    return editor();
-  });
-  const active = $derived.by(() => {
-    void version;
-    const e = editor();
-    return {
-      bold: !!e?.isActive('bold'),
-      italic: !!e?.isActive('italic'),
-      underline: !!e?.isActive('underline'),
-      h1: !!e?.isActive('heading', { level: 1 }),
-      bullet: !!e?.isActive('bulletList'),
-      todo: !!e?.isActive('taskList'),
-    };
-  });
-
-  function run(fn: (e: NonNullable<ReturnType<typeof editor>>) => void) {
-    const e = editor();
+  // The lit buttons follow the caret.
+  $effect(() => {
+    const e = editor;
     if (!e) return;
-    fn(e);
-    version += 1;
-  }
+    const changed = () => version++;
+    e.on('transaction', changed);
+    return () => void e.off('transaction', changed);
+  });
 
-  function hide() {
-    (document.activeElement as HTMLElement | null)?.blur();
-    visible = false;
-  }
+  const on = $derived.by(() => {
+    void version;
+    return {
+      bold: !!editor?.isActive('bold'),
+      italic: !!editor?.isActive('italic'),
+      underline: !!editor?.isActive('underline'),
+      kind: editor ? currentKind(editor) : ('paragraph' as BlockKind),
+    };
+  });
+
+  /** Pressing a key mustn't take the focus, which would put the keyboard away. */
+  const keep = (e: MouseEvent) => e.preventDefault();
 </script>
 
-{#if visible}
-  <div class="keys" style:bottom="{bottom}px" role="toolbar" aria-label={t('shell.phone.keyboard')}>
-    <button type="button" class:on={active.bold} disabled={!ed} aria-label={t('editor.bubble.bold')} onclick={() => run((e) => e.chain().focus().toggleBold().run())}>
-      <Icon name="bold" />
-    </button>
-    <button type="button" class:on={active.italic} disabled={!ed} aria-label={t('editor.bubble.italic')} onclick={() => run((e) => e.chain().focus().toggleItalic().run())}>
-      <Icon name="italic" />
-    </button>
-    <button type="button" class:on={active.underline} disabled={!ed} aria-label={t('editor.bubble.underline')} onclick={() => run((e) => e.chain().focus().toggleUnderline().run())}>
-      <Icon name="underline" />
-    </button>
-    <button type="button" class:on={active.h1} disabled={!ed} aria-label={t('editor.blockType.h1')} onclick={() => run((e) => turnInto(e, active.h1 ? 'paragraph' : 'h1'))}>
-      <Icon name="h1" />
-    </button>
-    <button type="button" class:on={active.bullet} disabled={!ed} aria-label={t('editor.blockType.bulletList')} onclick={() => run((e) => turnInto(e, 'bulletList'))}>
-      <Icon name="list" />
-    </button>
-    <button type="button" class:on={active.todo} disabled={!ed} aria-label={t('editor.blockType.taskList')} onclick={() => run((e) => turnInto(e, 'taskList'))}>
-      <Icon name="todo" />
-    </button>
-    <button type="button" class="done" aria-label={t('shell.phone.hideKeyboard')} onclick={hide}>
-      <Icon name="keyboard" />
-    </button>
+{#if editor}
+  {@const e = editor}
+  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_interactive_supports_focus -->
+  <div class="keys" class:up={phone.keyboard > 0} style:bottom="{phone.keyboard}px" role="toolbar" aria-label={t('shell.phone.keyboard')} onmousedown={keep}>
+    <div class="scroll">
+      <button type="button" class:on={on.bold} aria-pressed={on.bold} aria-label={t('editor.bubble.bold')} onclick={() => e.chain().focus().toggleBold().run()}><Icon name="bold" size={18} /></button>
+      <button type="button" class:on={on.italic} aria-pressed={on.italic} aria-label={t('editor.bubble.italic')} onclick={() => e.chain().focus().toggleItalic().run()}><Icon name="italic" size={18} /></button>
+      <button type="button" class:on={on.underline} aria-pressed={on.underline} aria-label={t('editor.bubble.underline')} onclick={() => e.chain().focus().toggleUnderline().run()}><Icon name="underline" size={18} /></button>
+      <span class="rule"></span>
+      {#each BLOCKS as b (b.kind)}
+        <button type="button" class:on={on.kind === b.kind} aria-pressed={on.kind === b.kind} aria-label={b.label} onclick={() => turnInto(e, on.kind === b.kind ? 'paragraph' : b.kind)}><Icon name={b.icon} size={18} /></button>
+      {/each}
+    </div>
+    <button type="button" class="done" aria-label={t('shell.phone.hideKeyboard')} onclick={() => e.commands.blur()}><Icon name="keyboard" size={19} /></button>
   </div>
 {/if}
 
@@ -119,32 +83,58 @@
     position: fixed;
     left: 0;
     right: 0;
+    z-index: 50;
+    display: flex;
+    /* Over a hardware keyboard nothing covers the home indicator, so it keeps clear of that. */
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--bg-elevated);
+    box-shadow: 0 -0.5px 0 var(--separator-strong);
+  }
+  .keys.up {
+    padding-bottom: 0;
+  }
+  .scroll {
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(18px);
-    box-shadow: 0 -1px 0 var(--hairline);
-    z-index: 50;
+    padding-left: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .scroll::-webkit-scrollbar {
+    display: none;
   }
   button {
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: inherit;
+    position: relative;
+    flex: none;
     display: grid;
     place-items: center;
+    width: 44px;
+    height: 44px;
+    isolation: isolate;
+    color: var(--text);
   }
-  button.on {
-    background: rgb(127 127 127 / 0.16);
+  button.on::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    z-index: -1;
+    border-radius: var(--r-sm);
+    background: var(--fill-3);
   }
-  button:disabled {
-    opacity: 0.35;
+  button:active {
+    opacity: 0.5;
+  }
+  .rule {
+    flex: none;
+    width: 0.5px;
+    height: 20px;
+    margin: 0 4px;
+    background: var(--separator-strong);
   }
   .done {
-    margin-left: auto;
+    box-shadow: -0.5px 0 0 var(--separator-strong);
   }
 </style>
