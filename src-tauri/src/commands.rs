@@ -322,7 +322,16 @@ pub fn set_todo(db: State<Db>, page_id: String, index: usize, key: String, check
 }
 
 /// Sets the system-wide Quick Capture shortcut ("CmdOrCtrl+Shift+Space"),
+/// or turns it off. iPhone has no system-wide shortcut, so the call is a no-op there.
+#[cfg(mobile)]
+#[tauri::command]
+pub fn set_capture_shortcut(_app: AppHandle, _enabled: bool, _accelerator: String) -> Result<()> {
+    Ok(())
+}
+
+/// Sets the system-wide Quick Capture shortcut ("CmdOrCtrl+Shift+Space"),
 /// or turns it off.
+#[cfg(desktop)]
 #[tauri::command]
 pub fn set_capture_shortcut(app: AppHandle, enabled: bool, accelerator: String) -> Result<()> {
     use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut};

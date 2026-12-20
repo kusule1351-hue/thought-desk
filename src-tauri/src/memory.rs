@@ -40,7 +40,10 @@ pub fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) {
     if !matches!(event, WindowEvent::Resized(_)) {
         return;
     }
+    #[cfg(desktop)]
     let minimized = window.is_minimized().unwrap_or(false);
+    #[cfg(not(desktop))]
+    let minimized = false;
     if LOW.swap(minimized, Ordering::Relaxed) == minimized {
         return;
     }

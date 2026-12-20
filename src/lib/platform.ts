@@ -11,6 +11,21 @@ export function isDesktop(): boolean {
  *  (tauri.macos.conf.json). While developing, ?mac in the address pretends. */
 export const isMac = /Mac/i.test(navigator.platform) || (import.meta.env.DEV && new URLSearchParams(location.search).has('mac'));
 
+/** An iPhone or iPhone Duo: the compact phone layout, not the desktop sidebar.
+ *  While developing, ?ios in the address pretends. */
+export const isPhone =
+  /iPhone|iPod/i.test(navigator.userAgent) ||
+  (import.meta.env.DEV && new URLSearchParams(location.search).has('ios'));
+
+/** iPhone Duo opened, or any phone wide enough for a list beside the page.
+ *  The open Duo inner screen is about 669pt wide; a closed cover is narrower. */
+export function phoneWide(width = window.innerWidth): boolean {
+  return isPhone && width >= 640;
+}
+
+/** Page and database titles. iPhone's web view does not edit `plaintext-only`. */
+export const plainEditable = isPhone ? 'true' : 'plaintext-only';
+
 /** Whether blocks out of sight may skip layout and painting (app.css: html.skip-offscreen).
  *  Only on Chromium (WebView2 on Windows, and the browser the interface tests run in).
  *  WebKit (Linux, macOS) crashes its web process when a block changes from always drawn

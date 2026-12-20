@@ -31,6 +31,7 @@
   import { option } from './schema';
   import type { DbView, FilterRule, Property, ViewType } from '../types';
   import { t, type TextKey } from '../i18n';
+  import { isPhone, plainEditable } from '../platform';
   type Label = TextKey;
 
   let {
@@ -108,6 +109,20 @@
     if (!titleEl) return;
     if (titleEl.textContent === '' && titleEl.innerHTML !== '') titleEl.innerHTML = '';
     store.update(id, { title: (titleEl.textContent ?? '').replace(/\s+/g, ' ') });
+  }
+
+  function onTitleBlur() {
+    if (!isPhone || !titleEl) return;
+    const text = (titleEl.textContent ?? '').replace(/\s+/g, ' ');
+    if (titleEl.innerHTML !== text) titleEl.textContent = text;
+    store.update(id, { title: text });
+  }
+
+  function onDescBlur() {
+    if (!isPhone || !descEl) return;
+    const text = descEl.textContent ?? '';
+    if (descEl.innerHTML !== text) descEl.textContent = text;
+    databases.setDescription(id, text);
   }
 
   function pickIcon(e: MouseEvent) {
@@ -302,10 +317,11 @@
         <h1
           class="title"
           bind:this={titleEl}
-          contenteditable="plaintext-only"
+          contenteditable={plainEditable}
           spellcheck="false"
           data-placeholder={t('common.untitledDatabase')}
           oninput={onTitleInput}
+          onblur={onTitleBlur}
           onkeydown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -316,9 +332,10 @@
         <p
           class="desc"
           bind:this={descEl}
-          contenteditable="plaintext-only"
+          contenteditable={plainEditable}
           data-placeholder={t('dbTable.header.addDescription')}
           oninput={() => databases.setDescription(id, descEl?.textContent ?? '')}
+          onblur={onDescBlur}
           onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), descEl?.blur())}
         ></p>
       </header>

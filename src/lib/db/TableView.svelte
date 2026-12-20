@@ -27,6 +27,7 @@
   import { GUTTER, freezeEligibility, planFreeze } from './freeze';
   import { comboLabel } from '../shortcuts.svelte';
   import { t } from '../i18n';
+  import { isPhone } from '../platform';
   import { fmt } from '../i18n/format';
   import Rich from '../i18n/Rich.svelte';
   import type { CalcFn, DbRow, DbView, Property, PropertyType } from '../types';
@@ -364,7 +365,9 @@
     if (e.button !== 0) return;
     const target = e.target as Element;
     if (target.closest('button, a, input')) return;
-    e.preventDefault();
+    // A finger drag has to scroll the table. preventDefault on the press
+    // stops that scroll in the iPhone web view.
+    if (!isPhone) e.preventDefault();
     grid.focus({ preventScroll: true });
     const was = sel && sel.r === r && sel.c === col && !anchor;
     if (e.shiftKey && sel) {

@@ -8,18 +8,17 @@ repository = "https://github.com/kusule1351-hue/thought-desk"
 edition = "2021"
 rust-version = "1.80"
 
+[lib]
+name = "thought_desk_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
-tauri-plugin-window-state = "2"
 tauri-plugin-opener = "2"
-tauri-plugin-single-instance = "2"
-tauri-plugin-global-shortcut = "2"
 tauri-plugin-notification = "2"
-# Updates from GitHub releases, and restarting into them.
-tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
@@ -64,9 +63,17 @@ windows-core = "0.62.2"
 # build through other crates; this only turns on its cryptography functions.
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
 
-# The sign-in's keystore elsewhere (secrets.rs): the Keychain on macOS, the
-# Secret Service on Linux, over D-Bus, with its cryptography in Rust (no OpenSSL).
-[target.'cfg(target_os = "macos")'.dependencies]
+# Desktop-only: window restore, a second launch, Quick Capture from anywhere,
+# and updates from GitHub. The App Store updates the iPhone app.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-window-state = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-updater = "2"
+
+# The sign-in's keystore elsewhere (secrets.rs): the Keychain on Apple platforms,
+# the Secret Service on Linux, over D-Bus, with its cryptography in Rust (no OpenSSL).
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
 keyring = { version = "3.6", features = ["apple-native"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]

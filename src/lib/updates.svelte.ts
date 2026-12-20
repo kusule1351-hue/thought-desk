@@ -11,13 +11,14 @@ import { check, type Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { databases } from './databases.svelte';
 import { t } from './i18n';
+import { isPhone } from './platform';
 import { planner } from './planner.svelte';
 import { store } from './store.svelte';
 import { ui } from './ui.svelte';
 
 // Decided before the browser stand-in for the Rust side is set up (main.ts):
 // only the installed app can update itself.
-const NATIVE = '__TAURI_INTERNALS__' in window && import.meta.env.PROD;
+const NATIVE = '__TAURI_INTERNALS__' in window && import.meta.env.PROD && !isPhone;
 
 const FIRST_CHECK = 15_000;
 const EVERY = 6 * 60 * 60_000;

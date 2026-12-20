@@ -59,6 +59,7 @@ pub fn listen(app: AppHandle, state: Option<String>) -> Result<u16, String> {
 }
 
 /// How long the window is held above the others while the person hasn't come back to it.
+#[cfg(desktop)]
 const HELD_ON_TOP: Duration = Duration::from_secs(15);
 
 /// Brings the window back once the browser has handed over. An app can't
@@ -69,20 +70,24 @@ const HELD_ON_TOP: Duration = Duration::from_secs(15);
 /// pass), and asks for attention meanwhile (a flashing taskbar button, a
 /// bouncing Dock icon). It is never left pinned on top.
 fn bring_forward(window: &tauri::WebviewWindow) {
-    let _ = window.unminimize();
     let _ = window.show();
-    let _ = window.set_always_on_top(true);
     let _ = window.set_focus();
-    let started = Instant::now();
-    let mut asked = false;
-    while !window.is_focused().unwrap_or(true) && started.elapsed() < HELD_ON_TOP {
-        if !asked && started.elapsed() >= Duration::from_millis(400) {
-            let _ = window.request_user_attention(Some(tauri::UserAttentionType::Informational));
-            asked = true;
+    // iPhone has no minimized window, always-on-top, or Dock bounce.
+    #[cfg(desktop)]
+    {
+        let _ = window.unminimize();
+        let _ = window.set_always_on_top(true);
+        let started = Instant::now();
+        let mut asked = false;
+        while !window.is_focused().unwrap_or(true) && started.elapsed() < HELD_ON_TOP {
+            if !asked && started.elapsed() >= Duration::from_millis(400) {
+                let _ = window.request_user_attention(Some(tauri::UserAttentionType::Informational));
+                asked = true;
+            }
+            std::thread::sleep(Duration::from_millis(100));
         }
-        std::thread::sleep(Duration::from_millis(100));
+        let _ = window.set_always_on_top(false);
     }
-    let _ = window.set_always_on_top(false);
 }
 
 /// Binds the port, waiting a moment for a sign-in started just before to let
@@ -358,7 +363,7 @@ mod tests {
             }
         }
 
-        // Nor does the app, except in main.rs, which hands every link it hears to
+        // Nor does the app, except in lib.rs, which hands every link it hears to
         // link.rs and nothing else, and link.rs itself. Nothing looks at how the app
         // was started otherwise. (The names are in pieces so this file doesn't find itself.)
         let reads = [
@@ -374,22 +379,22 @@ mod tests {
                 continue;
             }
             for reads in reads {
-                // main.rs may hear the plugin's links, to pass them to link.rs; it never reads the arguments itself.
-                let passes = name == "main.rs" && reads != concat!("env::", "args") && reads != concat!("handle_cli", "_arguments");
+                // lib.rs may hear the plugin's links, to pass them to link.rs; it never reads the arguments itself.
+                let passes = name == "lib.rs" && reads != concat!("env::", "args") && reads != concat!("handle_cli", "_arguments");
                 assert!(passes || !text.contains(reads), "{} reads the link ({reads})", path.display());
             }
         }
-        // Every link main.rs hears goes to link.rs, as it came, and to nothing else.
-        let main = read("src/main.rs");
-        for line in main.lines().filter(|l| l.contains(concat!("on_open", "_url")) || l.contains(concat!("get_", "current"))) {
+        // Every link lib.rs hears goes to link.rs, as it came, and to nothing else.
+        let lib = read("src/lib.rs");
+        for line in lib.lines().filter(|l| l.contains(concat!("on_open", "_url")) || l.contains(concat!("get_", "current"))) {
             assert!(line.contains("link::heard(") || line.trim_start().starts_with("let started"), "{line}");
         }
-        assert!(main.contains("link::heard(app, args);"));
+        assert!(lib.contains("link::heard(app, args);"));
         // Single-instance would hand the link to the plugin with this feature on…
         let single = read("Cargo.toml").lines().find(|l| l.starts_with("tauri-plugin-single-instance")).unwrap().to_string();
         assert!(!single.contains("deep-link"), "{single}");
         // …and its own callback passes the arguments to link.rs and nothing else.
-        assert!(main.contains("tauri_plugin_single_instance::init(|app, args, _cwd| {"));
+        assert!(lib.contains("tauri_plugin_single_instance::init(|app, args, _cwd| {"));
         // The interface is told only "monthly" or "yearly", never the link.
         let link = read("src/link.rs");
         assert!(link.contains("pub fn take_pro_link(kept: State<'_, ProLink>) -> Option<&'static str>"));

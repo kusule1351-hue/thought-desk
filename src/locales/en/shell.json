@@ -237,5 +237,37 @@
   "toasts": {
     "dismiss": "Dismiss",
     "@dismiss": "screen-reader name of the × button that closes a message at the bottom of the window"
+  },
+  "phone": {
+    "recents": "Recents",
+    "@recents": "heading on the iPhone Home screen over pages opened or edited lately",
+    "pages": "Pages",
+    "@pages": "heading on the iPhone Home screen over the top-level pages",
+    "study": "Study",
+    "@study": "iPhone destination for assignments and flashcards",
+    "databases": "Databases",
+    "@databases": "iPhone destination that lists databases",
+    "search": "Search",
+    "@search": "iPhone button that opens search",
+    "newPage": "New page",
+    "@newPage": "iPhone button that makes a new page",
+    "emptyPages": "No pages yet",
+    "@emptyPages": "shown on the iPhone Home screen when the workspace has no pages",
+    "emptyDatabases": "No databases yet",
+    "@emptyDatabases": "shown in the iPhone Databases sheet when the workspace has no databases",
+    "places": "Places",
+    "@places": "screen-reader name of the iPhone bar of Home, Study, Calendar and Databases",
+    "notes": "Notes",
+    "@notes": "heading on the iPhone Home screen over pages grouped by when they were last edited",
+    "previousWeek": "Previous 7 days",
+    "@previousWeek": "heading on the iPhone notes list over pages edited in the last week, before yesterday",
+    "previousMonth": "Previous 30 days",
+    "@previousMonth": "heading on the iPhone notes list over pages edited in the last month, before the previous week",
+    "older": "Older",
+    "@older": "heading on the iPhone notes list over pages edited more than 30 days ago",
+    "keyboard": "Formatting",
+    "@keyboard": "screen-reader name of the iPhone toolbar above the keyboard",
+    "hideKeyboard": "Hide keyboard",
+    "@hideKeyboard": "iPhone button that puts the keyboard away"
   }
 }

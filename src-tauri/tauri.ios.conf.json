@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "app.thoughtdesk.ios",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Thought Desk",
+        "width": 390,
+        "height": 844,
+        "decorations": true,
+        "visible": true
+      }
+    ]
+  },
+  "bundle": {
+    "iOS": {
+      "minimumSystemVersion": "16.0"
+    }
+  }
+}

@@ -17,6 +17,15 @@ npm run e2e        # interface tests: drive the UI in Chromium (tests/e2e); star
 npm run bundle     # release build + Windows installer
 ```
 
+The iPhone app uses the same interface and Rust crate. On a Mac with Xcode:
+
+```bash
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
+npm run tauri ios init          # once: writes src-tauri/gen/apple
+npm run tauri ios dev           # simulator, or a connected iPhone
+npm run tauri ios build -- --target aarch64-sim --debug
+```
+
 ```bash
 cd src-tauri && cargo test   # storage tests
 cd src-tauri && cargo test --release stress -- --ignored --nocapture --exact stress::stress   # heavy-workspace benchmark

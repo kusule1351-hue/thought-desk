@@ -16,6 +16,7 @@
   import { syncState } from '../sync/state.svelte';
   import { t } from '../i18n';
   import { fmt } from '../i18n/format';
+  import { isPhone, plainEditable } from '../platform';
 
   let { page, onstats }: { page: Page; onstats?: (words: number) => void } = $props();
 
@@ -77,6 +78,16 @@
     store.update(page.id, { title: (titleEl.textContent ?? '').replace(/\s+/g, ' ') });
   }
 
+  function onTitleBlur() {
+    // iPhone edits the title as ordinary content, so pasted markup is dropped
+    // once the caret has left. Doing this while typing would send the caret
+    // back to the start.
+    if (!isPhone || !titleEl) return;
+    const text = (titleEl.textContent ?? '').replace(/\s+/g, ' ');
+    if (titleEl.innerHTML !== text) titleEl.textContent = text;
+    store.update(page.id, { title: text });
+  }
+
   function onTitleKey(e: KeyboardEvent) {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -133,10 +144,11 @@
     <h1
       class="title"
       bind:this={titleEl}
-      contenteditable="plaintext-only"
+      contenteditable={plainEditable}
       spellcheck="false"
       data-placeholder={t('common.untitled')}
       oninput={onTitleInput}
+      onblur={onTitleBlur}
       onkeydown={onTitleKey}
     ></h1>
   </div>

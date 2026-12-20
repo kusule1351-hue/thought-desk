@@ -27,6 +27,7 @@
   import { ui } from '../ui.svelte';
   import { formatBytes, relativeTime } from '../time';
   import { searchText, t, tEn, type TextKey } from '../i18n';
+  import { isPhone } from '../platform';
   import { fmt } from '../i18n/format';
   import type { FileMeta, SearchHit } from '../types';
 
@@ -450,11 +451,13 @@
         </button>
       {/each}
     </div>
+    {#if !isPhone}
     <div class="foot">
       <span class="hint"><kbd>{keyName('ArrowUp')}</kbd><kbd>{keyName('ArrowDown')}</kbd> {t('onboarding.search.navigate')}</span>
       <span class="hint"><kbd>{keyName('Enter')}</kbd> {t('common.actions.open')}</span>
       <span class="hint"><kbd>{keyName('Escape')}</kbd> {t('common.actions.close')}</span>
     </div>
+    {/if}
   {/if}
 </Modal>
 

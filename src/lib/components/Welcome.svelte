@@ -10,7 +10,7 @@
   import { onMount, tick } from 'svelte';
   import Icon from './Icon.svelte';
   import WindowControls from './WindowControls.svelte';
-  import { isMac } from '../platform';
+  import { isMac, isPhone } from '../platform';
   import Swatches from '../ui/Swatches.svelte';
   import { ACCENTS, type Accent } from '../colors';
   import { prefs, type Font, type Theme } from '../prefs.svelte';
@@ -123,7 +123,7 @@
 <div class="welcome" class:still={reduced} role="dialog" aria-modal="true" aria-label={t('onboarding.welcome')} tabindex="-1" {onkeydown} out:leave|global>
   <header class="bar" data-tauri-drag-region>
     <div class="grow" data-tauri-drag-region></div>
-    {#if !isMac}<WindowControls />{/if}
+    {#if !isMac && !isPhone}<WindowControls />{/if}
   </header>
 
   <div class="stage">

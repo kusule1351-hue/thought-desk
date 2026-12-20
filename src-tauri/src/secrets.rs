@@ -29,7 +29,7 @@ pub struct Secrets {
     /// Whether the system's keystore is tried first (macOS, Linux). A test
     /// that stands for two computers turns it off: one machine has one
     /// keystore, whatever folder each `Secrets` is given.
-    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    #[cfg(any(target_os = "macos", target_os = "ios", target_os = "linux"))]
     keystore: bool,
 }
 
@@ -37,7 +37,7 @@ impl Secrets {
     pub fn new(dir: PathBuf) -> Self {
         Self {
             dir,
-            #[cfg(any(target_os = "macos", target_os = "linux"))]
+            #[cfg(any(target_os = "macos", target_os = "ios", target_os = "linux"))]
             keystore: true,
         }
     }
@@ -47,7 +47,7 @@ impl Secrets {
     pub fn files_only(dir: PathBuf) -> Self {
         Self {
             dir,
-            #[cfg(any(target_os = "macos", target_os = "linux"))]
+            #[cfg(any(target_os = "macos", target_os = "ios", target_os = "linux"))]
             keystore: false,
         }
     }
@@ -61,7 +61,7 @@ impl Secrets {
 
     pub fn get(&self, name: &str) -> Result<Option<String>> {
         let path = self.path(name)?;
-        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        #[cfg(any(target_os = "macos", target_os = "ios", target_os = "linux"))]
         if let Some(value) = self.keystore.then(|| keystore::get(name)).flatten() {
             return Ok(Some(value));
         }
@@ -83,7 +83,7 @@ impl Secrets {
 
     pub fn set(&self, name: &str, value: &str) -> Result<()> {
         let path = self.path(name)?;
-        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        #[cfg(any(target_os = "macos", target_os = "ios", target_os = "linux"))]
         if self.keystore && keystore::set(name, value) {
             // A copy left from a time without a keystore goes.
             let _ = fs::remove_file(&path);
@@ -98,7 +98,7 @@ impl Secrets {
     }
 
     pub fn remove(&self, name: &str) -> Result<()> {
-        #[cfg(any(target_os = "macos", target_os = "linux"))]
+        #[cfg(any(target_os = "macos", target_os = "ios", target_os = "linux"))]
         if self.keystore {
             keystore::remove(name);
         }
@@ -215,10 +215,10 @@ fn dpapi(input: &[u8], protect: bool) -> Option<Vec<u8>> {
     Some(bytes)
 }
 
-/// The system's own keystore: the Keychain on macOS, the Secret Service on
+/// The system's own keystore: the Keychain on macOS and iOS, the Secret Service on
 /// Linux. When it has nothing, or there's no keystore to use, the file is
 /// looked at instead.
-#[cfg(any(target_os = "macos", target_os = "linux"))]
+#[cfg(any(target_os = "macos", target_os = "ios", target_os = "linux"))]
 mod keystore {
     use keyring::Entry;
 

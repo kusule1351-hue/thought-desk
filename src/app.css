@@ -208,6 +208,123 @@
   --page-pad: clamp(28px, calc(var(--pane-w) * 0.09), 112px);
 }
 
+/* iPhone: the page sits close to the edges, under the status bar. */
+html.phone {
+  --page-pad: 16px;
+  --titlebar-h: 0px;
+}
+html.phone .view {
+  padding: 8px var(--page-pad) 24px;
+}
+html.phone .block-handle {
+  display: none;
+}
+html.phone .main {
+  min-height: 0;
+  margin-bottom: 148px;
+}
+html.phone .app.page .main {
+  margin-bottom: 0;
+}
+/* Open Duo: the bars sit over a side-by-side layout, and the window padding
+   already keeps the page above them. */
+html.phone-wide .main {
+  margin-bottom: 0;
+}
+html.phone .page .head,
+html.phone .dbv .head {
+  padding-top: 12px;
+}
+html.phone .page .title,
+html.phone .dbv .title,
+html.phone .dbv .desc {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.phone .page .head-tools,
+html.phone .dbv .head-tools {
+  position: static;
+  opacity: 1;
+  margin: 0 0 8px;
+}
+html.phone .dbv .bar {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding-bottom: 4px;
+}
+html.phone .dbv .tabs {
+  flex: 1 1 100%;
+}
+html.phone .dbv,
+html.phone .dbv .table {
+  max-width: 100%;
+}
+html.phone .dbv .body {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html.phone .dbv .desc:empty::before {
+  opacity: 1;
+}
+html.phone .hub-bar {
+  padding-top: 8px;
+}
+html.phone .quick {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 48px;
+  padding: 8px 10px 8px 14px;
+  row-gap: 8px;
+}
+html.phone .quick-title {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 12rem;
+  min-width: 0;
+}
+html.phone .quick-date {
+  width: 9.5rem;
+  flex: none;
+}
+html.phone .cal {
+  height: auto;
+  min-height: 0;
+  padding-top: 4px;
+}
+html.phone .cal .view-actions {
+  flex-wrap: wrap;
+}
+html.phone .cal .first-run {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+html.phone .cal .first-run .btn {
+  align-self: flex-start;
+}
+html.phone .cal .body {
+  flex-direction: column;
+}
+html.phone .cal .grid-wrap {
+  flex: none;
+  height: 420px;
+}
+html.phone .cal .panel {
+  width: auto;
+  overflow: visible;
+  margin: 12px 0 0;
+  padding: 0 0 16px;
+}
+html.phone .month .cells {
+  grid-template-rows: repeat(var(--rows), minmax(52px, 1fr));
+}
+html.phone .modal {
+  width: calc(100vw - 16px) !important;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+}
+
 :root[data-theme='dark'] {
   --fw-400: 400;
   --fw-500: 470;

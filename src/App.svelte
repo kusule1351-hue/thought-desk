@@ -27,6 +27,10 @@
   import type { Page } from './lib/types';
   import Sidebar from './lib/components/Sidebar.svelte';
   import TitleBar from './lib/components/TitleBar.svelte';
+  import MobileChrome from './lib/components/MobileChrome.svelte';
+  import MobileHome from './lib/components/MobileHome.svelte';
+  import MobileKeyboard from './lib/components/MobileKeyboard.svelte';
+  import { isPhone, phoneWide } from './lib/platform';
   import TabStrip, { type StripTab } from './lib/components/TabStrip.svelte';
   import PaneNav from './lib/components/PaneNav.svelte';
   import PageView from './lib/components/PageView.svelte';
@@ -85,6 +89,10 @@
 
   // The assistant's panel is loaded the first time it is shown: none of it is in the start-up bundle.
   let winWidth = $state(window.innerWidth);
+  $effect(() => {
+    document.documentElement.classList.toggle('phone', isPhone);
+    document.documentElement.classList.toggle('phone-wide', phoneWide(winWidth));
+  });
   // While its own page is showing there is one conversation on screen, so the panel stays away (the setting is left as it is).
   const assistantShown = $derived(assistantAvailable() && prefs.assistantShown && prefs.assistantOpen && store.view !== 'assistant');
   /** A narrow window gives the panel the page's place on top, not beside it. */
@@ -498,11 +506,15 @@
 
 <svelte:window bind:innerWidth={winWidth} onkeydown={onKeydown} onmouseup={onMouseUp} oncontextmenu={onContextMenu} ondragover={onDragOver} ondrop={onDrop} />
 
-<div class="app">
-  {#if prefs.sidebarOpen}
+<div class="app" class:phone={isPhone} class:page={isPhone && store.view === 'page' && !phoneWide(winWidth)}>
+  {#if !isPhone && prefs.sidebarOpen}
     <div class="sidebar-slot" in:sidebarSlide={{ duration: 280 }} out:sidebarSlide={{ duration: 220 }}>
       <Sidebar />
     </div>
+  {/if}
+  {#if isPhone}
+    <MobileChrome wide={phoneWide(winWidth)} />
+    <MobileKeyboard />
   {/if}
   <main class="main">
     <!-- The panes, each a column of its own: its tabs at the very top (in the
@@ -515,6 +527,7 @@
     <!-- Clicking or focusing a side marks it as the one in use (not an action). -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="main-pane" class:active={showSplit && activePane === 'main'} class:targeted={split.preview === 'main'} onfocusin={() => (activePane = 'main')} onpointerdown={() => (activePane = 'main')}>
+    {#if !isPhone}
     <TabStrip
       pane="main"
       tabs={mainTabs}
@@ -538,9 +551,12 @@
       lead={prefs.sidebarOpen ? undefined : sidebarToggle}
     />
     <PaneNav {words} {scrolled} />
+    {/if}
     <div class="scroller" class:fill={store.view === 'assistant' || store.view === 'plan' || (store.view === 'page' && currentKind === 'canvas')} data-nav={store.navDirection} bind:this={scroller} use:paneSize onscroll={() => ((scrolled = (scroller?.scrollTop ?? 0) > 2), place.scrolled())}>
       {#if store.view === 'home'}
-        {#if planner.loaded && library.loaded}<HomeView />{/if}
+        {#if isPhone}
+          <MobileHome />
+        {:else if planner.loaded && library.loaded}<HomeView />{/if}
       {:else if store.view === 'tag' && store.tag}
         {#key store.tag}<TagView name={store.tag} />{/key}
       {:else if store.view === 'course' && store.courseId}
@@ -615,7 +631,7 @@
       </div>
     {/if}
     </div>
-    <TitleBar bind:width={chromeWidth} />
+    {#if !isPhone}<TitleBar bind:width={chromeWidth} />{/if}
   </main>
 </div>
 
@@ -687,6 +703,44 @@
   .app {
     display: flex;
     height: 100vh;
+    overflow: hidden;
+  }
+  .app.phone {
+    flex-direction: column;
+    height: 100dvh;
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+  }
+  .app.phone.page {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .app.phone:not(.page) .scroller {
+    padding-bottom: 148px;
+  }
+  .app.phone :global(.work::before) {
+    display: none;
+  }
+  :global(html.phone-wide) .app.phone {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    /* The bars stay fixed over the page, so the grid stops above them. */
+    padding-bottom: calc(148px + env(safe-area-inset-bottom));
+  }
+  :global(html.phone-wide) .app.phone :global(.phone-top) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  :global(html.phone-wide) .app.phone :global(.phone-side) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  :global(html.phone-wide) .app.phone .main {
+    grid-column: 2;
+    grid-row: 2;
+    margin-bottom: 0;
+    min-height: 0;
     overflow: hidden;
   }
   /* A page or view arriving: it fades in and settles, rising for a new
