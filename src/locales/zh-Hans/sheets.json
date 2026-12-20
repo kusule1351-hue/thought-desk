@@ -1,0 +1,354 @@
+{
+  "notesPage": "笔记页面",
+  "createPage": "创建页面",
+  "takeNotes": "记笔记",
+  "details": "详细信息",
+  "color": "颜色",
+  "renameMenu": "重命名…",
+  "categoryPlaceholder": "作业、考试、实验…",
+  "created": {
+    "now": "刚刚创建",
+    "relative": "{when}创建",
+    "date": "创建于 {date}"
+  },
+  "coursePicker": {
+    "noCourse": "无课程",
+    "newCourse": "新建课程…",
+    "newCourseTitle": "新建课程",
+    "namePlaceholder": "课程名称",
+    "addCourse": "添加课程",
+    "none": "无"
+  },
+  "assignment": {
+    "label": "作业",
+    "newLabel": "新建作业",
+    "markDone": "标记为已完成",
+    "markNotDone": "标记为未完成",
+    "titlePlaceholder": "新作业",
+    "due": "截止",
+    "noDueDate": "无截止日期",
+    "dueDate": "截止日期",
+    "dueTime": "截止时间",
+    "removeTime": "移除时间",
+    "addTime": "添加时间",
+    "nextWeek": "下周",
+    "noDue": "无",
+    "status": "状态",
+    "statusTodo": "待办",
+    "statusDoing": "进行中",
+    "statusDone": "已完成",
+    "priority": "优先级",
+    "priorityNone": "无",
+    "priorityLow": "低",
+    "priorityMedium": "中",
+    "priorityHigh": "高",
+    "grade": "成绩",
+    "score": "得分",
+    "scoreHint": "所得分数 / 满分",
+    "pointsEarned": "所得分数",
+    "pointsPossible": "满分",
+    "category": "类别",
+    "weightedIn": "按权重计入“{course}”的成绩",
+    "weightedInCourse": "按权重计入课程成绩",
+    "noCategory": "无",
+    "noCategoryItem": "无类别",
+    "newCategory": "新建类别…",
+    "newCategoryTitle": "新建类别",
+    "notesPlaceholder": "要求、说明、链接…",
+    "notesPageLinked": "长篇笔记，保存在你的页面中",
+    "notesPageNone": "用一整页来详细记录",
+    "attachments": "附件",
+    "attach": "添加附件",
+    "missing": "已丢失",
+    "dropFiles": "把文件拖到这里，或从“文件”库中添加。",
+    "autosave": "更改会自动保存。",
+    "add": "添加作业",
+    "dropToAttach": "松开即可添加附件"
+  },
+  "event": {
+    "label": "日程",
+    "newLabel": "新建日程",
+    "defaultTitle": "新日程",
+    "titlePlaceholder": "新日程",
+    "thisEvent": "仅此日程",
+    "allEvents": "所有日程",
+    "editScope": "编辑",
+    "editScopeLabel": "编辑哪些日程",
+    "onlyDate": "只更改 {date}这一次",
+    "everyRepeat": "更改会应用到所有重复的日程",
+    "allDay": "全天",
+    "starts": "开始",
+    "startDate": "开始日期",
+    "startTime": "开始时间",
+    "ends": "结束",
+    "endDate": "结束日期",
+    "endTime": "结束时间",
+    "repeat": "重复",
+    "repeatUntilTip": "重复截止日期（可选）",
+    "repeatUntil": "重复截止日期",
+    "courseColor": "课程颜色",
+    "accentColor": "强调色",
+    "location": "地点",
+    "locationPlaceholder": "教室、教学楼或链接",
+    "notesPlaceholder": "议程、阅读材料、要带的东西…",
+    "notesFor": "{date}的笔记",
+    "sessionNotesSaved": "已保存在课程笔记中",
+    "sessionNotesNone": "为这节课建一个带日期的页面",
+    "seriesNotesPage": "重复日程的笔记页面",
+    "notesPageLinked": "会议或课堂笔记",
+    "notesPageNone": "用一整页来记笔记",
+    "deleteThis": "删除此日程",
+    "deleteSeries": "删除整个重复日程",
+    "changedSeparately": "这一次已单独更改",
+    "showsInCalendar": "会显示在你的日历中。",
+    "add": "添加日程"
+  },
+  "capture": {
+    "title": "快速记录",
+    "footer": "笔记和待办会保存到你的“收集箱”页面。"
+  },
+  "import": {
+    "title": "导入日历",
+    "selectNone": "全不选",
+    "selectAll": "全选",
+    "include": "包含“{title}”",
+    "firstOnly": "仅第一次",
+    "firstOnlyTip": "这种重复方式超出了 Thought Desk 能显示的范围，只会导入第一次",
+    "update": "更新",
+    "updateTip": "之前导入过，这次会更新",
+    "importAs": "导入为",
+    "asEvent": "日程",
+    "asAssignment": "作业",
+    "selected": {
+      "other": "已选择 {count} 项，共 {total} 项"
+    },
+    "selectedUpdates": {
+      "other": "已选择 {count} 项，共 {total} 项，其中 {updates} 项之前导入过"
+    },
+    "selectedSimplified": {
+      "other": "已选择 {count} 项，共 {total} 项，其中 {simplified} 项仅导入第一次"
+    },
+    "selectedUpdatesSimplified": {
+      "other": "已选择 {count} 项，共 {total} 项，其中 {updates} 项之前导入过，{simplified} 项仅导入第一次"
+    },
+    "run": {
+      "=0": "导入",
+      "other": "导入 {count} 项"
+    },
+    "added": {
+      "other": "已添加 {count} 项"
+    },
+    "updated": {
+      "other": "已更新 {count} 项"
+    },
+    "addedUpdated": {
+      "other": "已添加 {count} 项，更新 {updated} 项"
+    },
+    "nothing": "没有导入任何内容",
+    "unreadable": "无法将“{name}”识别为日历文件。",
+    "noEvents": "“{name}”中没有日程。"
+  },
+  "courseView": {
+    "classesThisWeek": {
+      "=0": "本周没有课",
+      "other": "本周 {count} 节课"
+    },
+    "openAssignments": {
+      "=0": "作业全部完成",
+      "other": "{count} 项未完成作业"
+    },
+    "teacher": "老师",
+    "teacherPlaceholder": "添加姓名",
+    "email": "邮箱",
+    "emailPlaceholder": "添加邮箱",
+    "officeHours": "答疑时间",
+    "officeHoursPlaceholder": "添加时间",
+    "room": "教室",
+    "roomPlaceholder": "添加教室",
+    "renameTitle": "重命名课程",
+    "openFolder": "打开笔记文件夹",
+    "createFolder": "创建笔记文件夹",
+    "delete": "删除课程",
+    "options": "课程选项",
+    "newAssignment": "作业",
+    "flashcards": {
+      "other": "这门课程的笔记中有 {count} 张闪卡"
+    },
+    "study": {
+      "=0": "学习",
+      "other": "学习 {count} 张"
+    },
+    "upNext": "接下来",
+    "addClass": "添加一节课",
+    "noClasses": "未来两周没有课",
+    "noClassesText": "添加课程表，或从学校的日历导入。",
+    "doneCount": {
+      "other": "已完成 {count} 项"
+    },
+    "nothingOpen": "没有未完成的作业",
+    "nothingOpenText": "这门课程的作业会显示在这里。",
+    "grades": "成绩",
+    "addCategory": "添加类别",
+    "newCategoryTitle": "新建成绩类别",
+    "currentGrade": "当前成绩",
+    "gradedWeighted": {
+      "other": "已评分 {count} 项 · 按权重计算"
+    },
+    "gradedByPoints": {
+      "other": "已评分 {count} 项 · 按分数计算"
+    },
+    "noScores": "为作业填写得分",
+    "uncategorized": "未分类",
+    "notCounted": "未计入成绩：需要先设置权重",
+    "weightTip": "占课程成绩的比例",
+    "weightLabel": "“{category}”的权重",
+    "removeWeight": "移除权重",
+    "removeCategory": "移除“{category}”",
+    "weightsSum": "权重合计为 {total}，成绩会按比例换算。",
+    "newNote": "新建笔记",
+    "noNotes": "还没有笔记",
+    "noNotesText": "上课时点击“记笔记”，每节课的笔记都会按日期保存在这里。",
+    "allNotes": {
+      "other": "全部 {count} 篇笔记"
+    },
+    "deleted": "这门课程已被删除",
+    "deletedText": "它的作业、日程和笔记仍在原处。"
+  },
+  "section": {
+    "pages": "页面",
+    "assignments": "作业",
+    "events": "日程",
+    "files": "文件",
+    "notes": "笔记"
+  },
+  "grade": {
+    "otherCategory": "其他"
+  },
+  "tag": {
+    "defaultColor": "默认",
+    "delete": "删除标签",
+    "options": "标签选项",
+    "items": {
+      "other": "{count} 项"
+    },
+    "nothingTagged": "没有带 #{name} 标签的内容",
+    "nothingTaggedText": "在页面、作业、日程或文件的“标签”一栏中添加这个标签。",
+    "showTagged": "显示所有带 #{name} 标签的内容",
+    "remove": "移除 #{name}",
+    "addMore": "加标签",
+    "add": "添加标签"
+  },
+  "backlinks": {
+    "linkedFrom": {
+      "other": "{count} 个页面链接到这里"
+    }
+  },
+  "setup": {
+    "label": "开始设置",
+    "title": "为新学期做好准备",
+    "progress": {
+      "other": "已完成 {count} 项，共 {total} 项"
+    },
+    "hide": "隐藏",
+    "hideTip": "隐藏（不会再出现）",
+    "stepDone": "已完成",
+    "stepNotDone": "尚未完成",
+    "courses": {
+      "title": "添加你的课程",
+      "text": "每门课程都有自己的颜色、专属页面和成绩。",
+      "action": "添加课程"
+    },
+    "schedule": {
+      "title": "导入你的课程表",
+      "text": "从 Canvas、Google 或 Outlook 导入 .ics 日历，或者自己添加课程安排。",
+      "action": "导入日历"
+    },
+    "assignment": {
+      "title": "添加一项作业",
+      "text": "截止日期会显示在“主页”和日历上，并在前一天晚上提醒你。",
+      "action": "新建作业"
+    },
+    "cards": {
+      "title": "创建一个闪卡牌组",
+      "text": "卡片会在你快要忘记的时候再次出现。",
+      "action": "创建牌组"
+    }
+  },
+  "importNotes": {
+    "title": "导入笔记",
+    "intro": "把其他应用中的笔记带过来。这里已有的内容不会有任何变化，导入的笔记会放在一个新页面下。",
+    "obsidian": "Obsidian",
+    "obsidianHint": "仓库文件夹",
+    "notion": "Notion",
+    "notionHint": "Markdown 与 CSV 导出文件（.zip）",
+    "markdown": "Markdown 文件夹",
+    "markdownHint": "任意包含 .md 文件的文件夹",
+    "unzipped": "已经解压了 Notion 导出文件？",
+    "unzippedAction": "选择解压后的文件夹",
+    "chooseFolder": "选择存放笔记的文件夹",
+    "chooseZip": "选择你的 Notion 导出文件（.zip）",
+    "zipFilter": "Notion 导出文件",
+    "folderFallback": "导入的笔记",
+    "notionFallback": "Notion",
+    "looking": "正在扫描文件夹…",
+    "unpacking": "正在打开导出文件…",
+    "notes": {
+      "other": "{count} 篇笔记"
+    },
+    "databases": {
+      "other": "{count} 个数据库"
+    },
+    "others": {
+      "other": "{count} 个其他文件"
+    },
+    "kindObsidian": "Obsidian 仓库",
+    "kindNotion": "Notion 导出文件",
+    "kindMarkdown": "Markdown 文件夹",
+    "arrive": "导入的内容会放在名为“{name}”的新页面下。文件夹会变成页面，链接会保留，笔记中显示的图片和文件也会一并导入。",
+    "arriveDatabases": "导入的内容会放在名为“{name}”的新页面下。文件夹会变成页面，链接和数据库都会保留，笔记中显示的图片和文件也会一并导入。",
+    "leftOut": {
+      "other": "{count} 项被略过或有改动"
+    },
+    "leftOutLabel": "被略过或有改动的内容",
+    "more": {
+      "other": "再显示 {count} 项"
+    },
+    "why": {
+      "app": "来自其他应用的白板或绘图：页面暂时无法显示",
+      "tooLarge": "文件太大，无法导入",
+      "unreadable": "无法读取",
+      "plain": "已保留为纯文本：无法读取它的格式",
+      "missing": "笔记中引用的“{name}”不在文件夹中",
+      "database": "无法转为数据库：其中的行已作为页面导入",
+      "unsafe": "留在了 zip 中：它的路径指向导出文件之外",
+      "tooDeep": "已略过：它所在的文件夹层级太深"
+    },
+    "none": "“{name}”中没有笔记",
+    "noneHint": "请选择存放笔记的文件夹：可以是 Obsidian 仓库，或任何包含 Markdown（.md）文件的文件夹。",
+    "another": "重新选择…",
+    "run": {
+      "other": "导入 {count} 篇笔记"
+    },
+    "reading": "正在读取笔记…（{done}/{total}）",
+    "pages": "正在创建页面…（{done}/{total}）",
+    "files": "正在复制图片和文件…（{done}/{total}）",
+    "writing": "正在写入笔记…（{done}/{total}）",
+    "progress": "导入进度",
+    "stop": "停止",
+    "stopping": "正在停止…",
+    "done": {
+      "other": "已从“{name}”导入 {count} 篇笔记"
+    },
+    "finished": "完成",
+    "finishedHint": "其余内容都已原样导入。",
+    "stopped": {
+      "other": "已停止：已从“{name}”导入 {count} 篇笔记"
+    }
+  },
+  "importIntro": {
+    "title": "把你的笔记带过来",
+    "body": "Thought Desk 现在可以从 Obsidian、Notion 或任意 Markdown 文件夹导入笔记。这里已有的内容不会有任何变化。",
+    "import": "导入笔记…",
+    "notNow": "以后再说"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "head": {
+    "changeIcon": "更换图标",
+    "addIcon": "添加图标",
+    "addTag": "添加标签"
+  },
+  "starters": {
+    "region": "开始编写这个页面",
+    "startWith": "快速开始",
+    "database": "数据库",
+    "databaseHint": "在这个页面中添加表格、看板或追踪表"
+  },
+  "menu": {
+    "addToFavorites": "添加到收藏",
+    "removeFromFavorites": "取消收藏",
+    "openInNewTab": "在新标签页中打开",
+    "modClick": "{mod}+点击",
+    "altClick": "Alt+点击",
+    "duplicateWithRows": "含所有行",
+    "exportCsv": "导出为 CSV",
+    "liveSession": "实时协作…",
+    "liveSessionHint": "正在一起写",
+    "inviteFriend": "邀请好友…",
+    "shareToWeb": "分享到网络…",
+    "addSubpage": "添加子页面",
+    "saveAsTemplate": "保存为模板",
+    "newRowFromTemplate": "从模板新建行",
+    "studyFlashcards": {
+      "other": "学习 {count} 张闪卡"
+    },
+    "fullWidth": "全宽",
+    "copyAsMarkdown": "复制为 Markdown",
+    "exportPdf": "导出为 PDF",
+    "exportWord": "导出为 Word",
+    "exportMarkdown": "导出为 Markdown",
+    "databaseInfo": {
+      "other": "{count} 行 · 创建于 {date}"
+    },
+    "pageInfo": {
+      "other": "{count} 字 · 创建于 {date}"
+    }
+  },
+  "copiedAsMarkdown": "已复制为 Markdown",
+  "savedToDownloads": "已将“{file}”保存到“下载”文件夹",
+  "showInFolder": "在文件夹中显示",
+  "item": {
+    "openNotesPage": "打开笔记页面",
+    "createNotesPage": "创建笔记页面",
+    "showInCalendar": "在日历中显示"
+  },
+  "assignment": {
+    "markDone": "标记为已完成",
+    "markNotDone": "标记为未完成",
+    "inProgress": "进行中",
+    "due": "截止日期",
+    "nextWeek": "下周",
+    "noDueDate": "无截止日期"
+  },
+  "event": {
+    "openNotes": "打开笔记",
+    "takeNotes": "记笔记",
+    "skipDate": "跳过这一天",
+    "deleteSeries": "删除整个重复日程"
+  },
+  "file": {
+    "renameTitle": "重命名文件",
+    "preview": "预览",
+    "getInfo": "查看信息",
+    "openInDefaultApp": "用默认应用打开",
+    "saveCopy": "保存副本到“下载”文件夹",
+    "renameMenu": "重命名…"
+  },
+  "tag": {
+    "renameTitle": "重命名标签",
+    "deleteTitle": "删除标签？",
+    "deleteMessage": {
+      "=0": "“#{name}”将被删除。",
+      "other": "“#{name}”将从 {count} 项内容中移除。这些内容本身会保留。"
+    }
+  },
+  "export": {
+    "progress": "正在导出你的笔记…",
+    "progressDatabase": "正在导出你的笔记… {name}",
+    "progressCount": "正在导出你的笔记…（{done}/{total}）",
+    "done": {
+      "other": "已将 {count} 个页面导出到“{folder}”文件夹"
+    },
+    "folderName": "Thought Desk 导出 {date}",
+    "attachmentsFolder": "附件",
+    "databasesFolder": "数据库",
+    "reservedName": "{name}（页面）",
+    "missingImage": "[{alt}]"
+  }
+}

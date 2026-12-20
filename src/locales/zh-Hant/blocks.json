@@ -1,0 +1,125 @@
+{
+  "mention": {
+    "groups": {
+      "pages": "頁面",
+      "assignments": "作業",
+      "events": "行程",
+      "files": "檔案",
+      "create": "建立"
+    },
+    "eventRepeats": "{date} · 重複",
+    "newPage": "新增頁面「{query}」",
+    "newPageHint": "建立在這個頁面裡",
+    "newAssignment": "新增作業「{query}」",
+    "newAssignmentHint": "加入「作業」",
+    "nothingFound": "找不到結果"
+  },
+  "chip": {
+    "notHere": {
+      "page": "頁面不在這裡",
+      "assignment": "作業不在這裡",
+      "event": "行程不在這裡",
+      "file": "檔案不在這裡"
+    },
+    "deleted": {
+      "page": "已刪除的頁面",
+      "assignment": "已刪除的作業",
+      "event": "已刪除的行程",
+      "file": "已刪除的檔案"
+    },
+    "markDone": "標示為已完成",
+    "markNotDone": "標示為未完成"
+  },
+  "file": {
+    "fallbackName": "檔案",
+    "missing": "已遺失",
+    "openInDefaultApp": "以預設應用程式開啟",
+    "deleted": "已刪除的檔案",
+    "restoreFromTrash": "可以從垃圾桶還原"
+  },
+  "database": {
+    "fallbackTitle": "資料庫"
+  },
+  "callout": {
+    "changeIcon": "更換圖示"
+  },
+  "flashcard": {
+    "front": "正面",
+    "back": "背面"
+  },
+  "images": {
+    "tooLarge": "圖片必須小於 {size}"
+  },
+  "math": {
+    "emptyBlock": "新增方程式",
+    "emptyInline": "新方程式",
+    "field": "方程式（LaTeX）",
+    "placeholder": "{example}   （輸入 \\ 使用指令）",
+    "commands": "指令",
+    "symbols": "符號",
+    "hintBlock": "<kbd>{mod}</kbd><kbd>Enter</kbd> 完成 · <kbd>Tab</kbd> 下一個空位",
+    "hintInline": "<kbd>Enter</kbd> 完成 · <kbd>Tab</kbd> 下一個空位",
+    "palette": {
+      "structures": "結構",
+      "greek": "希臘字母",
+      "operators": "運算符號",
+      "relations": "關係符號",
+      "arrows": "箭頭"
+    },
+    "casesIf": "若",
+    "casesOtherwise": "其他",
+    "search": {
+      "frac": "fraction divide over",
+      "sqrt": "square root radical",
+      "nroot": "nth root cube root",
+      "sup": "power exponent superscript",
+      "sub": "subscript index",
+      "sum": "sigma summation series",
+      "prod": "product pi",
+      "int": "integral",
+      "iint": "double integral",
+      "oint": "contour line integral",
+      "lim": "limit",
+      "dv": "derivative",
+      "pdv": "partial derivative",
+      "vec": "vector arrow",
+      "hat": "unit vector operator",
+      "bar": "mean average conjugate",
+      "dot": "time derivative",
+      "ddot": "second derivative acceleration",
+      "overline": "line segment",
+      "binom": "choose combination",
+      "abs": "absolute value modulus",
+      "norm": "norm length",
+      "paren": "parentheses brackets",
+      "pmatrix": "matrix",
+      "bmatrix": "matrix square brackets",
+      "vmatrix": "determinant",
+      "cases": "piecewise",
+      "aligned": "align derivation steps equations",
+      "text": "words units",
+      "mathbb": "reals naturals integers set",
+      "mathbf": "bold vector",
+      "mathrm": "roman upright",
+      "ce": "chemistry chemical formula reaction",
+      "pu": "physical unit",
+      "greek": "greek letter",
+      "operators": "operator",
+      "symbols": "symbol",
+      "logic": "logic set",
+      "relations": "relation",
+      "setRelations": "relation set",
+      "arrows": "arrow",
+      "functions": "function",
+      "dots": "dots space",
+      "langle": "bra ket expectation",
+      "brackets": "brackets",
+      "overrightarrow": "vector",
+      "underbrace": "brace label",
+      "boxed": "answer box",
+      "cancel": "cross out",
+      "mathcal": "calligraphic",
+      "operatorname": "function name"
+    }
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "history": {
+    "clearUndone": {
+      "=1": "已復原清除儲存格",
+      "other": "已復原清除 {count} 個儲存格"
+    },
+    "clearRedone": {
+      "=1": "已重做清除儲存格",
+      "other": "已重做清除 {count} 個儲存格"
+    },
+    "fillDownUndone": "已復原向下填滿",
+    "fillDownRedone": "已重做向下填滿",
+    "pasteUndone": "已復原貼上",
+    "pasteRedone": "已重做貼上",
+    "setManyUndone": {
+      "other": "已復原 {count} 列的「{name}」設定"
+    },
+    "setManyRedone": {
+      "other": "已重做 {count} 列的「{name}」設定"
+    }
+  },
+  "addedRows": {
+    "other": "已新增 {count} 列"
+  },
+  "row": {
+    "dragToMove": "拖曳即可移動",
+    "select": "選取列",
+    "showSubItems": "展開子項目",
+    "hideSubItems": "收合子項目",
+    "subItemCount": {
+      "other": "{count} 個子項目"
+    },
+    "addSubItem": "新增子項目",
+    "openAsPage": "以頁面開啟"
+  },
+  "selection": {
+    "count": {
+      "other": "已選取 {count} 列"
+    },
+    "setProperty": "設定屬性",
+    "clear": "取消選取",
+    "selectAll": "選取所有列"
+  },
+  "freeze": {
+    "frozen": "凍結的欄",
+    "frozenOverflow": "凍結的欄（寬度超出這個視窗）",
+    "noLongerFits": "這個視窗已經放不下凍結的欄了。",
+    "unfreeze": "取消凍結"
+  },
+  "addProperty": "新增屬性",
+  "rows": "列",
+  "group": {
+    "show": "展開群組",
+    "hide": "收合群組",
+    "newRowIn": "在「{group}」新增一列",
+    "newRowHere": "在這裡新增一列"
+  },
+  "empty": {
+    "noMatches": "沒有符合這個檢視條件的列。",
+    "noRows": "還沒有任何列。按一下<strong>新增</strong>，或從試算表貼上幾列。"
+  },
+  "calculate": "計算",
+  "header": {
+    "openFullPage": "以完整頁面開啟",
+    "changeIcon": "更換圖示",
+    "addIcon": "新增圖示",
+    "addDescription": "新增說明"
+  },
+  "viewTabs": "檢視",
+  "addView": "新增檢視",
+  "tabMenu": {
+    "settings": "設定",
+    "moveLeft": "左移",
+    "moveRight": "右移"
+  },
+  "deleteView": "刪除檢視",
+  "viewSettings": "檢視設定",
+  "toolbar": {
+    "searchRows": "在所有列中搜尋",
+    "search": "搜尋",
+    "filter": "篩選",
+    "sort": "排序",
+    "automations": "自動化",
+    "automationsOn": {
+      "other": "已啟用 {count} 項自動化"
+    },
+    "settingsTip": "版面配置、分組和屬性",
+    "templates": "範本",
+    "templateCount": {
+      "other": "{count} 個範本"
+    }
+  },
+  "shownOfTotal": {
+    "other": "{shown}/{count} 列"
+  },
+  "clearFilters": "清除",
+  "loadingRows": "正在載入各列資料…",
+  "dropCsv": "放開即可加入 CSV 裡的列",
+  "panel": {
+    "filter": "篩選",
+    "sort": "排序",
+    "settings": "設定",
+    "templates": "範本",
+    "automations": "自動化"
+  },
+  "layoutHint": {
+    "table": "列與欄",
+    "board": "分欄排列的卡片",
+    "gallery": "格狀排列的卡片",
+    "list": "簡潔的清單",
+    "calendar": "依日期排列",
+    "chart": "總計一目瞭然",
+    "timeline": "以橫條顯示日期",
+    "form": "填寫表單就能新增一列"
+  },
+  "addViewHint": {
+    "board": "依狀態排列的卡片",
+    "gallery": "有圖片的卡片",
+    "list": "簡單整齊"
+  },
+  "view": {
+    "name": "檢視名稱",
+    "layout": "版面配置",
+    "columnsFrom": "分欄依據",
+    "groupBy": "分組依據",
+    "noGroup": "無",
+    "hideEmptyGroups": "隱藏空的群組",
+    "startsOn": "開始日期",
+    "showBy": "顯示依據",
+    "endsOn": "結束日期",
+    "ownEndDate": "本身的結束日期",
+    "titleList": "標題清單",
+    "subItems": "子項目",
+    "subItemsNested": "顯示在父項目底下",
+    "subItemsFlat": "當作一般的列",
+    "turnOnSubItems": "啟用",
+    "turnOffSubItems": "關閉子項目",
+    "templateStart": "新增列時使用",
+    "emptyRow": "空白列",
+    "untitledTemplate": "無標題範本",
+    "chart": "圖表",
+    "chartType": "圖表類型",
+    "chartBars": "長條圖",
+    "chartDonut": "環圈圖",
+    "chartLine": "折線圖",
+    "slices": "扇形",
+    "alongBottom": "橫軸",
+    "measure": "統計值",
+    "countRows": "列數",
+    "sumOf": "「{name}」的總和",
+    "averageOf": "「{name}」的平均值",
+    "cardSize": "卡片大小",
+    "sizeSmall": "小",
+    "sizeMedium": "中",
+    "sizeLarge": "大",
+    "cardPicture": "卡片圖片",
+    "noPicture": "無",
+    "firstImage": "頁面中的第一張圖片",
+    "wrap": "長文字自動換行",
+    "newRows": "新增列的位置",
+    "newRowsBottom": "最下方",
+    "newRowsTop": "最上方",
+    "columns": "欄",
+    "onEachCard": "每張卡片上顯示",
+    "automatic": "自動",
+    "automaticNote": "目前顯示每一列已填寫的屬性。你也可以自己挑選要顯示哪些屬性。",
+    "exportCsv": "匯出為 CSV",
+    "opensInExcel": "可用 Excel 開啟",
+    "duplicate": "建立檢視副本"
+  },
+  "newDatabase": {
+    "title": "新增資料庫",
+    "lede": "資料庫裡的列可以排序、篩選，還能用表格、看板、圖庫、行事曆或圖表的方式查看。每一列也是一個頁面，可以在裡面寫筆記。",
+    "importTitle": "匯入試算表",
+    "importText": "來自 Excel、Google 試算表或 Notion 的 CSV 檔。欄的類型會自動判斷。",
+    "tip": "提示：可以把試算表裡的列直接貼到任何表格中。"
+  },
+  "block": {
+    "deleted": "這個資料庫已刪除。",
+    "inTrash": "「{title}」在垃圾桶裡。"
+  }
+}

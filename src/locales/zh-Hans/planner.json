@@ -1,0 +1,288 @@
+{
+  "justNow": "刚刚",
+  "markDone": "标记为已完成",
+  "markNotDone": "标记为未完成",
+  "dueDate": "截止日期",
+  "newAssignment": "新建作业",
+  "newEvent": "新建日程",
+  "untitledEvent": "新日程",
+  "dueThisWeek": {
+    "other": "{count} 项本周截止"
+  },
+  "overdue": {
+    "other": "{count} 项已逾期"
+  },
+  "dates": {
+    "noDueDate": "无截止日期",
+    "todayAt": "今天 {time}",
+    "tomorrowAt": "明天 {time}",
+    "yesterdayAt": "昨天 {time}",
+    "dateAt": "{date} {time}",
+    "range": "{from} – {to}",
+    "untilTime": "至 {time}",
+    "allDay": "全天"
+  },
+  "repeat": {
+    "never": "不重复",
+    "daily": "每天",
+    "weekly": "每周",
+    "monthly": "每月"
+  },
+  "repeats": {
+    "never": "不重复",
+    "daily": "每天重复",
+    "weekly": "每周重复",
+    "monthly": "每月重复"
+  },
+  "repeatsUntil": {
+    "daily": "每天重复，直到 {date}",
+    "weekly": "每周重复，直到 {date}",
+    "monthly": "每月重复，直到 {date}"
+  },
+  "inboxTitle": "收集箱",
+  "capture": {
+    "addedToInbox": "已添加到“收集箱”",
+    "noteSaved": "笔记已保存到“收集箱”",
+    "assignmentAdded": "已添加作业",
+    "eventAdded": "已添加日程",
+    "kindLabel": "记录为",
+    "kind": {
+      "todo": "待办",
+      "note": "笔记",
+      "assignment": "作业",
+      "event": "日程"
+    },
+    "placeholder": {
+      "todo": "要做的事…",
+      "note": "记下想法——第一行会成为标题",
+      "assignment": "有什么要交？",
+      "event": "有什么安排？"
+    },
+    "eventDateTip": "日期（留空则为今天）",
+    "date": "日期",
+    "time": "时间",
+    "timeTip": "时间（可选）",
+    "hint": "在任何地方按 <kbd>{mod}</kbd><kbd>Shift</kbd><kbd>空格</kbd>，无需先打开应用即可快速记录。"
+  },
+  "course": {
+    "newTitle": "新建课程",
+    "namePlaceholder": "课程名称",
+    "add": "添加课程",
+    "addChip": "课程",
+    "renameMenu": "重命名…",
+    "renameTitle": "重命名课程",
+    "color": "颜色",
+    "deleteMenu": "删除课程",
+    "deleteTitle": "删除课程？",
+    "deleteInUse": {
+      "other": "“{name}”将从 {count} 项作业和日程中移除。这些作业和日程会保留。"
+    },
+    "deleteUnused": "“{name}”将被删除。"
+  },
+  "courses": {
+    "summary": {
+      "other": "{count} 门课程"
+    },
+    "openAssignments": {
+      "other": "{count} 项未完成作业"
+    },
+    "new": "新建课程",
+    "emptyTitle": "还没有课程",
+    "emptyText": "添加你的课程，把每门课的作业、课程表、笔记和闪卡放在一起。",
+    "moveUp": "上移",
+    "moveDown": "下移"
+  },
+  "sessionNotes": {
+    "title": "{title} · {date}",
+    "untitled": "课堂笔记 · {date}"
+  },
+  "notesPage": {
+    "forAssignment": "<mention/> 的笔记",
+    "fromEvent": "<mention/> 的笔记",
+    "searchText": "“{title}”的笔记"
+  },
+  "toast": {
+    "sessionRemoved": "已移除 {date}的“{title}”",
+    "untitledSessionRemoved": "已移除 {date}的日程",
+    "sessionMoved": "仅移动了 {date}的“{title}”",
+    "movedToTrash": "已将“{title}”移到回收站"
+  },
+  "reminders": {
+    "untitledAssignment": "无标题作业",
+    "untitledEvent": "日程",
+    "dueTomorrow": "明天截止",
+    "dueTomorrowAt": "明天 {time} 截止",
+    "dueToday": "今天截止",
+    "dueTodayAt": "今天 {time} 截止",
+    "dueInAnHour": "1 小时后截止（{time}）",
+    "startsIn": {
+      "other": "{time}，{count} 分钟后开始"
+    }
+  },
+  "home": {
+    "greeting": {
+      "late": "这么晚还在忙？",
+      "lateName": "{name}，这么晚还在忙？",
+      "morning": "早上好",
+      "morningName": "早上好，{name}",
+      "afternoon": "下午好",
+      "afternoonName": "下午好，{name}",
+      "evening": "晚上好",
+      "eveningName": "晚上好，{name}"
+    },
+    "goal": {
+      "label": "赞助目标",
+      "title": "手机版 Thought Desk",
+      "progress": "{raised} / {target}",
+      "sponsor": "赞助",
+      "hide": "隐藏赞助目标",
+      "hideTip": "隐藏，直到有新目标"
+    },
+    "eventsToday": {
+      "=0": "今天没有安排",
+      "other": "今天有 {count} 个日程"
+    },
+    "dueThisWeekOverdue": {
+      "other": "{count} 项本周截止，其中 {overdue} 项已逾期"
+    },
+    "todos": {
+      "other": "{count} 项待办"
+    },
+    "flashcardsToStudy": {
+      "other": "{count} 张闪卡待学习"
+    },
+    "workload": "未来任务量",
+    "workloadDue": {
+      "other": "项作业将在未来 14 天内截止"
+    },
+    "events": "日程",
+    "nAssignments": {
+      "other": "{count} 项作业"
+    },
+    "nEvents": {
+      "other": "{count} 个日程"
+    },
+    "nothingThatDay": "没有安排",
+    "graphTip": "{label}：{items}",
+    "finished": "每周完成量",
+    "finishedThisWeek": {
+      "other": "项作业本周已完成"
+    },
+    "nFinished": {
+      "=0": "没有完成任何作业",
+      "other": "完成 {count} 项"
+    },
+    "weekOf": "{date}当周",
+    "thisWeek": "本周",
+    "cardsAhead": "即将到期的闪卡",
+    "cardsToday": {
+      "other": "张卡片今天待学习"
+    },
+    "nCards": {
+      "=0": "没有卡片",
+      "other": "{count} 张卡片"
+    },
+    "nextUp": "即将截止",
+    "nothingNext": "没有即将截止的作业",
+    "nothingNextText": "设置了截止日期的作业会显示在这里，最早截止的排在前面。",
+    "workloadEmpty": "接下来两周都很清闲",
+    "workloadEmptyText": "未来 14 天内的作业和日程会显示在这里。",
+    "finishedEmpty": "还没有已完成的作业",
+    "finishedEmptyText": "你完成的作业会按周统计在这里。",
+    "cardsClear": "本周没有要学习的卡片",
+    "cardsClearText": "未来 7 天内没有到期的卡片。",
+    "cardsEmpty": "还没有闪卡",
+    "cardsEmptyText": "你在页面中写的卡片，到期时会显示在这里。"
+  },
+  "assignments": {
+    "scopeLabel": "显示",
+    "scope": {
+      "upcoming": "未完成",
+      "all": "全部",
+      "done": "已完成"
+    },
+    "group": {
+      "overdue": "已逾期",
+      "week": "本周",
+      "later": "以后",
+      "none": "无截止日期",
+      "done": "已完成"
+    },
+    "allCaughtUp": "全部完成了",
+    "intro": "管理课程作业和截止日期",
+    "search": "搜索作业",
+    "allCourses": "所有课程",
+    "noCourse": "无课程",
+    "editCourseTip": "右键点击可编辑",
+    "addTo": "添加到“{course}”",
+    "addAssignment": "添加作业",
+    "noMatches": "没有匹配项",
+    "noneCompleted": "还没有已完成的作业",
+    "noAssignments": "没有作业",
+    "emptySearch": "换个搜索词试试。",
+    "emptyDone": "完成的作业会显示在这里。",
+    "emptyUpcoming": "这里的作业都做完了，好好享受空闲时间吧。",
+    "emptyStart": "添加作业、论文和考试，并设置截止日期。这些内容也会显示在日历中。"
+  },
+  "assignment": {
+    "points": "{score} / {max} 分",
+    "inProgress": "进行中",
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "hasNotes": "笔记"
+  },
+  "event": {
+    "repeatsTip": "重复",
+    "openNotes": "打开笔记",
+    "takeNotes": "记笔记"
+  },
+  "calendar": {
+    "modeLabel": "日历视图",
+    "mode": {
+      "month": "月",
+      "week": "周"
+    },
+    "title": "<year>{year}年</year>{month}",
+    "nothingThisMonth": "本月没有安排",
+    "nothingThisWeek": "本周没有安排",
+    "events": {
+      "other": "{count} 个日程"
+    },
+    "assignmentsDue": {
+      "other": "{count} 项作业截止"
+    },
+    "previousMonth": "上个月",
+    "previousWeek": "上一周",
+    "nextMonth": "下个月",
+    "nextWeek": "下一周",
+    "goToToday": "回到今天",
+    "today": "今天",
+    "import": "导入",
+    "importTip": "导入 Canvas、Google Calendar 或 Outlook 中的课程表（.ics）",
+    "firstRunTitle": "导入你的课程表",
+    "firstRunText": "在 Canvas、Google Calendar 或 Outlook 中，把日历导出或下载为 .ics 文件，然后在这里导入。课程、截止日期和重复安排都会一并带过来。",
+    "importIcs": "导入 .ics",
+    "addClass": "添加一节课",
+    "selectedDay": "选中的日期",
+    "addToDay": "添加到这一天",
+    "due": "截止",
+    "eventsHeading": "日程",
+    "fromDatabases": "来自数据库",
+    "pages": "页面",
+    "untitledDatabase": "数据库",
+    "created": "已创建",
+    "edited": "已编辑",
+    "nothingScheduled": "没有安排",
+    "emptyDayText": "双击某一天即可添加日程。",
+    "newEventShort": "日程",
+    "newAssignmentShort": "作业",
+    "monthGrid": "月",
+    "more": {
+      "other": "还有 {count} 项"
+    },
+    "allDay": "全天"
+  }
+}

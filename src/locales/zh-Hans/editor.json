@@ -1,0 +1,266 @@
+{
+  "pageContent": "页面内容",
+  "blockType": {
+    "paragraph": "文本",
+    "h1": "标题 1",
+    "h2": "标题 2",
+    "h3": "标题 3",
+    "bulletList": "项目符号列表",
+    "orderedList": "编号列表",
+    "taskList": "待办清单",
+    "blockquote": "引用",
+    "codeBlock": "代码",
+    "callout": "标注"
+  },
+  "slash": {
+    "group": {
+      "basic": "基础块",
+      "media": "媒体",
+      "planner": "作业与日程",
+      "pages": "页面",
+      "study": "学习",
+      "inline": "行内"
+    },
+    "empty": "没有匹配的块",
+    "text": {
+      "description": "普通段落",
+      "keywords": "段落 正文 纯文本 wenben duanluo"
+    },
+    "h1": {
+      "description": "大标题",
+      "glyph": "H1",
+      "keywords": "标题 一级标题 大标题 h1 biaoti"
+    },
+    "h2": {
+      "description": "中标题",
+      "glyph": "H2",
+      "keywords": "标题 二级标题 副标题 h2 biaoti"
+    },
+    "h3": {
+      "description": "小标题",
+      "glyph": "H3",
+      "keywords": "标题 三级标题 小标题 h3 biaoti"
+    },
+    "todo": {
+      "description": "用复选框跟踪任务",
+      "keywords": "待办 任务 清单 复选框 勾选 打勾 todo daiban renwu qingdan"
+    },
+    "bullet": {
+      "description": "简单的项目符号列表",
+      "keywords": "无序列表 列表 圆点 ul liebiao"
+    },
+    "numbered": {
+      "description": "带编号的列表",
+      "keywords": "有序列表 列表 序号 数字 ol liebiao bianhao"
+    },
+    "toggle": {
+      "title": "折叠列表",
+      "description": "把内容折叠收起",
+      "keywords": "折叠 展开 收起 详情 zhedie"
+    },
+    "quote": {
+      "description": "摘录一段引文",
+      "keywords": "引文 引述 blockquote yinyong"
+    },
+    "callout": {
+      "description": "让一段提示更醒目",
+      "keywords": "提示 注意 信息 警告 提示框 biaozhu tishi"
+    },
+    "divider": {
+      "title": "分隔线",
+      "description": "分隔各个部分",
+      "keywords": "分割线 横线 水平线 hr fengexian"
+    },
+    "code": {
+      "description": "一段代码",
+      "keywords": "代码块 代码片段 编程 pre daima"
+    },
+    "math": {
+      "title": "数学公式",
+      "description": "独占一行的公式，用 LaTeX 编写",
+      "keywords": "公式 方程 数学 物理 化学 公式块 latex tex katex gongshi"
+    },
+    "inlineMath": {
+      "title": "行内公式",
+      "description": "句子中的公式",
+      "keywords": "公式 方程 数学 行内 latex tex katex gongshi"
+    },
+    "table": {
+      "title": "表格",
+      "description": "行和列",
+      "keywords": "网格 电子表格 biaoge"
+    },
+    "image": {
+      "title": "图片",
+      "description": "从电脑上传",
+      "keywords": "照片 图像 上传 png jpg tupian"
+    },
+    "file": {
+      "title": "文件",
+      "description": "从文件库添加文件",
+      "keywords": "附件 上传 文档 文件库 pdf wenjian fujian"
+    },
+    "assignment": {
+      "title": "作业",
+      "description": "添加一项作业并链接到这里",
+      "keywords": "功课 任务 截止 期限 待办 课程 homework zuoye"
+    },
+    "event": {
+      "title": "日程",
+      "description": "添加到日历并链接到这里",
+      "keywords": "会议 讲座 上课 考试 安排 日历 活动 richeng"
+    },
+    "page": {
+      "title": "页面",
+      "description": "在这个页面中嵌入子页面",
+      "keywords": "子页面 新建 下级 嵌套 yemian"
+    },
+    "database": {
+      "title": "数据库",
+      "description": "就在这里添加表格、看板或追踪表",
+      "keywords": "表格 看板 追踪 列表 画廊 电子表格 模板 行内 kanban notion shujuku"
+    },
+    "linkedDatabase": {
+      "title": "链接数据库",
+      "description": "显示已有的数据库",
+      "keywords": "已有 现有 嵌入 视图 链接 表格 看板 lianjie shujuku",
+      "menuHeader": "显示数据库",
+      "none": "还没有数据库：新建一个"
+    },
+    "link": {
+      "title": "链接",
+      "description": "提及页面、作业或文件",
+      "keywords": "提及 引用 双链 wiki lianjie tiji"
+    },
+    "flashcard": {
+      "title": "闪卡",
+      "description": "一个词条和对应的答案，留着以后学习",
+      "keywords": "卡片 学习 词条 定义 问题 答案 测验 背诵 记忆 单词 anki shanka kapian"
+    },
+    "date": {
+      "title": "今天的日期",
+      "keywords": "今天 现在 时间 日期 riqi jintian"
+    }
+  },
+  "blockMenu": {
+    "turnInto": "转换为",
+    "moveUp": "上移",
+    "moveDown": "下移"
+  },
+  "blockHandle": {
+    "add": "在下方添加块",
+    "drag": "拖动可移动",
+    "options": "点击打开菜单"
+  },
+  "bubble": {
+    "bold": "粗体",
+    "italic": "斜体",
+    "underline": "下划线",
+    "strikethrough": "删除线",
+    "inlineCode": "行内代码",
+    "math": "公式",
+    "highlight": "高亮",
+    "color": "颜色",
+    "link": "链接",
+    "sample": "文",
+    "textColor": {
+      "group": "文字颜色",
+      "row": "文字",
+      "defaultTip": "默认",
+      "default": "默认文字颜色",
+      "red": "红色文字",
+      "orange": "橙色文字",
+      "yellow": "黄色文字",
+      "green": "绿色文字",
+      "teal": "青色文字",
+      "blue": "蓝色文字",
+      "indigo": "靛蓝色文字",
+      "purple": "紫色文字",
+      "pink": "粉色文字",
+      "gray": "灰色文字"
+    },
+    "highlightColor": {
+      "group": "高亮颜色",
+      "row": "高亮",
+      "noneTip": "无",
+      "none": "无高亮",
+      "red": "红色高亮",
+      "orange": "橙色高亮",
+      "yellow": "黄色高亮",
+      "green": "绿色高亮",
+      "teal": "青色高亮",
+      "blue": "蓝色高亮",
+      "indigo": "靛蓝色高亮",
+      "purple": "紫色高亮",
+      "pink": "粉色高亮",
+      "gray": "灰色高亮"
+    },
+    "linkForm": {
+      "placeholder": "粘贴或输入链接",
+      "open": "在浏览器中打开",
+      "remove": "移除链接",
+      "apply": "应用"
+    }
+  },
+  "table": {
+    "addRow": "在下方添加行",
+    "addColumn": "在右侧添加列",
+    "deleteRow": "删除行",
+    "deleteColumn": "删除列",
+    "toggleHeader": "切换标题行",
+    "delete": "删除表格"
+  },
+  "placeholder": {
+    "paragraph": "写点什么，或输入 / 调出命令",
+    "heading": "标题 {level}",
+    "toggle": "折叠列表",
+    "flashcardFront": "词条或问题",
+    "flashcardBack": "释义或答案",
+    "listItem": "列表"
+  },
+  "remoteImage": {
+    "label": "来自 {host} 的图片"
+  },
+  "starters": {
+    "lecture": {
+      "label": "课堂笔记",
+      "hint": "要点、问题和总结",
+      "title": "课堂笔记 · {date}",
+      "keyIdeas": "要点",
+      "questions": "想问的问题",
+      "summary": "总结",
+      "followUp": "课后待办",
+      "review": "下次上课前复习这份笔记"
+    },
+    "study": {
+      "label": "复习提纲",
+      "hint": "要复习的知识点、做成闪卡的关键术语，还有练习题",
+      "title": "复习提纲",
+      "topics": "知识点",
+      "keyTerms": "关键术语",
+      "cardsIntro": "每张卡片的正面是术语，背面是它的含义。可以在“闪卡”中学习这些卡片。",
+      "practice": "练习题"
+    },
+    "formulas": {
+      "label": "公式表",
+      "hint": "需要掌握的公式、每个符号的含义，以及一道例题",
+      "title": "公式表",
+      "keyFormulas": "重点公式",
+      "where": "其中…",
+      "workedExample": "例题",
+      "remember": "要记住的内容"
+    },
+    "cards": {
+      "label": "闪卡",
+      "hint": "输入问题，按 Enter 写答案，再按 Enter 开始下一张卡片",
+      "title": "闪卡"
+    },
+    "checklist": {
+      "label": "清单",
+      "hint": "列出要做的事（也会显示在“主页”上）",
+      "title": "待办"
+    }
+  },
+  "taskCheckbox": "待办项“{text}”的复选框",
+  "taskCheckboxEmpty": "空待办项的复选框"
+}

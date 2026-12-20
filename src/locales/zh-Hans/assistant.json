@@ -1,0 +1,205 @@
+{
+  "tools": {
+    "searching": "正在笔记中搜索“{query}”",
+    "reading": "正在阅读“{title}”",
+    "listing": "正在浏览笔记"
+  },
+  "changes": {
+    "createNote": "创建笔记“{title}”",
+    "createdNote": "已创建笔记“{title}”",
+    "editNote": "编辑“{title}”",
+    "editedNote": "已编辑“{title}”",
+    "addCards": {
+      "other": "向“{title}”添加 {count} 张闪卡"
+    },
+    "addedCards": {
+      "other": "已向“{title}”添加 {count} 张闪卡"
+    }
+  },
+  "labels": {
+    "inside": "位置",
+    "newName": "新名称"
+  },
+  "undo": {
+    "changedTitle": "这篇笔记之后又有改动",
+    "changedMessage": "撤销助手的更改，会让笔记回到那次更改之前的样子，在那之后写下的内容也会一并丢失。",
+    "anyway": "仍要撤销"
+  },
+  "open": "助手",
+  "mood": {
+    "asleep": "睡着了。把我叫醒，我们就开始。",
+    "curious": "来者何人？登录之后，我们再聊。",
+    "idle": "今天我们来审视点什么？",
+    "bored": "不着急。我都等了 2400 年了。",
+    "scheming": "一个问题总会引出下一个。",
+    "flattered": "别夸了。再夸两句。",
+    "listening": "请讲，我在听。",
+    "thinking": "我只知道自己一无所知。稍等片刻。",
+    "reading": "正在审视你的笔记…",
+    "writing": "正在写。这活儿以前都是柏拉图替我干的。",
+    "asking": "可以吗？就说可以吧。",
+    "proud": "搞定。小菜一碟。",
+    "sad": "听你的。那就不做了。",
+    "oops": "就当什么都没发生过。",
+    "dizzy": "有东西坏了。应该不是我。",
+    "broke": "德拉克马花光了，下个月再说。",
+    "nope": "这个问题，我还是不回答了。"
+  },
+  "search": {
+    "words": "助手 对话 聊天 提问 问答 帮助 苏格拉底 ai zhushou duihua liaotian assistant chat"
+  },
+  "newChat": "新对话",
+  "resize": "调整助手面板的大小",
+  "signIn": "登录",
+  "tryAgain": "重试",
+  "intro": {
+    "canTitle": "它能做什么",
+    "can": "根据你的笔记回答问题，创建笔记和闪卡，添加作业和日程，以及编辑笔记。每次更改它都会先给你看，等你同意后再动手。",
+    "sendsTitle": "哪些内容会离开这台电脑",
+    "sends": "只有你提出的问题，以及它为回答这个问题而读取的笔记，会经由 Thought Desk 的服务器发送给 Anthropic 的模型。Anthropic 不会用这些内容训练模型，并会在 30 天内删除（只有被它标记为滥用的内容会保留更久）。后台不会发送任何内容。",
+    "neverTitle": "它绝不会做什么",
+    "never": "永久删除任何内容、分享任何内容，或改动同步和登录。",
+    "turnOn": "开启"
+  },
+  "signedOut": {
+    "text": "使用助手需要登录账号，这样才能公平地统计用量。"
+  },
+  "empty": {
+    "hint": "试试这样问"
+  },
+  "examples": {
+    "due": "这周有什么要交的？",
+    "cards": "用这篇笔记制作闪卡",
+    "summarise": "总结这篇笔记",
+    "find": "在我的笔记里找…"
+  },
+  "composer": {
+    "placeholder": "向 {name} 提问…",
+    "send": "发送",
+    "stop": "停止",
+    "allowance": "本月额度已用 {percent}%",
+    "ai": "{name} 是 AI，可能会出错。重要的内容请自行核实。"
+  },
+  "thinking": "正在思考…",
+  "marks": {
+    "running": "进行中",
+    "done": "已完成",
+    "notDone": "未完成",
+    "couldnt": "未能完成"
+  },
+  "change": {
+    "allow": "允许",
+    "decline": "不允许",
+    "working": "正在处理…",
+    "open": "打开",
+    "undo": "撤销",
+    "undone": "已撤销",
+    "failed": "无法完成这项操作",
+    "show": "显示",
+    "hide": "隐藏",
+    "now": "当前",
+    "after": "修改后",
+    "adding": "将添加",
+    "removing": "将移除",
+    "preview": "更改预览",
+    "waiting": {
+      "other": "{count} 项更改等待确认"
+    },
+    "allowAll": "全部允许"
+  },
+  "notice": {
+    "signedOut": "登录后即可使用助手。",
+    "closed": "这个账号暂时还不能使用助手。",
+    "off": "这台服务器尚未配置助手。",
+    "spent": "本月的额度已用完，将于 {date}重新计算。",
+    "busy": "助手现在有点忙。请稍后重试。",
+    "fast": "操作有点频繁。请稍后重试。",
+    "offline": "无法连接助手。请检查网络连接后重试。",
+    "bad": "这个请求无法发送。",
+    "failed": "出了点问题。",
+    "refused": "它选择不回答这个问题。",
+    "cut": "回答太长，被截断了。",
+    "steps": "它已经工作了很长时间，所以停了下来。如果还没完成，可以让它继续。",
+    "today": "今天的用量已达上限，明天恢复。",
+    "day": "{name} 今天能为免费账号回答的次数已经用完，明天恢复。",
+    "upgrade": "升级到 Pro · $9.99/月",
+    "dismiss": "关闭"
+  },
+  "settings": {
+    "title": "助手",
+    "use": "使用助手",
+    "useHint": "只有你提出的问题，以及它为回答这个问题而读取的笔记，会经由 Thought Desk 的服务器发送给 Anthropic。",
+    "shown": "在标题栏和侧边栏中显示 {name}",
+    "shownHint": "可以随时在这里重新开启。",
+    "name": "它的名字",
+    "nameHint": "你对它的称呼。",
+    "shared": "允许它读取与好友共享的笔记",
+    "sharedHint": "共享的笔记里也有你好友写的内容。",
+    "kept": "如果想对助手隐藏某一篇笔记，可以使用这篇笔记的菜单。",
+    "keptCount": {
+      "=0": "没有对 {name} 隐藏的笔记",
+      "other": "已对 {name} 隐藏 {count} 篇笔记"
+    }
+  },
+  "keep": "对助手隐藏",
+  "history": {
+    "button": "历史对话",
+    "title": "对话",
+    "empty": "还没有对话",
+    "untitled": "无标题对话",
+    "delete": "删除这个对话…",
+    "deleteTitle": "删除这个对话？",
+    "deleteMessage": "这个对话会被永久删除。它对你的笔记所做的更改会保留。",
+    "deleteConfirm": "删除"
+  },
+  "plan": {
+    "title": "套餐与额度",
+    "freeHint": "Pro 让助手的每月额度大幅提升，并为你提供 10 GB 的加密同步空间。",
+    "pro": "Thought Desk Pro",
+    "proHint": "助手的每月额度更大，另有 10 GB 的加密同步空间。",
+    "renews": "将于 {date}续订。",
+    "ends": "已取消。Pro 可使用至 {date}。",
+    "upgrade": "升级到 Pro",
+    "manage": "付款方式与收据",
+    "note": "付款由 Polar 处理，在浏览器中完成。你可以随时在这里取消订阅。",
+    "failed": "无法打开付款页面。请检查网络连接后重试。",
+    "cancelLabel": "停止为 Pro 付费",
+    "cancelHint": "Pro 可继续使用至 {date}，之后不会再扣费。",
+    "cancelHintNoDate": "Pro 可继续使用到已付费的期限结束，之后不会再扣费。",
+    "cancel": "取消订阅",
+    "cancelTitle": "取消订阅 Thought Desk Pro？",
+    "cancelConfirm": "取消订阅",
+    "cancelMessage": "Pro 可继续使用至 {date}，之后不会再扣费。到期后，助手会恢复为免费额度，同步空间恢复为 1 GB，已同步的内容不会被删除。在那之前，你可以随时改变主意。",
+    "cancelMessageNoDate": "Pro 可继续使用到已付费的期限结束，之后不会再扣费。到期后，助手会恢复为免费额度，同步空间恢复为 1 GB，已同步的内容不会被删除。",
+    "cancelFailed": "无法在这里更改订阅。请重试，或通过“付款方式与收据”在 Polar 上操作。",
+    "keepLabel": "改变主意了？",
+    "keepHint": "保留 Pro，它会照常续订。",
+    "keep": "保留 Pro",
+    "rowFree": "免费版",
+    "rowPro": "Pro",
+    "estimate": "每月大约可提 {total} 个问题 · 本月还剩约 {left} 个",
+    "estimateNone": "每月大约可提 {total} 个问题 · 本月已用完",
+    "left": "今天还剩约 {left} 个",
+    "leftNone": "今天已用完",
+    "meter": "本月已用额度",
+    "priceMonthly": "每月 $9.99",
+    "priceBoth": "每月 $9.99 或每年 $79（省 34%）",
+    "benefit": "每月可提的问题约为免费版的 30 倍，另有 10 GB 的加密同步空间。"
+  },
+  "pro": {
+    "lead": "助手的每月额度大幅提升，另有 10 GB 的加密同步空间。",
+    "billed": "按月付费，直到你取消为止。如有税费，会在下一页付款前加上。",
+    "cancel": "可随时在应用内取消。取消后，Pro 可继续使用到已付费的期限结束。",
+    "refund": "觉得不合适？在 7 天内给我们发邮件，即可全额退款（须符合合理使用原则）。",
+    "refundYearly": "觉得不合适？在 14 天内给我们发邮件，即可全额退款（须符合合理使用原则）。",
+    "age": "订阅者须年满 18 周岁，或已获得父母或监护人的同意。",
+    "agree": "我已阅读并同意<terms>《使用条款》</terms>和<privacy>《隐私政策》</privacy>。",
+    "continue": "前往付款",
+    "note": "款项由我们的经销商 Polar 收取，付款在浏览器中 Polar 自己的页面上完成。",
+    "changed": "条款刚刚有更新。请重新阅读并勾选。",
+    "billedYearly": "按年付费，直到你取消为止。如有税费，会在下一页付款前加上。",
+    "cadence": "付款周期",
+    "monthly": "按月 · $9.99",
+    "yearly": "按年 · $79（省 34%）"
+  }
+}

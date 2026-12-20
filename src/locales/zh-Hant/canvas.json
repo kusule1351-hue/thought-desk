@@ -1,0 +1,195 @@
+{
+  "kinds": {
+    "text": "文字",
+    "sticky": "便利貼",
+    "rect": "矩形",
+    "ellipse": "橢圓形",
+    "image": "圖片",
+    "video": "影片",
+    "embed": "網頁",
+    "page": "頁面",
+    "database": "資料庫",
+    "link": "連結"
+  },
+  "itemLabel": "{kind}：{text}",
+  "emptyItem": "空白",
+  "placeholder": "寫點什麼…",
+  "editing": "正在編輯{kind}",
+  "inTrash": "「{title}」在垃圾桶裡",
+  "pageMissing": "這個頁面已刪除",
+  "databaseMissing": "這個資料庫已刪除",
+  "shortcutGroup": "畫布",
+  "tools": {
+    "label": "畫布工具",
+    "select": "選取",
+    "hand": "手形",
+    "text": "文字",
+    "sticky": "便利貼",
+    "rect": "矩形",
+    "ellipse": "橢圓形",
+    "connector": "連接線",
+    "image": "圖片",
+    "video": "影片",
+    "page": "頁面",
+    "database": "資料庫",
+    "link": "連結",
+    "embed": "嵌入"
+  },
+  "zoom": {
+    "in": "放大",
+    "out": "縮小",
+    "actual": "縮放至 100%",
+    "fit": "縮放至適當大小",
+    "selection": "縮放至選取範圍",
+    "label": "縮放",
+    "menu": "縮放 {zoom}，更多選項",
+    "title": "縮放",
+    "snap": "貼齊項目",
+    "background": "背景",
+    "dots": "圓點",
+    "plain": "空白"
+  },
+  "colors": {
+    "sand": "沙黃",
+    "sage": "灰綠",
+    "sky": "天藍",
+    "lilac": "淡紫",
+    "blush": "淡粉",
+    "stone": "淺灰"
+  },
+  "pick": {
+    "page": "加入頁面",
+    "database": "加入資料庫",
+    "findPage": "尋找頁面",
+    "findDatabase": "尋找資料庫",
+    "noPages": "找不到頁面",
+    "noDatabases": "找不到資料庫"
+  },
+  "link": {
+    "title": "連結",
+    "address": "網址",
+    "name": "標題（選填）",
+    "place": "新增連結"
+  },
+  "onlyMedia": "這裡只能加入圖片和影片。",
+  "video": {
+    "file": "影片檔案…",
+    "web": "影片連結…",
+    "cantPlay": "這部影片無法在這裡播放。"
+  },
+  "embed": {
+    "title": "嵌入",
+    "address": "網址",
+    "place": "嵌入",
+    "notEmbeddable": "卡片裡只能顯示公開網路上的 https 網址。",
+    "videoTitle": "影片連結",
+    "videoAddress": "YouTube、Vimeo 或 Loom 網址",
+    "notVideo": "這不是 YouTube、Vimeo 或 Loom 影片的網址。",
+    "placeVideo": "新增影片",
+    "load": "載入",
+    "play": "播放",
+    "loadNamed": "載入「{title}」",
+    "playNamed": "播放「{title}」",
+    "clickToLoad": "按一下即可載入",
+    "clickToPlay": "按一下即可播放",
+    "loading": "正在載入…",
+    "reload": "重新載入",
+    "openBrowser": "在瀏覽器中開啟",
+    "refused": "{host} 不允許在其他應用程式中顯示。",
+    "slow": "{host} 載入逾時。",
+    "invalid": "這個網址無法在卡片中顯示。",
+    "showAsLink": "顯示為連結",
+    "showAsEmbed": "顯示為嵌入網頁",
+    "stillFile": "{name}（縮圖）"
+  },
+  "describe": {
+    "title": "描述圖片",
+    "message": "這段簡短的描述會由螢幕閱讀器讀出，也會顯示在圖片下方。",
+    "placeholder": "圖片裡有什麼"
+  },
+  "describeVideo": {
+    "title": "描述影片",
+    "message": "這段簡短的描述會由螢幕閱讀器讀出，也會顯示在影片下方。",
+    "placeholder": "影片裡有什麼"
+  },
+  "deleted": {
+    "other": "已刪除 {count} 個項目"
+  },
+  "deletedConnector": "已刪除連接線",
+  "connected": "已將 {from} 連接到 {to}",
+  "connecting": "正在從 {item} 開始連接。移到目標後按 Enter，按 Esc 取消。",
+  "connectTarget": "目標：{item}",
+  "connectCancelled": "已取消連接",
+  "menu": {
+    "edit": "編輯",
+    "openSide": "在側邊開啟",
+    "front": "移至最上層",
+    "back": "移至最下層",
+    "editLabel": "編輯文字",
+    "addLabel": "新增文字",
+    "arrows": "箭頭",
+    "arrowNone": "無箭頭",
+    "arrowEnd": "終點箭頭",
+    "arrowBoth": "兩端箭頭",
+    "reverse": "反轉方向",
+    "addText": "在這裡新增文字",
+    "addSticky": "在這裡新增便利貼",
+    "paste": "貼上",
+    "selectAll": "全選"
+  },
+  "ctx": {
+    "label": "項目動作",
+    "duplicate": "建立副本",
+    "connect": "連接",
+    "delete": "刪除",
+    "describe": "描述",
+    "editLink": "編輯連結"
+  },
+  "label": "畫布：{title}",
+  "roleDescription": "畫布",
+  "connectors": "連接線",
+  "connector": "從 {from} 到 {to} 的連接線",
+  "connectorLabelled": "從 {from} 到 {to} 的連接線：{label}",
+  "labelField": "連接線文字",
+  "empty": {
+    "title": "一張空白的畫布",
+    "body": "把便利貼、頁面和圖片並排擺放，再用箭頭把相關的想法連起來。",
+    "addNote": "新增便利貼",
+    "addPage": "加入頁面",
+    "hint": "在任何地方按兩下就能開始寫，也可以把圖片、連結或頁面拖曳進來。"
+  },
+  "unavailable": "這個版本不支援畫布。這張畫布會妥善保留，可以在支援畫布的版本中開啟。",
+  "new": "新增畫布",
+  "addInside": "在裡面新增畫布",
+  "io": {
+    "exportPng": "匯出為 PNG",
+    "exportSelection": {
+      "=1": "將選取的項目匯出為 PNG",
+      "other": "將選取的 {count} 個項目匯出為 PNG"
+    },
+    "exportCanvas": "匯出為 JSON Canvas",
+    "importCanvas": "匯入 JSON Canvas…",
+    "info": "建立於 {date}",
+    "notCanvas": "「{name}」不是 JSON Canvas 檔案。",
+    "nothing": "「{name}」裡沒有可以加入的內容。",
+    "imported": {
+      "other": "已加入 {count} 個項目"
+    }
+  },
+  "cantWriteTogether": "畫布目前還不能分享給好友一起寫。",
+  "command": "新增畫布",
+  "commandWords": "白板 畫板 圖表 流程圖 示意圖 心智圖 草圖 繪圖 塗鴉",
+  "newNamed": "新增畫布「{query}」",
+  "kind": "畫布",
+  "sidebar": {
+    "title": "畫布",
+    "add": "新增畫布",
+    "show": "在側邊欄顯示「畫布」",
+    "hidden": "「畫布」已隱藏，可以在「設定 → 側邊欄」重新顯示。"
+  },
+  "slash": {
+    "title": "畫布",
+    "description": "放在頁面裡的畫布，可以擺便利貼、頁面和箭頭",
+    "keywords": "白板 畫板 圖表 流程圖 示意圖 心智圖"
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "kinds": {
+    "image": "圖片",
+    "pdf": "PDF",
+    "document": "文件",
+    "spreadsheet": "試算表",
+    "presentation": "簡報",
+    "audio": "音訊",
+    "video": "影片",
+    "archive": "壓縮檔",
+    "code": "程式碼",
+    "text": "純文字",
+    "file": "檔案"
+  },
+  "files": {
+    "subtitle": {
+      "other": "{count} 個檔案 · {size}"
+    },
+    "emptySubtitle": "你附加和拖曳進來的檔案，全都在這裡",
+    "addFiles": "新增檔案",
+    "layout": "版面配置",
+    "grid": "格狀",
+    "list": "清單",
+    "kindFilter": "類型",
+    "filter": {
+      "all": "全部",
+      "images": "圖片",
+      "documents": "文件",
+      "media": "媒體",
+      "otherKinds": "其他",
+      "unused": "未使用"
+    },
+    "sortBy": "排序依據",
+    "sort": {
+      "dateAdded": "加入日期",
+      "name": "名稱",
+      "size": "大小"
+    },
+    "search": "搜尋檔案",
+    "missing": "已遺失",
+    "usedInPlaces": {
+      "other": "用於 {count} 處"
+    },
+    "uses": {
+      "=0": "未使用",
+      "other": "{count} 處使用"
+    },
+    "noMatches": "沒有符合的項目",
+    "noMatchesText": "換個名稱試試。",
+    "nothingHere": "這裡什麼都沒有",
+    "nothingHereText": "沒有這種類型的檔案。",
+    "empty": "還沒有檔案",
+    "emptyText": "把檔案拖曳到這裡、附加到作業，或拖曳到頁面裡。檔案都會留在這台電腦上。",
+    "dropToAdd": "放開即可加入「檔案」",
+    "addedFile": "已加入「{name}」",
+    "addedFiles": {
+      "other": "已加入 {count} 個檔案"
+    },
+    "tooLarge": "「{name}」超過 {limit}",
+    "trashTitle": "要移至垃圾桶嗎？",
+    "trashInUse": {
+      "other": "有 {count} 個地方正在使用「{name}」。在你清空垃圾桶之前，這些地方仍然可以正常使用它。"
+    },
+    "movedToTrash": "已將「{name}」移至垃圾桶",
+    "savedToDownloads": "已將「{name}」儲存到「下載」資料夾"
+  },
+  "preview": {
+    "label": "檔案預覽",
+    "unreadable": "無法讀取這個檔案。",
+    "missing": "Thought Desk 資料夾裡找不到這個檔案。",
+    "noPreview": "這種類型的檔案無法預覽。",
+    "openInDefaultApp": "以預設應用程式開啟",
+    "details": "詳細資料",
+    "kind": "類型",
+    "size": "大小",
+    "added": "加入時間",
+    "usedIn": "使用位置",
+    "notUsed": "沒有頁面或作業使用這個檔案",
+    "gone": "這個檔案已經不在你的檔案庫裡。"
+  },
+  "flashcards": {
+    "emptySubtitle": "在任何頁面製作卡片，然後到這裡學習",
+    "dueToday": {
+      "=0": "今天的都學完了",
+      "other": "今天有 {count} 張待學習"
+    },
+    "cardsInDeck": {
+      "other": "共 {count} 張卡片，{decks} 個牌組"
+    },
+    "cardsInDecks": {
+      "other": "共 {count} 張卡片，{decks} 個牌組"
+    },
+    "study": {
+      "=0": "學習",
+      "other": "學習 {count} 張"
+    },
+    "allDecks": "所有牌組",
+    "decks": "牌組",
+    "otherDecks": "其他牌組",
+    "studyDue": "學習到期的卡片",
+    "studyAll": "學習所有卡片",
+    "openPage": "開啟頁面",
+    "resetProgress": "重設進度",
+    "empty": "還沒有字卡",
+    "emptyText": "在任何頁面輸入 /字卡。寫好正面後按 Enter 寫背面，再按 Enter 換下一張卡片。",
+    "startDeck": "建立牌組",
+    "cardCount": {
+      "other": "{count} 張卡片"
+    },
+    "due": {
+      "other": "{count} 張到期"
+    },
+    "new": {
+      "other": "{count} 張新卡片"
+    },
+    "mastered": "已熟記 {percent}%",
+    "nothingDue": "沒有到期的卡片，明天再來吧。",
+    "noCards": "還沒有字卡。在頁面裡輸入 /字卡。",
+    "resetTitle": "要重設進度嗎？",
+    "resetMessage": "「{title}」裡的每張卡片都會變回新卡片。",
+    "reset": "重設"
+  },
+  "study": {
+    "label": "學習「{title}」",
+    "shuffle": "打亂順序",
+    "shuffled": "已打亂順序",
+    "answerFirst": "先看答案",
+    "answerFirstOn": "先看答案（已開啟）",
+    "progress": "{learned}/{total}",
+    "review": "複習",
+    "new": "新卡片",
+    "reviewAnswerFirst": "複習 · 先看答案",
+    "newAnswerFirst": "新卡片 · 先看答案",
+    "nothingWritten": "這一面沒有內容",
+    "noAnswer": "（沒有寫答案）",
+    "complete": "本次學習完成",
+    "summary": {
+      "other": "{count} 張卡片 · 記住 {percent}% · {duration}"
+    },
+    "breakdown": "第一次作答的情況",
+    "neededAnotherLook": {
+      "other": "{count} 張需要再看一次。"
+    },
+    "moreDue": {
+      "=0": "今天沒有其他到期的卡片了。",
+      "other": "今天還有 {count} 張到期。"
+    },
+    "twoSentences": "{first}{second}",
+    "seconds": {
+      "other": "{count} 秒"
+    },
+    "minutes": {
+      "other": "{count} 分鐘"
+    },
+    "hoursMinutes": "{hours} 小時 {minutes} 分鐘",
+    "undoTip": "收回上一次的作答",
+    "undo": "復原",
+    "howWell": "這張你記得多熟？",
+    "spaceToShow": "按空白鍵顯示答案",
+    "done": "完成",
+    "showAnswer": "顯示答案"
+  },
+  "grades": {
+    "again": "重來",
+    "hard": "困難",
+    "good": "良好",
+    "easy": "簡單"
+  },
+  "gaps": {
+    "now": "馬上",
+    "days": {
+      "other": "{count} 天"
+    },
+    "weeks": {
+      "other": "{count} 週"
+    },
+    "months": {
+      "other": "{count} 個月"
+    },
+    "years": {
+      "other": "{count} 年"
+    }
+  },
+  "controls": {
+    "filter": "篩選",
+    "color": "顏色",
+    "custom": "自訂",
+    "customColor": "自訂顏色",
+    "hueStrength": "色相 {hue}°，濃度 {strength}%"
+  }
+}

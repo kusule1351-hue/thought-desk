@@ -1,0 +1,182 @@
+{
+  "history": {
+    "clearUndone": {
+      "=1": "已撤销清空单元格",
+      "other": "已撤销清空 {count} 个单元格"
+    },
+    "clearRedone": {
+      "=1": "已重做清空单元格",
+      "other": "已重做清空 {count} 个单元格"
+    },
+    "fillDownUndone": "已撤销向下填充",
+    "fillDownRedone": "已重做向下填充",
+    "pasteUndone": "已撤销粘贴",
+    "pasteRedone": "已重做粘贴",
+    "setManyUndone": {
+      "other": "已撤销为 {count} 行设置“{name}”"
+    },
+    "setManyRedone": {
+      "other": "已重做为 {count} 行设置“{name}”"
+    }
+  },
+  "addedRows": {
+    "other": "已添加 {count} 行"
+  },
+  "row": {
+    "dragToMove": "拖动可移动",
+    "select": "选择行",
+    "showSubItems": "展开子项",
+    "hideSubItems": "收起子项",
+    "subItemCount": {
+      "other": "{count} 个子项"
+    },
+    "addSubItem": "添加子项",
+    "openAsPage": "以页面形式打开"
+  },
+  "selection": {
+    "count": {
+      "other": "已选择 {count} 行"
+    },
+    "setProperty": "设置属性",
+    "clear": "取消选择",
+    "selectAll": "选择所有行"
+  },
+  "freeze": {
+    "frozen": "冻结的列",
+    "frozenOverflow": "冻结的列（宽度超出这个窗口）",
+    "noLongerFits": "冻结的列在这个窗口中已经放不下了。",
+    "unfreeze": "取消冻结"
+  },
+  "addProperty": "添加属性",
+  "rows": "行",
+  "group": {
+    "show": "展开分组",
+    "hide": "收起分组",
+    "newRowIn": "在“{group}”中新建行",
+    "newRowHere": "在这里新建行"
+  },
+  "empty": {
+    "noMatches": "没有符合这个视图条件的行。",
+    "noRows": "还没有行。点击<strong>新建</strong>，或从电子表格中粘贴行。"
+  },
+  "calculate": "计算",
+  "header": {
+    "openFullPage": "以整页形式打开",
+    "changeIcon": "更换图标",
+    "addIcon": "添加图标",
+    "addDescription": "添加说明"
+  },
+  "viewTabs": "视图",
+  "addView": "添加视图",
+  "tabMenu": {
+    "settings": "设置",
+    "moveLeft": "左移",
+    "moveRight": "右移"
+  },
+  "deleteView": "删除视图",
+  "viewSettings": "视图设置",
+  "toolbar": {
+    "searchRows": "搜索行",
+    "search": "搜索",
+    "filter": "筛选",
+    "sort": "排序",
+    "automations": "自动化",
+    "automationsOn": {
+      "other": "已开启 {count} 条自动化规则"
+    },
+    "settingsTip": "布局、分组和属性",
+    "templates": "模板",
+    "templateCount": {
+      "other": "{count} 个模板"
+    }
+  },
+  "shownOfTotal": {
+    "other": "{shown}/{count} 行"
+  },
+  "clearFilters": "清除",
+  "loadingRows": "正在加载行…",
+  "dropCsv": "松开即可添加 CSV 中的行",
+  "panel": {
+    "filter": "筛选",
+    "sort": "排序",
+    "settings": "设置",
+    "templates": "模板",
+    "automations": "自动化"
+  },
+  "layoutHint": {
+    "table": "行和列",
+    "board": "按列排列的卡片",
+    "gallery": "按网格排列的卡片",
+    "list": "简洁的列表",
+    "calendar": "按日期排列",
+    "chart": "汇总数据一目了然",
+    "timeline": "用条形显示日期",
+    "form": "填表即可添加行"
+  },
+  "addViewHint": {
+    "board": "按状态排列的卡片",
+    "gallery": "带图片的卡片",
+    "list": "简洁清爽"
+  },
+  "view": {
+    "name": "视图名称",
+    "layout": "布局",
+    "columnsFrom": "分列依据",
+    "groupBy": "分组依据",
+    "noGroup": "无",
+    "hideEmptyGroups": "隐藏空分组",
+    "startsOn": "开始日期",
+    "showBy": "显示依据",
+    "endsOn": "结束日期",
+    "ownEndDate": "自身的结束日期",
+    "titleList": "标题列表",
+    "subItems": "子项",
+    "subItemsNested": "显示在父项下",
+    "subItemsFlat": "作为普通行显示",
+    "turnOnSubItems": "开启",
+    "turnOffSubItems": "关闭子项",
+    "templateStart": "新建行时使用",
+    "emptyRow": "空白行",
+    "untitledTemplate": "无标题模板",
+    "chart": "图表",
+    "chartType": "图表类型",
+    "chartBars": "柱状图",
+    "chartDonut": "环形图",
+    "chartLine": "折线图",
+    "slices": "扇区",
+    "alongBottom": "横轴",
+    "measure": "统计值",
+    "countRows": "行数",
+    "sumOf": "“{name}”的总和",
+    "averageOf": "“{name}”的平均值",
+    "cardSize": "卡片大小",
+    "sizeSmall": "小",
+    "sizeMedium": "中",
+    "sizeLarge": "大",
+    "cardPicture": "卡片图片",
+    "noPicture": "无",
+    "firstImage": "页面中的第一张图片",
+    "wrap": "长文本自动换行",
+    "newRows": "新行位置",
+    "newRowsBottom": "底部",
+    "newRowsTop": "顶部",
+    "columns": "列",
+    "onEachCard": "每张卡片上显示",
+    "automatic": "自动",
+    "automaticNote": "目前显示每一行已填写的属性。也可以自己选择要显示哪些属性。",
+    "exportCsv": "导出为 CSV",
+    "opensInExcel": "可用 Excel 打开",
+    "duplicate": "创建视图副本"
+  },
+  "newDatabase": {
+    "title": "新建数据库",
+    "lede": "数据库中的行可以排序、筛选，还能以表格、看板、画廊、日历或图表的形式查看。每一行也是一个页面，可以在里面写笔记。",
+    "importTitle": "导入电子表格",
+    "importText": "来自 Excel、Google Sheets 或 Notion 的 CSV 文件。列的类型会自动识别。",
+    "tip": "提示：可以把电子表格中的行直接粘贴到任意表格里。"
+  },
+  "block": {
+    "deleted": "这个数据库已被删除。",
+    "inTrash": "“{title}”在回收站中。"
+  }
+}

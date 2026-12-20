@@ -1,0 +1,94 @@
+{
+  "head": {
+    "changeIcon": "更換圖示",
+    "addIcon": "新增圖示",
+    "addTag": "新增標籤"
+  },
+  "starters": {
+    "region": "開始寫這個頁面",
+    "startWith": "快速開始",
+    "database": "資料庫",
+    "databaseHint": "在這個頁面加入表格、看板或追蹤表"
+  },
+  "menu": {
+    "addToFavorites": "加入最愛",
+    "removeFromFavorites": "從最愛移除",
+    "openInNewTab": "在新分頁中開啟",
+    "modClick": "{mod}+按一下",
+    "altClick": "Alt+按一下",
+    "duplicateWithRows": "包含所有列",
+    "exportCsv": "匯出為 CSV",
+    "liveSession": "即時協作…",
+    "liveSessionHint": "正在一起寫",
+    "inviteFriend": "邀請好友…",
+    "shareToWeb": "分享到網路…",
+    "addSubpage": "新增子頁面",
+    "saveAsTemplate": "儲存為範本",
+    "newRowFromTemplate": "從範本新增一列",
+    "studyFlashcards": {
+      "other": "學習 {count} 張字卡"
+    },
+    "fullWidth": "全寬",
+    "copyAsMarkdown": "複製為 Markdown",
+    "exportPdf": "匯出為 PDF",
+    "exportWord": "匯出為 Word",
+    "exportMarkdown": "匯出為 Markdown",
+    "databaseInfo": {
+      "other": "{count} 列 · 建立於 {date}"
+    },
+    "pageInfo": {
+      "other": "{count} 字 · 建立於 {date}"
+    }
+  },
+  "copiedAsMarkdown": "已複製為 Markdown",
+  "savedToDownloads": "已將「{file}」儲存到「下載」資料夾",
+  "showInFolder": "在資料夾中顯示",
+  "item": {
+    "openNotesPage": "開啟筆記頁面",
+    "createNotesPage": "建立筆記頁面",
+    "showInCalendar": "在行事曆中顯示"
+  },
+  "assignment": {
+    "markDone": "標示為已完成",
+    "markNotDone": "標示為未完成",
+    "inProgress": "進行中",
+    "due": "截止日期",
+    "nextWeek": "下週",
+    "noDueDate": "無截止日期"
+  },
+  "event": {
+    "openNotes": "開啟筆記",
+    "takeNotes": "做筆記",
+    "skipDate": "略過這一天",
+    "deleteSeries": "刪除整個重複行程"
+  },
+  "file": {
+    "renameTitle": "重新命名檔案",
+    "preview": "預覽",
+    "getInfo": "查看資訊",
+    "openInDefaultApp": "以預設應用程式開啟",
+    "saveCopy": "儲存副本到「下載」資料夾",
+    "renameMenu": "重新命名…"
+  },
+  "tag": {
+    "renameTitle": "重新命名標籤",
+    "deleteTitle": "要刪除標籤嗎？",
+    "deleteMessage": {
+      "=0": "「#{name}」將會刪除。",
+      "other": "「#{name}」會從 {count} 個項目中移除，這些項目本身會保留。"
+    }
+  },
+  "export": {
+    "progress": "正在匯出你的筆記…",
+    "progressDatabase": "正在匯出你的筆記…「{name}」",
+    "progressCount": "正在匯出你的筆記…（{done}/{total}）",
+    "done": {
+      "other": "已將 {count} 個頁面匯出到「{folder}」資料夾"
+    },
+    "folderName": "Thought Desk 匯出 {date}",
+    "attachmentsFolder": "附件",
+    "databasesFolder": "資料庫",
+    "reservedName": "{name}（頁面）",
+    "missingImage": "[{alt}]"
+  }
+}

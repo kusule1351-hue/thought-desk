@@ -1,0 +1,472 @@
+{
+  "language": {
+    "label": "语言",
+    "hint": "菜单、按钮和消息所用的语言。更改后窗口会重新启动。",
+    "system": "跟随系统（{language}）"
+  },
+  "general": {
+    "title": "通用"
+  },
+  "you": {
+    "name": "名字",
+    "nameHint": "“主页”会用它来问候你",
+    "yourName": "你的名字"
+  },
+  "account": {
+    "title": "账号",
+    "username": "@{username}",
+    "usernameEmail": "@{username} · {email}",
+    "noUsername": "还没有用户名",
+    "noUsernameEmail": "还没有用户名 · {email}",
+    "editProfile": "编辑个人资料…",
+    "signedOut": "未登录",
+    "signedOutHint": "登录后可以添加好友、一起写。你的笔记仍保存在这台电脑上。",
+    "signIn": "登录…",
+    "delete": {
+      "heading": "离开 Thought Desk",
+      "label": "删除账号",
+      "hint": "永久删除你的登录信息、个人资料、好友和云端副本。这台电脑上的笔记会保留。",
+      "button": "删除账号…",
+      "title": "删除你的账号？",
+      "titleFor": "删除账号 {who}？",
+      "message": "这会删除你的登录信息、个人资料和好友、云端副本以及助手的用量记录，并取消 Thought Desk Pro。此操作无法撤销。这台电脑上的笔记会保留。",
+      "confirm": "删除账号",
+      "codeTitle": "输入我们发送的验证码",
+      "codeMessage": "为了确认是你本人，我们已向 {email} 发送了 6 位验证码。",
+      "codePlaceholder": "6 位验证码",
+      "done": "你的账号已删除。",
+      "signedOut": "请先登录。",
+      "offline": "无法连接 Thought Desk 的服务器，因此没有删除任何内容。请检查网络连接后重试。",
+      "unproved": "需要重新验证你的身份。没有删除任何内容。请再试一次。",
+      "failed": "暂时无法删除账号。没有删除任何内容。请稍后重试，或发邮件至 support@thoughtdesk.org。",
+      "unavailable": "目前无法在这里删除账号。请发邮件至 support@thoughtdesk.org，我们会帮你删除。"
+    }
+  },
+  "sync": {
+    "label": "同步空间",
+    "used": "已使用 {used}，共 {limit}",
+    "left": "已使用 {used}，共 {limit} · 剩余 {left}",
+    "full": "同步空间已满。在你腾出空间之前，新的更改会留在这台电脑上。",
+    "loading": "正在检查同步空间…",
+    "failed": "暂时无法检查同步空间。",
+    "welcome": {
+      "title": "送你 1 GB 免费同步空间",
+      "body": "让笔记同步到你的每一台电脑，并经过加密，只有你能查看。",
+      "gotIt": "知道了",
+      "setUp": "设置同步",
+      "signIn": "登录并设置"
+    },
+    "offHint": "让笔记同步到你的每一台电脑，并经过加密，只有你能查看。",
+    "turnOn": "开启同步",
+    "create": {
+      "title": "保存你的恢复密钥",
+      "hint": "如果你丢失了这个密钥，又失去了所有电脑，云端副本将无法打开。你电脑上的笔记不受影响。",
+      "keyLabel": "恢复密钥",
+      "copy": "复制",
+      "copied": "恢复密钥已复制",
+      "saved": "我已保存恢复密钥",
+      "continue": "继续",
+      "copyNote": "复制后 30 秒，剪贴板会自动清空。"
+    },
+    "join": {
+      "title": "输入你的恢复密钥",
+      "hint": "这个账号已经设置过同步。请输入当时保存的恢复密钥。",
+      "placeholder": "恢复密钥",
+      "wrong": "这个恢复密钥无法打开你同步的笔记。请检查后重试。",
+      "empty": "这个云端副本里还没有任何内容。如果你没有它的恢复密钥，可以改为新建一个。",
+      "startOver": "新建云端副本",
+      "lost": "丢失了恢复密钥，而且没有电脑还在同步？你可以删除云端副本并重新开始。你电脑上的笔记会保留。",
+      "replace": "删除并重新开始…",
+      "replaceConfirm": {
+        "title": "删除云端副本并重新开始？",
+        "message": "云端副本中的所有内容都会从服务器上删除，且无法撤销。随后会用这台电脑上的笔记新建一个副本，并生成新的恢复密钥。你电脑上的笔记会保留。为了确认是你本人，我们会先通过邮件给你发送验证码。",
+        "confirm": "删除并重新开始"
+      }
+    },
+    "unlock": {
+      "title": "同步需要你的恢复密钥",
+      "hint": "这台电脑已经没有打开同步笔记的密钥了。输入恢复密钥后即可继续同步。",
+      "button": "解锁"
+    },
+    "setup": {
+      "title": "正在设置同步。你可以继续工作。",
+      "starting": "正在准备…",
+      "pulling": "正在获取你的笔记…",
+      "text": "正在合并你的页面…",
+      "pushing": "正在上传你的笔记…",
+      "offline": "正在等待网络连接…"
+    },
+    "status": {
+      "idle": "已是最新",
+      "syncing": "正在同步…",
+      "offline": "离线，联网后会自动同步",
+      "clock": "电脑的时钟不准",
+      "update": "更新 Thought Desk 后才能继续同步",
+      "full": "同步空间已满",
+      "gone": "云端副本已被删除。这台电脑上的笔记不受影响。关闭再重新开启同步，即可新建一个。",
+      "error": "同步遇到问题，稍后会重试",
+      "signedOut": "重新登录后才能继续同步",
+      "conflicts": "同步不断遇到来自另一台电脑的更改，稍后会重试"
+    },
+    "lastSynced": "上次同步：{time}",
+    "never": "尚未同步",
+    "syncNow": "立即同步",
+    "turnOff": "关闭同步",
+    "turnOffConfirm": {
+      "title": "关闭同步？",
+      "message": "这台电脑将停止同步。你的笔记会留在这里，云端副本也会保留。再次开启同步时，需要输入恢复密钥。",
+      "confirm": "关闭同步"
+    },
+    "deleteCopy": "删除云端副本",
+    "deleteConfirm": {
+      "title": "删除云端副本？",
+      "message": "这会从云端移除 Thought Desk 同步的所有内容，且无法撤销：服务器上的内容将无法找回。你的其他电脑会停止同步。你电脑上的笔记会保留。",
+      "confirm": "删除云端副本"
+    },
+    "errors": {
+      "offline": "无法连接同步服务器。请检查网络连接后重试。",
+      "clock": "这台电脑的时钟误差超过了 10 分钟。请校准时间后重试。",
+      "update": "请先更新 Thought Desk，再使用同步。",
+      "taken": "同步刚刚在另一台电脑上设置好了。请输入那台电脑上生成的恢复密钥。",
+      "generic": "同步未能启动。请稍后重试。",
+      "gone": "这台电脑对应的云端副本已被删除或替换，因此没有删除任何内容。",
+      "signedOut": "请重新登录后再使用同步。",
+      "closed": "这个账号暂时还不能使用同步。",
+      "unproved": "需要重新验证你的身份。没有删除任何内容。请再试一次。"
+    },
+    "unreadable": {
+      "other": "有 {count} 项内容无法在这台电脑上读取"
+    },
+    "backup": {
+      "text": "这台电脑上保留了一份开启同步之前的笔记副本。",
+      "delete": "删除备份",
+      "deleteConfirm": {
+        "title": "删除备份？",
+        "message": "这会删除开启同步之前生成的那份笔记副本。此操作无法撤销，Thought Desk 中的笔记不受影响。",
+        "confirm": "删除备份"
+      }
+    }
+  },
+  "appearance": {
+    "title": "外观",
+    "theme": "主题",
+    "themes": {
+      "light": "浅色",
+      "dark": "深色",
+      "auto": "自动"
+    },
+    "colorTheme": "配色主题",
+    "colorThemeHint": "背景和文字的配色，浅色与深色模式均适用",
+    "customTheme": "自定义",
+    "themeColor": "主题颜色",
+    "ownTheme": "你自己的主题",
+    "ownThemeHint": "转动色轮选择颜色，越靠近边缘，颜色越浓。浅色和深色版本会自动配套生成，并保证文字清晰易读。",
+    "tint": "色彩浓度",
+    "themeIdeas": {
+      "ocean": "海洋",
+      "forest": "森林",
+      "sand": "沙滩",
+      "blush": "樱粉",
+      "lavender": "薰衣草",
+      "mint": "薄荷"
+    },
+    "accentColor": "强调色",
+    "customAccent": "自定义 · {hex}",
+    "brightness": "亮度",
+    "hexColor": "十六进制颜色值",
+    "previewButton": "按钮",
+    "previewSelected": "选中的文字",
+    "pageFont": "页面字体",
+    "pageFontHint": "标题和正文",
+    "fonts": {
+      "sans": "默认",
+      "serif": "衬线",
+      "mono": "等宽"
+    },
+    "fontSample": "文字",
+    "zoom": "缩放",
+    "zoomHint": "整体放大或缩小，也可以按住 {mod} 滚动鼠标滚轮",
+    "zoomHintMac": "整体放大或缩小，也可以在触控板上双指开合",
+    "zoomLevel": "缩放 {level}，重置为 {normal}",
+    "textSize": "文字大小",
+    "textSizeHint": "页面上文字的大小",
+    "textSizes": {
+      "small": "小",
+      "default": "默认",
+      "large": "大",
+      "xlarge": "更大"
+    }
+  },
+  "sidebar": {
+    "title": "侧边栏",
+    "show": {
+      "home": "在侧边栏中显示“主页”",
+      "study": "在侧边栏中显示“学习中心”",
+      "calendar": "在侧边栏中显示“日历”",
+      "files": "在侧边栏中显示“文件”",
+      "friends": "在侧边栏中显示“协作”",
+      "favorites": "在侧边栏中显示“收藏”",
+      "databases": "在侧边栏中显示“数据库”",
+      "tags": "在侧边栏中显示“标签”"
+    },
+    "note": "隐藏的项目仍然可以通过快捷键或搜索打开。在侧边栏中右键点击某一项，也可以直接把它隐藏。"
+  },
+  "writing": {
+    "title": "写作",
+    "spellcheck": "拼写检查",
+    "spellcheckHint": "给疑似拼错的单词加下划线"
+  },
+  "capture": {
+    "title": "快速记录",
+    "anywhere": "随处记录",
+    "anywhereHint": "即使 Thought Desk 在后台，按 {shortcut} 也能打开“快速记录”",
+    "anywhereHintNoShortcut": "即使 Thought Desk 在后台，按它的快捷键也能打开“快速记录”"
+  },
+  "calendar": {
+    "title": "日历",
+    "weekStart": "每周起始日",
+    "import": "导入日历",
+    "importHint": "从 .ics 文件导入课程表和截止日期（Canvas、Google、Outlook）",
+    "importButton": "导入…"
+  },
+  "reminders": {
+    "title": "提醒",
+    "assignments": "作业",
+    "assignmentsHint": "设有截止时间的，还会在截止前一小时再提醒一次",
+    "assignmentReminders": "作业提醒",
+    "assignmentsOff": "关闭",
+    "eveningBefore": "前一天晚上",
+    "thatMorning": "当天早上",
+    "events": "日程开始前",
+    "eventsHint": "仅限设有开始时间的日程",
+    "eventReminders": "日程提醒",
+    "eventsOff": "关闭",
+    "minutes": {
+      "other": "{count} 分钟"
+    }
+  },
+  "courses": {
+    "title": "课程",
+    "add": "添加课程",
+    "changeColor": "更改颜色",
+    "assignmentCount": {
+      "other": "{count} 项作业"
+    },
+    "empty": "课程可以把作业和日程归在一起，并用同一种颜色标记。",
+    "renameTitle": "重命名课程"
+  },
+  "storage": {
+    "title": "存储",
+    "pages": {
+      "other": "<num>{count}</num><noun>页面</noun>"
+    },
+    "assignments": {
+      "other": "<num>{count}</num><noun>作业</noun>"
+    },
+    "events": {
+      "other": "<num>{count}</num><noun>日程</noun>"
+    },
+    "files": {
+      "other": "<num>{count}</num><noun>文件</noun>"
+    },
+    "size": "大小",
+    "sizes": "数据库 {database} · 文件 {files}",
+    "location": "位置",
+    "copyPath": "复制路径",
+    "pathCopied": "文件夹路径已复制",
+    "change": "更改…",
+    "missing": "找不到所选的文件夹",
+    "missingHint": "Thought Desk 启动时找不到 {path}，所以这里显示的是它自己文件夹中的笔记。请连接对应的磁盘后重启，或者继续使用这个文件夹。",
+    "useThisFolder": "使用这个文件夹",
+    "ownFolder": "Thought Desk 自己的文件夹",
+    "useDefault": "使用默认位置",
+    "cloud": "这个文件夹位于 {service} 中",
+    "cloudHint": "只在一台电脑上使用没有问题。切勿在两台电脑上同时打开这些笔记，否则数据库可能会损坏。备份会单独保存在这台电脑上。",
+    "backups": "备份",
+    "backupLast": "上次备份：{date}",
+    "backupNone": "还没有备份。Thought Desk 启动一分钟后会创建第一份。",
+    "backupDamaged": "数据库未通过检查，因此没有创建新备份。已有的备份都会保留。",
+    "backupFailed": "上次备份未能完成。Thought Desk 每小时会重试一次。",
+    "openBackups": "打开文件夹",
+    "restore": "恢复…",
+    "restoreThis": "恢复",
+    "restoreFrom": "恢复 {date} 的备份",
+    "restoreConfirm": {
+      "title": "恢复这份备份？",
+      "message": "Thought Desk 将重启，并把笔记恢复到 {date} 时的状态。你现在的笔记会被移到笔记文件夹下的“{replaced}”文件夹，不会被删除。你添加的文件保持不变。",
+      "messageSync": "Thought Desk 将重启，并把笔记恢复到 {date} 时的状态。你现在的笔记会被移到笔记文件夹下的“{replaced}”文件夹，不会被删除。你添加的文件保持不变。同步已开启，因此云端副本中已有的更改之后会重新同步回来。",
+      "confirm": "恢复备份"
+    },
+    "export": "导出所有笔记",
+    "exportHint": "每个页面导出为一个 Markdown 文件，文件夹结构与侧边栏一致；数据库导出为 CSV，并附带用到的文件。",
+    "exportButton": "导出…",
+    "import": "导入笔记",
+    "importHint": "从 Obsidian、Notion 或 Markdown 文件夹导入。导入的笔记会放在一个新页面下。",
+    "importButton": "导入…",
+    "noteBackups": "所有内容都存储在上方显示的文件夹里：一个 SQLite 文件，外加一个存放文件的文件夹。Thought Desk 大约每天把数据库复制到备份文件夹一次，并保留最近 7 天和更早 4 周的备份。你添加的文件不包含在备份中。"
+  },
+  "about": {
+    "title": "关于",
+    "version": "Thought Desk {version}",
+    "updating": "正在更新…",
+    "updatingPercent": "正在更新 {percent}…",
+    "install": "安装 {version}",
+    "checking": "正在检查…",
+    "check": "检查更新",
+    "welcome": "欢迎界面",
+    "welcomeHint": "首次安装后看到的简短导览：你的名字、外观，以及三件值得了解的事",
+    "showWelcome": "再次显示"
+  },
+  "keyboard": {
+    "title": "键盘快捷键",
+    "resetAll": "全部重置",
+    "intro": "点击某个快捷键，然后按下新的按键。按 {escape} 取消，按 {backspace} 移除。",
+    "noShortcut": "无快捷键",
+    "needsModifier": "请加上 {mod} 或 {alt}，以免影响正常打字",
+    "usedFor": "{keys} 已用于“{command}”",
+    "takenFrom": "已从“{command}”移到这里",
+    "worksAnywhere": "在电脑上随处可用",
+    "whenNotTyping": "不在输入文字时",
+    "backToDefault": "恢复默认",
+    "reset": "重置“{command}”的快捷键",
+    "keysLabel": "{command}：{keys}。更改快捷键",
+    "keysLabelNone": "{command}：无。更改快捷键",
+    "orKeys": "{first} 或 {second}",
+    "or": "或",
+    "pressKeys": "按下快捷键…",
+    "none": "无",
+    "inEditor": "编辑器中"
+  },
+  "help": {
+    "dialog": "键盘快捷键",
+    "inPage": "页面中",
+    "markdown": "在行首输入",
+    "typeThenSpace": "<typed>{type}</typed><sep>然后按</sep><keycap>{space}</keycap>",
+    "inTable": "数据库表格中",
+    "tableKeys": {
+      "save": "保存单元格",
+      "next": "下一个单元格",
+      "newLine": "在文本中换行",
+      "cancel": "取消编辑",
+      "undo": "撤销更改"
+    },
+    "openAnyTime": "随时按 <kbd>{mod}</kbd><kbd>/</kbd> 打开这个面板",
+    "change": "更改快捷键"
+  },
+  "shortcutGroups": {
+    "general": "通用",
+    "tabs": "标签页",
+    "goTo": "前往",
+    "calendar": "日历"
+  },
+  "commands": {
+    "search": "搜索所有内容",
+    "newPage": "新建页面",
+    "capture": "快速记录",
+    "sidebar": "显示或隐藏侧边栏",
+    "split": "分屏（在旁边再打开一个页面）",
+    "theme": "切换浅色或深色",
+    "help": "键盘快捷键",
+    "back": "后退",
+    "forward": "前进",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "zoomReset": "实际大小",
+    "newTab": "新建标签页",
+    "closeTab": "关闭标签页",
+    "nextTab": "下一个标签页",
+    "prevTab": "上一个标签页",
+    "moveTabLeft": "向左移动标签页",
+    "moveTabRight": "向右移动标签页",
+    "calendarPrev": "上个月或上一周",
+    "calendarNext": "下个月或下一周",
+    "calendarToday": "今天"
+  },
+  "editorCommands": {
+    "selectAll": "全选",
+    "bold": "粗体",
+    "copy": "复制",
+    "duplicateBlock": "创建块副本",
+    "inlineCode": "行内代码",
+    "italic": "斜体",
+    "save": "保存",
+    "underline": "下划线",
+    "paste": "粘贴",
+    "cut": "剪切",
+    "redo": "重做",
+    "undo": "撤销",
+    "strikethrough": "删除线",
+    "highlight": "高亮",
+    "inlineMath": "行内公式",
+    "heading1": "标题 1",
+    "heading2": "标题 2",
+    "heading3": "标题 3",
+    "closeWindow": "关闭窗口"
+  },
+  "editorKeys": {
+    "insertBlock": "插入块",
+    "mention": "链接到页面、作业或文件",
+    "addLink": "为所选文字添加链接",
+    "formatting": "粗体、斜体、下划线",
+    "inlineMathSelection": "行内公式（或把所选文字转为公式）",
+    "inlineMathTyping": "输入时自动转为行内公式",
+    "formula": "公式中：选用建议、跳到下一个空位、完成",
+    "indent": "缩进列表项",
+    "flashcards": "闪卡：显示答案，然后评分"
+  },
+  "markdownKeys": {
+    "heading": "标题",
+    "bulletedList": "项目符号列表",
+    "numberedList": "编号列表",
+    "checklist": "待办清单",
+    "quote": "引用",
+    "codeBlock": "代码块",
+    "mathBlock": "公式块",
+    "divider": "分隔线"
+  },
+  "keys": {
+    "escape": "Esc",
+    "delete": "Del",
+    "backspace": "Backspace",
+    "pageUp": "PgUp",
+    "pageDown": "PgDn",
+    "home": "Home",
+    "end": "End",
+    "insert": "Insert",
+    "shift": "Shift",
+    "ctrl": "Ctrl",
+    "tab": "Tab",
+    "enter": "Enter",
+    "space": "空格",
+    "numpad": "小键盘 {key}",
+    "numpadAdd": "小键盘 +",
+    "numpadSubtract": "小键盘 -",
+    "numpadMultiply": "小键盘 *",
+    "numpadDivide": "小键盘 /",
+    "numpadDecimal": "小键盘 .",
+    "numpadEnter": "小键盘 Enter",
+    "numpadEqual": "小键盘 =",
+    "numpadComma": "小键盘 ,"
+  },
+  "colors": {
+    "red": "红色",
+    "orange": "橙色",
+    "yellow": "黄色",
+    "green": "绿色",
+    "teal": "青色",
+    "blue": "蓝色",
+    "indigo": "靛蓝色",
+    "purple": "紫色",
+    "pink": "粉色",
+    "gray": "灰色",
+    "graphite": "石墨色"
+  },
+  "palettes": {
+    "default": "默认",
+    "paper": "纸张",
+    "slate": "岩灰",
+    "sage": "灰绿",
+    "rose": "玫瑰",
+    "dusk": "暮色"
+  }
+}

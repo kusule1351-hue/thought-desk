@@ -1,0 +1,266 @@
+{
+  "pageContent": "頁面內容",
+  "blockType": {
+    "paragraph": "文字",
+    "h1": "標題 1",
+    "h2": "標題 2",
+    "h3": "標題 3",
+    "bulletList": "項目符號清單",
+    "orderedList": "編號清單",
+    "taskList": "待辦清單",
+    "blockquote": "引用",
+    "codeBlock": "程式碼",
+    "callout": "標註"
+  },
+  "slash": {
+    "group": {
+      "basic": "基本區塊",
+      "media": "媒體",
+      "planner": "作業與行程",
+      "pages": "頁面",
+      "study": "學習",
+      "inline": "行內"
+    },
+    "empty": "沒有符合的區塊",
+    "text": {
+      "description": "一般段落",
+      "keywords": "段落 內文 本文 純文字 文本"
+    },
+    "h1": {
+      "description": "大標題",
+      "glyph": "H1",
+      "keywords": "標題 大標題 一級標題 主標題 h1"
+    },
+    "h2": {
+      "description": "中標題",
+      "glyph": "H2",
+      "keywords": "標題 中標題 二級標題 副標題 h2"
+    },
+    "h3": {
+      "description": "小標題",
+      "glyph": "H3",
+      "keywords": "標題 小標題 三級標題 h3"
+    },
+    "todo": {
+      "description": "用核取方塊追蹤待辦事項",
+      "keywords": "待辦 待辦事項 代辦 任務 清單 檢查清單 核取方塊 勾選 打勾"
+    },
+    "bullet": {
+      "description": "簡單的項目符號清單",
+      "keywords": "無序清單 列表 清單 圓點 條列 ul"
+    },
+    "numbered": {
+      "description": "有編號的清單",
+      "keywords": "有序清單 列表 清單 編號 數字 條列 ol"
+    },
+    "toggle": {
+      "title": "摺疊清單",
+      "description": "把內容收合起來",
+      "keywords": "摺疊 折疊 摺疊列表 折疊列表 展開 收合 收起 詳細資料"
+    },
+    "quote": {
+      "description": "摘錄一段引文",
+      "keywords": "引文 引言 引述 blockquote"
+    },
+    "callout": {
+      "description": "讓重點更醒目",
+      "keywords": "提示 注意 資訊 警告 提示框 重點 備註"
+    },
+    "divider": {
+      "title": "分隔線",
+      "description": "分隔不同段落",
+      "keywords": "分割線 橫線 水平線 hr"
+    },
+    "code": {
+      "description": "一段程式碼",
+      "keywords": "程式碼區塊 程式碼片段 程式 代碼 pre"
+    },
+    "math": {
+      "title": "數學方程式",
+      "description": "獨立一行的方程式，以 LaTeX 撰寫",
+      "keywords": "方程式 公式 數學 數學式 物理 化學 latex tex katex"
+    },
+    "inlineMath": {
+      "title": "行內方程式",
+      "description": "句子裡的方程式",
+      "keywords": "方程式 公式 數學 數學式 行內 latex tex katex"
+    },
+    "table": {
+      "title": "表格",
+      "description": "列與欄",
+      "keywords": "格線 網格 試算表"
+    },
+    "image": {
+      "title": "圖片",
+      "description": "從電腦上傳",
+      "keywords": "照片 相片 影像 圖檔 上傳 png jpg"
+    },
+    "file": {
+      "title": "檔案",
+      "description": "從檔案庫附加檔案",
+      "keywords": "附件 附加 上傳 文件 檔案庫 pdf"
+    },
+    "assignment": {
+      "title": "作業",
+      "description": "新增一項作業並連結到這裡",
+      "keywords": "功課 報告 任務 截止 期限 待辦 課程"
+    },
+    "event": {
+      "title": "行程",
+      "description": "加入行事曆並連結到這裡",
+      "keywords": "會議 講座 上課 考試 活動 行事曆 日曆"
+    },
+    "page": {
+      "title": "頁面",
+      "description": "在這個頁面中嵌入子頁面",
+      "keywords": "子頁面 新增 下層 巢狀"
+    },
+    "database": {
+      "title": "資料庫",
+      "description": "直接在這裡加入表格、看板或追蹤表",
+      "keywords": "表格 看板 追蹤 清單 列表 圖庫 試算表 範本 行內 kanban notion"
+    },
+    "linkedDatabase": {
+      "title": "連結資料庫",
+      "description": "顯示現有的資料庫",
+      "keywords": "現有 既有 嵌入 檢視 連結 表格 看板",
+      "menuHeader": "顯示資料庫",
+      "none": "還沒有資料庫，新增一個"
+    },
+    "link": {
+      "title": "連結",
+      "description": "提及頁面、作業或檔案",
+      "keywords": "提及 標註 引用 參照 雙向連結 wiki"
+    },
+    "flashcard": {
+      "title": "字卡",
+      "description": "一個詞彙和它的答案，留著之後學習",
+      "keywords": "卡片 閃卡 單字卡 學習 詞彙 單字 定義 問題 答案 測驗 背誦 記憶 anki"
+    },
+    "date": {
+      "title": "今天的日期",
+      "keywords": "今天 今日 現在 時間 日期"
+    }
+  },
+  "blockMenu": {
+    "turnInto": "轉換成",
+    "moveUp": "上移",
+    "moveDown": "下移"
+  },
+  "blockHandle": {
+    "add": "在下方新增區塊",
+    "drag": "拖曳即可移動",
+    "options": "按一下開啟選單"
+  },
+  "bubble": {
+    "bold": "粗體",
+    "italic": "斜體",
+    "underline": "底線",
+    "strikethrough": "刪除線",
+    "inlineCode": "行內程式碼",
+    "math": "方程式",
+    "highlight": "醒目提示",
+    "color": "顏色",
+    "link": "連結",
+    "sample": "文",
+    "textColor": {
+      "group": "文字顏色",
+      "row": "文字",
+      "defaultTip": "預設",
+      "default": "預設文字顏色",
+      "red": "紅色文字",
+      "orange": "橘色文字",
+      "yellow": "黃色文字",
+      "green": "綠色文字",
+      "teal": "藍綠色文字",
+      "blue": "藍色文字",
+      "indigo": "靛色文字",
+      "purple": "紫色文字",
+      "pink": "粉紅色文字",
+      "gray": "灰色文字"
+    },
+    "highlightColor": {
+      "group": "醒目提示顏色",
+      "row": "醒目提示",
+      "noneTip": "無",
+      "none": "無醒目提示",
+      "red": "紅色醒目提示",
+      "orange": "橘色醒目提示",
+      "yellow": "黃色醒目提示",
+      "green": "綠色醒目提示",
+      "teal": "藍綠色醒目提示",
+      "blue": "藍色醒目提示",
+      "indigo": "靛色醒目提示",
+      "purple": "紫色醒目提示",
+      "pink": "粉紅色醒目提示",
+      "gray": "灰色醒目提示"
+    },
+    "linkForm": {
+      "placeholder": "貼上或輸入連結",
+      "open": "在瀏覽器中開啟",
+      "remove": "移除連結",
+      "apply": "套用"
+    }
+  },
+  "table": {
+    "addRow": "在下方新增一列",
+    "addColumn": "在右側新增一欄",
+    "deleteRow": "刪除列",
+    "deleteColumn": "刪除欄",
+    "toggleHeader": "切換標題列",
+    "delete": "刪除表格"
+  },
+  "placeholder": {
+    "paragraph": "寫點什麼，或輸入 / 使用指令",
+    "heading": "標題 {level}",
+    "toggle": "摺疊清單",
+    "flashcardFront": "詞彙或問題",
+    "flashcardBack": "定義或答案",
+    "listItem": "清單"
+  },
+  "remoteImage": {
+    "label": "來自 {host} 的圖片"
+  },
+  "starters": {
+    "lecture": {
+      "label": "上課筆記",
+      "hint": "重點、問題和總結",
+      "title": "上課筆記 · {date}",
+      "keyIdeas": "重點",
+      "questions": "想問的問題",
+      "summary": "總結",
+      "followUp": "課後待辦",
+      "review": "下次上課前複習這份筆記"
+    },
+    "study": {
+      "label": "複習大綱",
+      "hint": "要複習的主題、做成字卡的重要詞彙，還有練習題",
+      "title": "複習大綱",
+      "topics": "主題",
+      "keyTerms": "重要詞彙",
+      "cardsIntro": "每張卡片的正面是詞彙，背面是它的意思。可以在「字卡」裡學習這些卡片。",
+      "practice": "練習題"
+    },
+    "formulas": {
+      "label": "公式表",
+      "hint": "要記熟的公式、每個符號的意思，以及一題例題",
+      "title": "公式表",
+      "keyFormulas": "重點公式",
+      "where": "其中…",
+      "workedExample": "例題",
+      "remember": "要記住的重點"
+    },
+    "cards": {
+      "label": "字卡",
+      "hint": "輸入問題，按 Enter 寫答案，再按 Enter 換下一張卡片",
+      "title": "字卡"
+    },
+    "checklist": {
+      "label": "檢查清單",
+      "hint": "列出要做的事（也會顯示在「首頁」）",
+      "title": "待辦事項"
+    }
+  },
+  "taskCheckbox": "待辦事項「{text}」的核取方塊",
+  "taskCheckboxEmpty": "空白待辦事項的核取方塊"
+}

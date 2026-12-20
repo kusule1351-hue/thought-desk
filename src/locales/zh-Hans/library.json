@@ -1,0 +1,191 @@
+{
+  "kinds": {
+    "image": "图片",
+    "pdf": "PDF",
+    "document": "文档",
+    "spreadsheet": "电子表格",
+    "presentation": "演示文稿",
+    "audio": "音频",
+    "video": "视频",
+    "archive": "压缩包",
+    "code": "代码",
+    "text": "文本",
+    "file": "文件"
+  },
+  "files": {
+    "subtitle": {
+      "other": "{count} 个文件 · {size}"
+    },
+    "emptySubtitle": "你添加的附件和拖入的文件，都在这里",
+    "addFiles": "添加文件",
+    "layout": "布局",
+    "grid": "网格",
+    "list": "列表",
+    "kindFilter": "类型",
+    "filter": {
+      "all": "全部",
+      "images": "图片",
+      "documents": "文档",
+      "media": "媒体",
+      "otherKinds": "其他",
+      "unused": "未使用"
+    },
+    "sortBy": "排序方式",
+    "sort": {
+      "dateAdded": "添加日期",
+      "name": "名称",
+      "size": "大小"
+    },
+    "search": "搜索文件",
+    "missing": "已丢失",
+    "usedInPlaces": {
+      "other": "已在 {count} 处使用"
+    },
+    "uses": {
+      "=0": "未使用",
+      "other": "{count} 处使用"
+    },
+    "noMatches": "没有匹配项",
+    "noMatchesText": "换个名称试试。",
+    "nothingHere": "这里什么都没有",
+    "nothingHereText": "没有这种类型的文件。",
+    "empty": "还没有文件",
+    "emptyText": "把文件拖到这里、添加为作业附件，或拖进页面。文件都保存在这台电脑上。",
+    "dropToAdd": "松开即可添加到“文件”",
+    "addedFile": "已添加“{name}”",
+    "addedFiles": {
+      "other": "已添加 {count} 个文件"
+    },
+    "tooLarge": "“{name}”超过了 {limit}",
+    "trashTitle": "移到回收站？",
+    "trashInUse": {
+      "other": "有 {count} 处正在使用“{name}”。清空回收站之前，这些地方仍能正常使用它。"
+    },
+    "movedToTrash": "已将“{name}”移到回收站",
+    "savedToDownloads": "已将“{name}”保存到“下载”文件夹"
+  },
+  "preview": {
+    "label": "文件预览",
+    "unreadable": "无法读取这个文件。",
+    "missing": "Thought Desk 文件夹中找不到这个文件。",
+    "noPreview": "这种类型的文件无法预览。",
+    "openInDefaultApp": "用默认应用打开",
+    "details": "详细信息",
+    "kind": "类型",
+    "size": "大小",
+    "added": "添加时间",
+    "usedIn": "使用位置",
+    "notUsed": "未在任何页面或作业中使用",
+    "gone": "这个文件已不在你的文件库中。"
+  },
+  "flashcards": {
+    "emptySubtitle": "在任意页面中制作卡片，然后在这里学习",
+    "dueToday": {
+      "=0": "全部学完了",
+      "other": "今天有 {count} 张待学习"
+    },
+    "cardsInDeck": {
+      "other": "共 {count} 张卡片，{decks} 个牌组"
+    },
+    "cardsInDecks": {
+      "other": "共 {count} 张卡片，{decks} 个牌组"
+    },
+    "study": {
+      "=0": "学习",
+      "other": "学习 {count} 张"
+    },
+    "allDecks": "所有牌组",
+    "decks": "牌组",
+    "otherDecks": "其他牌组",
+    "studyDue": "学习到期卡片",
+    "studyAll": "学习全部卡片",
+    "openPage": "打开页面",
+    "resetProgress": "重置进度",
+    "empty": "还没有闪卡",
+    "emptyText": "在任意页面中输入 /闪卡。写好正面后按 Enter 写背面，再按 Enter 开始下一张卡片。",
+    "startDeck": "创建牌组",
+    "cardCount": {
+      "other": "{count} 张卡片"
+    },
+    "due": {
+      "other": "{count} 张到期"
+    },
+    "new": {
+      "other": "{count} 张新卡片"
+    },
+    "mastered": "已掌握 {percent}%",
+    "nothingDue": "没有到期的卡片，明天再来吧。",
+    "noCards": "还没有闪卡。在页面中输入 /闪卡。",
+    "resetTitle": "重置进度？",
+    "resetMessage": "“{title}”中的每张卡片都会重新变成新卡片。",
+    "reset": "重置"
+  },
+  "study": {
+    "label": "学习“{title}”",
+    "shuffle": "打乱顺序",
+    "shuffled": "已打乱顺序",
+    "answerFirst": "先看答案",
+    "answerFirstOn": "先看答案（已开启）",
+    "progress": "{learned}/{total}",
+    "review": "复习",
+    "new": "新卡片",
+    "reviewAnswerFirst": "复习 · 先看答案",
+    "newAnswerFirst": "新卡片 · 先看答案",
+    "nothingWritten": "这一面没有内容",
+    "noAnswer": "（未填写答案）",
+    "complete": "本次学习完成",
+    "summary": {
+      "other": "{count} 张卡片 · 记住 {percent}% · {duration}"
+    },
+    "breakdown": "首次作答情况",
+    "neededAnotherLook": {
+      "other": "{count} 张需要再看一遍。"
+    },
+    "moreDue": {
+      "=0": "今天没有其他到期的卡片了。",
+      "other": "今天还有 {count} 张到期。"
+    },
+    "twoSentences": "{first}{second}",
+    "seconds": {
+      "other": "{count} 秒"
+    },
+    "minutes": {
+      "other": "{count} 分钟"
+    },
+    "hoursMinutes": "{hours} 小时 {minutes} 分钟",
+    "undoTip": "撤回上一次作答",
+    "undo": "撤销",
+    "howWell": "你记得怎么样？",
+    "spaceToShow": "按空格键显示答案",
+    "done": "完成",
+    "showAnswer": "显示答案"
+  },
+  "grades": {
+    "again": "重来",
+    "hard": "困难",
+    "good": "良好",
+    "easy": "简单"
+  },
+  "gaps": {
+    "now": "马上",
+    "days": {
+      "other": "{count} 天"
+    },
+    "weeks": {
+      "other": "{count} 周"
+    },
+    "months": {
+      "other": "{count} 个月"
+    },
+    "years": {
+      "other": "{count} 年"
+    }
+  },
+  "controls": {
+    "filter": "筛选",
+    "color": "颜色",
+    "custom": "自定义",
+    "customColor": "自定义颜色",
+    "hueStrength": "色相 {hue}°，浓度 {strength}%"
+  }
+}

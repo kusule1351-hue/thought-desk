@@ -1,0 +1,199 @@
+{
+  "title": "計畫",
+  "search": {
+    "words": "看板 任務 待辦 欄位 進度 規劃 週計畫 kanban"
+  },
+  "sidebar": {
+    "show": "在側邊欄顯示「計畫」",
+    "hidden": "「計畫」已隱藏，可以在「設定 → 側邊欄」重新顯示。"
+  },
+  "newCard": "新增卡片",
+  "summary": {
+    "doing": {
+      "other": "{count} 項進行中"
+    },
+    "overdue": {
+      "other": "{count} 項已逾期"
+    }
+  },
+  "columns": {
+    "todo": "待辦",
+    "doing": "進行中",
+    "review": "待檢查",
+    "done": "已完成"
+  },
+  "kinds": {
+    "todo": "待辦",
+    "doing": "進行中",
+    "done": "已完成"
+  },
+  "board": {
+    "defaultName": "我的計畫",
+    "untitled": "無標題看板",
+    "boards": "看板",
+    "new": "新增看板",
+    "rename": "重新命名看板…",
+    "delete": "刪除看板",
+    "newTitle": "新增看板",
+    "namePlaceholder": "看板名稱",
+    "create": "建立",
+    "renameTitle": "重新命名看板",
+    "deleted": "已刪除「{name}」",
+    "switch": "{name}，切換看板",
+    "switchTip": "切換、重新命名或新增看板"
+  },
+  "column": {
+    "untitled": "無標題欄位",
+    "newTitle": "新增欄位",
+    "namePlaceholder": "欄位名稱",
+    "add": "新增欄位",
+    "renameTitle": "重新命名欄位",
+    "rename": "重新命名…",
+    "moveLeft": "左移",
+    "moveRight": "右移",
+    "collapse": "收合",
+    "expand": "展開「{name}」",
+    "countsAs": "對應狀態",
+    "delete": "刪除欄位",
+    "handle": "欄位",
+    "headLabel": {
+      "other": "{name}，{count} 張卡片"
+    },
+    "menu": "「{name}」的選項",
+    "menuTip": "欄位選項",
+    "doneHidden": {
+      "other": "已隱藏 {count} 張已完成的卡片"
+    },
+    "noneMatch": "沒有符合的卡片",
+    "empty": "把卡片拖曳到這裡，或按 N",
+    "showMore": {
+      "other": "再顯示 {count} 張"
+    },
+    "showLess": "收合"
+  },
+  "toast": {
+    "moved": "已移至「{name}」",
+    "reordered": "已移動卡片",
+    "columnMoved": "已移動「{name}」",
+    "kindChanged": "已變更「{name}」的對應狀態",
+    "columnDeleted": "已刪除「{name}」",
+    "removed": "已將「{title}」從看板移除",
+    "deleted": "已刪除「{title}」",
+    "sampleLoaded": "已新增範例看板"
+  },
+  "pull": {
+    "button": "加入作業",
+    "title": "加入作業",
+    "text": "還沒放上這個看板",
+    "courses": "課程",
+    "allCourses": "所有課程",
+    "noCourse": "無課程",
+    "listLabel": "作業",
+    "selectAll": "全選",
+    "selectNone": "取消全選",
+    "add": {
+      "other": "將 {count} 項加入看板"
+    },
+    "addNone": "加入看板",
+    "lands": "會依狀態放進對應的欄位。",
+    "added": {
+      "other": "已加入 {count} 項作業"
+    },
+    "allOn": "你的所有作業都已經在這個看板上了。",
+    "noneOpen": "沒有未完成的作業。請到「學習中心」新增。"
+  },
+  "card": {
+    "untitled": "無標題",
+    "role": "卡片",
+    "markDone": "標示為已完成",
+    "markOpen": "標示為未完成",
+    "assignment": "作業",
+    "assignmentTip": "已連結到「學習中心」的作業",
+    "due": "截止日期",
+    "overdue": "已逾期",
+    "daysAgo": {
+      "other": "{count} 天前"
+    },
+    "estimate": "預估時間",
+    "minutes": "{n} 分鐘",
+    "hours": "{n} 小時",
+    "hoursMinutes": "{h} 小時 {m} 分",
+    "points": "點數 {n}",
+    "checklist": "檢查清單",
+    "checked": "{done}/{total}",
+    "attachments": {
+      "other": "{count} 個附件"
+    },
+    "notesPage": "有筆記頁面"
+  },
+  "sample": {
+    "essay": "歷史報告",
+    "essaySources": "找三份參考資料",
+    "essayOutline": "寫大綱",
+    "essayDraft": "初稿",
+    "reading": "讀第 4 章",
+    "flashcards": "複習字卡",
+    "problemSet": "習題 3",
+    "lab": "實驗報告",
+    "quiz": "模擬小考"
+  },
+  "add": {
+    "open": "新增卡片",
+    "placeholder": "要做什麼？",
+    "label": "在「{name}」新增卡片",
+    "hint": "Enter 新增 · Esc 完成",
+    "button": "新增"
+  },
+  "priority": {
+    "none": "無",
+    "low": "低",
+    "medium": "中",
+    "high": "高",
+    "lowLabel": "低優先順序",
+    "mediumLabel": "中優先順序",
+    "highLabel": "高優先順序"
+  },
+  "inspector": {
+    "label": "卡片詳細資料",
+    "more": "更多",
+    "linked": "已連結到「學習中心」",
+    "linkedText": "修改標題、截止日期、課程或優先順序後，這項作業在其他地方也會一併更新。",
+    "openAssignment": "開啟作業",
+    "remove": "從看板移除",
+    "delete": "刪除卡片",
+    "title": "標題",
+    "titlePlaceholder": "卡片標題",
+    "status": "欄位",
+    "due": "截止",
+    "clearDue": "清除截止日期",
+    "priority": "優先順序",
+    "estimate": "預估時間",
+    "noEstimate": "無預估時間",
+    "points": "點數",
+    "noCourse": "無課程",
+    "checklist": "檢查清單",
+    "checklistItem": "檢查項目",
+    "addItem": "新增項目",
+    "removeItem": "移除項目",
+    "notes": "備註",
+    "notesPlaceholder": "新增備註…"
+  },
+  "filter": {
+    "label": "篩選",
+    "search": "搜尋卡片",
+    "course": "課程",
+    "anyCourse": "不限課程",
+    "noCourse": "無課程",
+    "priority": "優先順序",
+    "anyPriority": "不限優先順序",
+    "week": "本週截止",
+    "hideDone": "隱藏已完成",
+    "clear": "清除篩選"
+  },
+  "empty": {
+    "title": "規劃你要做的事",
+    "text": "什麼事都可以建一個看板：一個學期、一份專題，或課餘的小計畫。需要時，隨時可以從「學習中心」把作業加進來。",
+    "hint": "在看板上任何地方按 N，就能新增卡片。",
+    "sample": "載入範例學習看板"
+  }
+}

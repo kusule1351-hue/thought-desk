@@ -1,0 +1,158 @@
+{
+  "title": "分享到网络",
+  "lead": "用这个页面生成一个网页，并得到可以分享的链接。这里的笔记不受影响。",
+  "notice": "这会生成一份未加密的公开副本，任何拿到链接的人都能阅读。",
+  "needAccount": "分享到网络需要账号。",
+  "signIn": "登录",
+  "leftOut": {
+    "databases": {
+      "other": "{count} 个数据库"
+    },
+    "files": {
+      "other": "{count} 个文件"
+    },
+    "pictures": {
+      "other": "{count} 张图片"
+    },
+    "line": "{items}不会显示。"
+  },
+  "skipped": {
+    "other": "有 {count} 张图片未能包含在内。"
+  },
+  "link": "公开链接",
+  "copy": "复制",
+  "copied": "链接已复制",
+  "copyLink": "复制链接",
+  "copyDone": "已复制",
+  "open": "打开",
+  "openLink": "在浏览器中打开",
+  "notPublished": "未发布",
+  "publish": "发布",
+  "publishing": "正在发布…",
+  "update": "更新",
+  "updating": "正在更新…",
+  "unpublish": "取消发布",
+  "unpublishing": "正在取消发布…",
+  "publishedOn": "发布于 {time}",
+  "updatedOn": "上次更新于 {time}",
+  "changed": "有未发布的更改",
+  "upToDate": "已是最新 · 更新于 {time}",
+  "unpublished": "页面已取消发布",
+  "unpublishConfirm": {
+    "title": "取消发布这个页面？",
+    "message": "链接将会失效。再次发布会生成新的链接。",
+    "confirm": "取消发布"
+  },
+  "usage": {
+    "other": "已发布 {used} 个页面，上限 {count} 个"
+  },
+  "upgrade": "升级到 Pro",
+  "full": {
+    "free": {
+      "other": "免费版最多可发布 {count} 个页面。"
+    },
+    "pro": {
+      "other": "Pro 最多可发布 {count} 个页面。"
+    },
+    "unpublish": {
+      "=1": "先取消发布一个页面，才能发布这个页面。",
+      "other": "先取消发布 {count} 个页面，才能发布这个页面。"
+    },
+    "unpublishOrUpgrade": {
+      "=1": "先取消发布一个页面，才能发布这个页面；也可以升级到 Pro，最多可发布 {pro} 个。",
+      "other": "先取消发布 {count} 个页面，才能发布这个页面；也可以升级到 Pro，最多可发布 {pro} 个。"
+    },
+    "line": "{fact}{action}"
+  },
+  "errors": {
+    "signedOut": "需要登录才能发布。",
+    "closed": "你的账号暂时还不能使用发布功能。",
+    "blocked": "这个账号的发布功能已被关闭。如果你认为这是误判，请发邮件至 support@thoughtdesk.org。",
+    "off": "发布功能暂时不可用。请稍后重试。",
+    "tooBig": "这个页面太大，无法发布。文字和图片合计不能超过 {size} MB。",
+    "pictures": "这个页面显示的图片超过了 {limit} 张。请移除一些后重试。",
+    "type": "图片“{name}”的格式无法在网页上显示。",
+    "day": "你今天已经发布了 {limit} 次，达到了每日上限。请明天再试。",
+    "bad": "无法发布这个页面。",
+    "offline": "无法连接服务器。请检查网络连接后重试。",
+    "failed": "出了点问题。请稍后重试。"
+  },
+  "settings": {
+    "title": "已发布的页面",
+    "count": "{count}/{limit}",
+    "empty": "还没有发布任何页面。可以在页面菜单中使用“分享到网络”。",
+    "failed": "无法加载已发布的页面。"
+  },
+  "forms": {
+    "title": "将表单分享到网络",
+    "button": "分享到网络…",
+    "lead": "把这个表单放到网上。任何拿到链接的人都能填写，每份回答都会成为数据库中的一行。",
+    "notice": "任何拿到链接的人都能作答。在这个应用把回答添加到数据库之前，回答会以未加密的形式保存在服务器上。",
+    "needAccount": "把表单分享到网络需要账号。",
+    "leftOut": {
+      "other": "有 {count} 个问题无法在网页表单中显示。"
+    },
+    "waiting": {
+      "=0": "没有待收取的回答",
+      "other": "{count} 份回答待收取"
+    },
+    "collected": {
+      "other": "目前已有 {count} 份回答添加到数据库"
+    },
+    "collectNow": "立即收取",
+    "collecting": "正在收取…",
+    "accepting": "接受回答",
+    "closedNote": "链接仍然有效，但页面会显示不再接受回答。",
+    "notShared": "未分享",
+    "sharedOn": "分享于 {time}",
+    "changed": "有未分享的更改",
+    "upToDate": "已是最新 · 更新于 {time}",
+    "share": "分享",
+    "sharing": "正在分享…",
+    "stop": "停止分享",
+    "stopping": "正在停止…",
+    "stopped": "表单已停止分享",
+    "noneNew": "没有新回答",
+    "arrived": {
+      "other": "已将 {count} 份新回答添加到“{database}”"
+    },
+    "stopConfirm": {
+      "title": "停止分享这个表单？",
+      "message": "尚未收取的回答会先添加到数据库，然后链接将会失效。",
+      "confirm": "停止分享"
+    },
+    "usage": {
+      "other": "已分享 {used} 个表单，上限 {count} 个"
+    },
+    "full": {
+      "free": {
+        "other": "免费版最多可分享 {count} 个表单。"
+      },
+      "pro": {
+        "other": "Pro 最多可分享 {count} 个表单。"
+      },
+      "stop": {
+        "=1": "先停止分享一个表单，才能分享这个表单。",
+        "other": "先停止分享 {count} 个表单，才能分享这个表单。"
+      },
+      "stopOrUpgrade": {
+        "=1": "先停止分享一个表单，才能分享这个表单；也可以升级到 Pro，最多可分享 {pro} 个。",
+        "other": "先停止分享 {count} 个表单，才能分享这个表单；也可以升级到 Pro，最多可分享 {pro} 个。"
+      }
+    },
+    "errors": {
+      "signedOut": "需要登录才能分享表单。",
+      "closed": "你的账号暂时还不能把表单分享到网络。",
+      "blocked": "这个账号的表单分享功能已被关闭。如果你认为这是误判，请发邮件至 support@thoughtdesk.org。",
+      "off": "表单分享功能暂时不可用。请稍后重试。",
+      "busy": "你的另一台电脑正在收取回答。请稍后重试。",
+      "empty": "这个表单里没有可以在网页表单中显示的问题。",
+      "bad": "无法分享这个表单。"
+    },
+    "settings": {
+      "title": "已分享的表单",
+      "empty": "还没有分享任何表单。可以在表单视图中使用“分享到网络”。",
+      "failed": "无法加载已分享的表单。"
+    }
+  }
+}

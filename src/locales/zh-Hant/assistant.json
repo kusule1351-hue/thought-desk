@@ -1,0 +1,205 @@
+{
+  "tools": {
+    "searching": "正在筆記中搜尋「{query}」",
+    "reading": "正在閱讀「{title}」",
+    "listing": "正在查看筆記"
+  },
+  "changes": {
+    "createNote": "建立筆記「{title}」",
+    "createdNote": "已建立筆記「{title}」",
+    "editNote": "編輯「{title}」",
+    "editedNote": "已編輯「{title}」",
+    "addCards": {
+      "other": "在「{title}」新增 {count} 張字卡"
+    },
+    "addedCards": {
+      "other": "已在「{title}」新增 {count} 張字卡"
+    }
+  },
+  "labels": {
+    "inside": "位置",
+    "newName": "新名稱"
+  },
+  "undo": {
+    "changedTitle": "這篇筆記之後又改過了",
+    "changedMessage": "復原助理的變更，會讓筆記回到那次變更之前的樣子，在那之後寫下的內容也會一起消失。",
+    "anyway": "仍要復原"
+  },
+  "open": "助理",
+  "mood": {
+    "asleep": "睡著了。叫醒我，我們就開始。",
+    "curious": "來者何人？先登入，我們再聊。",
+    "idle": "今天我們要探究什麼？",
+    "bored": "不急，我都等了 2,400 年了。",
+    "scheming": "一個問題總會引出下一個。",
+    "flattered": "別誇了。再多誇兩句。",
+    "listening": "請說，我在聽。",
+    "thinking": "我只知道自己一無所知。稍等一下。",
+    "reading": "正在審視你的筆記…",
+    "writing": "正在寫。這種事以前都是柏拉圖幫我做的。",
+    "asking": "可以嗎？就說可以吧。",
+    "proud": "完成。小事一樁。",
+    "sad": "聽你的，那就不做了。",
+    "oops": "就當作什麼都沒發生過。",
+    "dizzy": "有東西壞了。應該不是我。",
+    "broke": "德拉克馬花光了，下個月再說。",
+    "nope": "這個問題，我還是不回答好了。"
+  },
+  "search": {
+    "words": "助理 助手 對話 聊天 提問 問答 幫忙 蘇格拉底 ai"
+  },
+  "newChat": "新對話",
+  "resize": "調整助理面板的大小",
+  "signIn": "登入",
+  "tryAgain": "重試",
+  "intro": {
+    "canTitle": "它能做什麼",
+    "can": "根據你的筆記回答問題、建立筆記和字卡、新增作業和行程，以及編輯筆記。每次變更都會先給你看，等你同意才會動手。",
+    "sendsTitle": "哪些內容會離開這台電腦",
+    "sends": "只有你問的內容，以及它為了這次請求讀取的筆記，會經由 Thought Desk 的伺服器傳送給 Anthropic 的模型。Anthropic 不會拿這些內容來訓練，並會在 30 天內刪除（只有被它標記為濫用的內容會保留更久）。不會在背景傳送任何內容。",
+    "neverTitle": "它絕對不會做什麼",
+    "never": "永久刪除任何內容、分享任何內容，或更動同步與登入。",
+    "turnOn": "啟用"
+  },
+  "signedOut": {
+    "text": "使用助理需要帳號，這樣才能公平計算用量。"
+  },
+  "empty": {
+    "hint": "試著這樣問"
+  },
+  "examples": {
+    "due": "這週有什麼要交？",
+    "cards": "用這篇筆記做字卡",
+    "summarise": "總結這篇筆記",
+    "find": "在我的筆記裡找…"
+  },
+  "composer": {
+    "placeholder": "問問 {name}…",
+    "send": "傳送",
+    "stop": "停止",
+    "allowance": "本月額度已使用 {percent}%",
+    "ai": "{name} 是 AI，可能會出錯。重要的事請自行查證。"
+  },
+  "thinking": "正在思考…",
+  "marks": {
+    "running": "進行中",
+    "done": "已完成",
+    "notDone": "未完成",
+    "couldnt": "無法完成"
+  },
+  "change": {
+    "allow": "允許",
+    "decline": "不允許",
+    "working": "正在處理…",
+    "open": "開啟",
+    "undo": "復原",
+    "undone": "已復原",
+    "failed": "無法完成這項操作",
+    "show": "顯示",
+    "hide": "隱藏",
+    "now": "目前",
+    "after": "修改後",
+    "adding": "將新增",
+    "removing": "將移除",
+    "preview": "變更預覽",
+    "waiting": {
+      "other": "{count} 項變更等你確認"
+    },
+    "allowAll": "全部允許"
+  },
+  "notice": {
+    "signedOut": "登入後即可使用助理。",
+    "closed": "這個帳號目前還不能使用助理。",
+    "off": "這台伺服器還沒有設定助理。",
+    "spent": "本月額度已用完，將於 {date}重新計算。",
+    "busy": "助理現在有點忙，請稍後再試。",
+    "fast": "動作有點太快了，請稍後再試。",
+    "offline": "無法連上助理。請檢查網路連線後再試一次。",
+    "bad": "無法傳送這個請求。",
+    "failed": "出了點問題。",
+    "refused": "它選擇不回答這個問題。",
+    "cut": "回答太長，被截斷了。",
+    "steps": "它已經處理了很久，所以先停了下來。如果還沒完成，可以請它繼續。",
+    "today": "今天的用量已達上限，明天恢復。",
+    "day": "{name} 今天能為免費帳號回答的額度已經用完，明天恢復。",
+    "upgrade": "升級至 Pro · $9.99/月",
+    "dismiss": "關閉"
+  },
+  "settings": {
+    "title": "助理",
+    "use": "使用助理",
+    "useHint": "只有你問的內容，以及它為了這次請求讀取的筆記，會經由 Thought Desk 的伺服器傳送給 Anthropic。",
+    "shown": "在標題列和側邊欄顯示 {name}",
+    "shownHint": "隨時可以在這裡重新開啟。",
+    "name": "它的名字",
+    "nameHint": "你對它的稱呼。",
+    "shared": "允許它讀取與好友分享的筆記",
+    "sharedHint": "分享的筆記裡也有好友寫的內容。",
+    "kept": "如果不想讓助理讀取某一篇筆記，可以使用那篇筆記的選單。",
+    "keptCount": {
+      "=0": "沒有對 {name} 隱藏的筆記",
+      "other": "已對 {name} 隱藏 {count} 篇筆記"
+    }
+  },
+  "keep": "對助理隱藏",
+  "history": {
+    "button": "對話紀錄",
+    "title": "對話",
+    "empty": "還沒有對話",
+    "untitled": "無標題對話",
+    "delete": "刪除這個對話…",
+    "deleteTitle": "要刪除這個對話嗎？",
+    "deleteMessage": "這個對話會永久刪除。助理在這個對話中對筆記所做的變更會保留。",
+    "deleteConfirm": "刪除"
+  },
+  "plan": {
+    "title": "方案與額度",
+    "freeHint": "Pro 會大幅提高助理的每月額度，並提供 10 GB 的加密同步空間。",
+    "pro": "Thought Desk Pro",
+    "proHint": "助理的每月額度更高，還有 10 GB 的加密同步空間。",
+    "renews": "將於 {date}續訂。",
+    "ends": "已取消。Pro 可使用到 {date}。",
+    "upgrade": "升級至 Pro",
+    "manage": "付款方式與收據",
+    "note": "付款由 Polar 處理，會在瀏覽器中進行。你隨時可以在這裡取消。",
+    "failed": "無法開啟付款頁面。請檢查網路連線後再試一次。",
+    "cancelLabel": "停止續訂 Pro",
+    "cancelHint": "Pro 可繼續使用到 {date}，之後不會再收費。",
+    "cancelHintNoDate": "Pro 可繼續使用到已付費的期間結束，之後不會再收費。",
+    "cancel": "取消訂閱",
+    "cancelTitle": "要取消 Thought Desk Pro 嗎？",
+    "cancelConfirm": "取消 Pro",
+    "cancelMessage": "Pro 可繼續使用到 {date}，之後不會再收費。到期後，助理會回到免費額度，同步空間回到 1 GB；已同步的內容不會刪除。在那之前，你都可以改變心意。",
+    "cancelMessageNoDate": "Pro 可繼續使用到已付費的期間結束，之後不會再收費。到期後，助理會回到免費額度，同步空間回到 1 GB；已同步的內容不會刪除。",
+    "cancelFailed": "無法在這裡變更訂閱。請再試一次，或使用「付款方式與收據」到 Polar 處理。",
+    "keepLabel": "改變心意了？",
+    "keepHint": "保留 Pro，它會照常續訂。",
+    "keep": "保留 Pro",
+    "rowFree": "免費",
+    "rowPro": "Pro",
+    "estimate": "每月大約可問 {total} 個問題 · 本月大約還剩 {left} 個",
+    "estimateNone": "每月大約可問 {total} 個問題 · 本月已用完",
+    "left": "今天大約還剩 {left} 個",
+    "leftNone": "今天已用完",
+    "meter": "本月已使用的額度",
+    "priceMonthly": "每月 $9.99",
+    "priceBoth": "每月 $9.99 或每年 $79（省 34%）",
+    "benefit": "每個月可問的問題大約是免費方案的 30 倍，還有 10 GB 的加密同步空間。"
+  },
+  "pro": {
+    "lead": "助理的每月額度大幅提高，還有 10 GB 的加密同步空間。",
+    "billed": "每月付費，直到你取消為止。如有稅金，會在下一頁付款前加上。",
+    "cancel": "隨時可以在應用程式內取消。取消後，Pro 可繼續使用到已付費的期間結束。",
+    "refund": "覺得不適合？在 7 天內寄信給我們，就能全額退款（須符合合理使用原則）。",
+    "refundYearly": "覺得不適合？在 14 天內寄信給我們，就能全額退款（須符合合理使用原則）。",
+    "age": "訂閱者必須年滿 18 歲，或已取得父母或監護人的同意。",
+    "agree": "我已閱讀並同意<terms>《使用條款》</terms>和<privacy>《隱私權政策》</privacy>。",
+    "continue": "前往付款",
+    "note": "款項由我們的經銷商 Polar 收取，付款會在瀏覽器中 Polar 自己的頁面上進行。",
+    "changed": "條款剛剛更新了。請重新閱讀並勾選。",
+    "billedYearly": "每年付費，直到你取消為止。如有稅金，會在下一頁付款前加上。",
+    "cadence": "付款週期",
+    "monthly": "月繳 · $9.99",
+    "yearly": "年繳 · $79（省 34%）"
+  }
+}
