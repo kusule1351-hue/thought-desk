@@ -1,0 +1,68 @@
+{
+  "keys": {
+    "ctrl": "Ctrl",
+    "alt": "Alt"
+  },
+  "empty": {
+    "title": "一張乾淨的書桌",
+    "body": "新增一個頁面，就可以開始寫了。所有內容都會留在這台電腦上。",
+    "newPage": "新增頁面"
+  },
+  "resizeSplit": "調整分割檢視大小",
+  "filesAdded": {
+    "=1": "已將「{name}」加入「檔案」",
+    "other": "已將 {count} 個檔案加入「檔案」"
+  },
+  "movedToTrash": "已將「{title}」移至垃圾桶",
+  "confirm": "確認",
+  "somethingWentWrong": "出了點問題",
+  "zoom": {
+    "level": "縮放 {level}",
+    "reset": "重設"
+  },
+  "updates": {
+    "browserOnly": "只有安裝版的應用程式才會檢查更新。",
+    "ready": "Thought Desk {version} 可以安裝了",
+    "install": "更新",
+    "upToDate": "Thought Desk 已是最新版本。"
+  },
+  "dataFolder": {
+    "moving": "正在移動你的筆記…",
+    "chooseTitle": "選擇存放筆記的資料夾",
+    "openExisting": {
+      "title": "要開啟那個資料夾裡的筆記嗎？",
+      "message": "{folder} 裡已經有 Thought Desk 筆記。Thought Desk 會重新啟動並改用那些筆記，你現在開啟的筆記會留在原處。如果想移動現在開啟的筆記，請選擇一個空的資料夾。",
+      "messageChanged": "{folder} 裡已經有 Thought Desk 筆記，上次變更時間是 {date}。Thought Desk 會重新啟動並改用那些筆記，你現在開啟的筆記會留在原處。如果想移動現在開啟的筆記，請選擇一個空的資料夾。",
+      "confirm": "開啟那些筆記"
+    },
+    "move": {
+      "title": "要把筆記存放在這個資料夾嗎？",
+      "message": "你的筆記和檔案會複製到 {folder}，接著 Thought Desk 會重新啟動並改用那裡的內容。原本的資料夾會保留一份副本當作備份。請不要在兩台電腦上同時開啟同一個資料夾。",
+      "confirm": "移動筆記"
+    },
+    "cloud": {
+      "title": "這個資料夾位於 {service} 中",
+      "message": "只在一台電腦上使用沒有問題。千萬不要在兩台電腦上同時開啟這些筆記：{service} 可能會損壞資料庫。備份會另外存放在這台電腦上。",
+      "confirm": "繼續"
+    },
+    "keepDefault": {
+      "title": "要繼續使用這個資料夾嗎？",
+      "message": "Thought Desk 不會再尋找你選擇的資料夾，而是繼續使用它自己資料夾裡的筆記，也就是現在開啟的這些。你選擇的資料夾裡的內容完全不會變動。",
+      "confirm": "使用這個資料夾"
+    },
+    "moveBack": {
+      "title": "要移回 Thought Desk 自己的資料夾嗎？",
+      "message": "你的筆記和檔案會複製回 Thought Desk 自己的資料夾，接著 Thought Desk 會重新啟動並改用那裡的內容。你選擇的資料夾會保留一份副本；Thought Desk 資料夾裡原有的舊筆記會移到「{replaced}」資料夾，不會刪除。",
+      "confirm": "移回筆記"
+    },
+    "missing": "找不到你的筆記資料夾（{folder}），所以 Thought Desk 開啟了自己的資料夾。請接上存放筆記的磁碟，再重新啟動。",
+    "restart": "重新啟動"
+  },
+  "backups": {
+    "restoring": "正在還原備份…",
+    "restored": "備份已還原。之前的筆記放在筆記資料夾下的「{folder}」資料夾裡。",
+    "restoreFailed": "無法還原備份，你的筆記維持原樣。{reason}",
+    "damaged": "你的筆記資料庫沒有通過檢查，所以沒有建立新的備份。現有的備份都會保留。",
+    "show": "查看備份"
+  }
+}

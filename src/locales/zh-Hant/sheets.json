@@ -1,0 +1,354 @@
+{
+  "notesPage": "筆記頁面",
+  "createPage": "建立頁面",
+  "takeNotes": "做筆記",
+  "details": "詳細資料",
+  "color": "顏色",
+  "renameMenu": "重新命名…",
+  "categoryPlaceholder": "作業、考試、實驗…",
+  "created": {
+    "now": "剛剛建立",
+    "relative": "{when}建立",
+    "date": "建立於 {date}"
+  },
+  "coursePicker": {
+    "noCourse": "無課程",
+    "newCourse": "新增課程…",
+    "newCourseTitle": "新增課程",
+    "namePlaceholder": "課程名稱",
+    "addCourse": "新增課程",
+    "none": "無"
+  },
+  "assignment": {
+    "label": "作業",
+    "newLabel": "新增作業",
+    "markDone": "標示為已完成",
+    "markNotDone": "標示為未完成",
+    "titlePlaceholder": "新作業",
+    "due": "截止",
+    "noDueDate": "無截止日期",
+    "dueDate": "截止日期",
+    "dueTime": "截止時間",
+    "removeTime": "移除時間",
+    "addTime": "新增時間",
+    "nextWeek": "下週",
+    "noDue": "無",
+    "status": "狀態",
+    "statusTodo": "待辦",
+    "statusDoing": "進行中",
+    "statusDone": "已完成",
+    "priority": "優先順序",
+    "priorityNone": "無",
+    "priorityLow": "低",
+    "priorityMedium": "中",
+    "priorityHigh": "高",
+    "grade": "成績",
+    "score": "分數",
+    "scoreHint": "得分 / 滿分",
+    "pointsEarned": "得分",
+    "pointsPossible": "滿分",
+    "category": "類別",
+    "weightedIn": "依權重計入「{course}」的成績",
+    "weightedInCourse": "依權重計入課程成績",
+    "noCategory": "無",
+    "noCategoryItem": "無類別",
+    "newCategory": "新增類別…",
+    "newCategoryTitle": "新增類別",
+    "notesPlaceholder": "作業說明、要求、連結…",
+    "notesPageLinked": "長篇筆記，放在你的頁面裡",
+    "notesPageNone": "用一整頁詳細寫下來",
+    "attachments": "附件",
+    "attach": "附加",
+    "missing": "已遺失",
+    "dropFiles": "把檔案拖曳到這裡，或從「檔案」附加。",
+    "autosave": "變更會自動儲存。",
+    "add": "新增作業",
+    "dropToAttach": "放開即可附加"
+  },
+  "event": {
+    "label": "行程",
+    "newLabel": "新增行程",
+    "defaultTitle": "新行程",
+    "titlePlaceholder": "新行程",
+    "thisEvent": "只有此行程",
+    "allEvents": "所有行程",
+    "editScope": "編輯",
+    "editScopeLabel": "要編輯哪些行程",
+    "onlyDate": "只變更 {date}這一次",
+    "everyRepeat": "變更會套用到所有重複的行程",
+    "allDay": "全天",
+    "starts": "開始",
+    "startDate": "開始日期",
+    "startTime": "開始時間",
+    "ends": "結束",
+    "endDate": "結束日期",
+    "endTime": "結束時間",
+    "repeat": "重複",
+    "repeatUntilTip": "重複結束日期（選填）",
+    "repeatUntil": "重複結束日期",
+    "courseColor": "課程顏色",
+    "accentColor": "強調色",
+    "location": "地點",
+    "locationPlaceholder": "教室、大樓或連結",
+    "notesPlaceholder": "議程、閱讀資料、要帶的東西…",
+    "notesFor": "{date}的筆記",
+    "sessionNotesSaved": "已儲存在課程筆記裡",
+    "sessionNotesNone": "為這堂課建立一個有日期的頁面",
+    "seriesNotesPage": "重複行程的筆記頁面",
+    "notesPageLinked": "會議或上課筆記",
+    "notesPageNone": "用一整頁做筆記",
+    "deleteThis": "刪除此行程",
+    "deleteSeries": "刪除整個重複行程",
+    "changedSeparately": "這一次已單獨變更",
+    "showsInCalendar": "會顯示在你的行事曆上。",
+    "add": "新增行程"
+  },
+  "capture": {
+    "title": "快速記錄",
+    "footer": "筆記和待辦會存到你的「收件匣」頁面。"
+  },
+  "import": {
+    "title": "匯入行事曆",
+    "selectNone": "取消全選",
+    "selectAll": "全選",
+    "include": "包含「{title}」",
+    "firstOnly": "僅第一次",
+    "firstOnlyTip": "這種重複方式超出 Thought Desk 能顯示的範圍，只會匯入第一次",
+    "update": "更新",
+    "updateTip": "之前匯入過，這次會更新",
+    "importAs": "匯入為",
+    "asEvent": "行程",
+    "asAssignment": "作業",
+    "selected": {
+      "other": "已選取 {count} 項，共 {total} 項"
+    },
+    "selectedUpdates": {
+      "other": "已選取 {count} 項，共 {total} 項，其中 {updates} 項之前匯入過"
+    },
+    "selectedSimplified": {
+      "other": "已選取 {count} 項，共 {total} 項，其中 {simplified} 項只匯入第一次"
+    },
+    "selectedUpdatesSimplified": {
+      "other": "已選取 {count} 項，共 {total} 項，其中 {updates} 項之前匯入過，{simplified} 項只匯入第一次"
+    },
+    "run": {
+      "=0": "匯入",
+      "other": "匯入 {count} 項"
+    },
+    "added": {
+      "other": "已新增 {count} 項"
+    },
+    "updated": {
+      "other": "已更新 {count} 項"
+    },
+    "addedUpdated": {
+      "other": "已新增 {count} 項，更新 {updated} 項"
+    },
+    "nothing": "沒有匯入任何內容",
+    "unreadable": "「{name}」無法當作行事曆檔案讀取。",
+    "noEvents": "「{name}」裡沒有行程。"
+  },
+  "courseView": {
+    "classesThisWeek": {
+      "=0": "本週沒有課",
+      "other": "本週 {count} 堂課"
+    },
+    "openAssignments": {
+      "=0": "作業全部完成",
+      "other": "{count} 項未完成的作業"
+    },
+    "teacher": "老師",
+    "teacherPlaceholder": "新增姓名",
+    "email": "電子郵件",
+    "emailPlaceholder": "新增電子郵件",
+    "officeHours": "請益時間",
+    "officeHoursPlaceholder": "新增時間",
+    "room": "教室",
+    "roomPlaceholder": "新增教室",
+    "renameTitle": "重新命名課程",
+    "openFolder": "開啟筆記資料夾",
+    "createFolder": "建立筆記資料夾",
+    "delete": "刪除課程",
+    "options": "課程選項",
+    "newAssignment": "作業",
+    "flashcards": {
+      "other": "這門課的筆記裡有 {count} 張字卡"
+    },
+    "study": {
+      "=0": "學習",
+      "other": "學習 {count} 張"
+    },
+    "upNext": "接下來",
+    "addClass": "新增一堂課",
+    "noClasses": "未來兩週沒有課",
+    "noClassesText": "新增課表，或從學校的行事曆匯入。",
+    "doneCount": {
+      "other": "已完成 {count} 項"
+    },
+    "nothingOpen": "沒有未完成的作業",
+    "nothingOpenText": "這門課的作業會顯示在這裡。",
+    "grades": "成績",
+    "addCategory": "新增類別",
+    "newCategoryTitle": "新增成績類別",
+    "currentGrade": "目前成績",
+    "gradedWeighted": {
+      "other": "已評分 {count} 項 · 依權重計算"
+    },
+    "gradedByPoints": {
+      "other": "已評分 {count} 項 · 依分數計算"
+    },
+    "noScores": "為作業填上分數",
+    "uncategorized": "未分類",
+    "notCounted": "尚未計入成績：請先設定權重",
+    "weightTip": "占課程成績的比例",
+    "weightLabel": "「{category}」的權重",
+    "removeWeight": "移除權重",
+    "removeCategory": "移除「{category}」",
+    "weightsSum": "權重合計為 {total}，成績會依比例換算。",
+    "newNote": "新增筆記",
+    "noNotes": "還沒有筆記",
+    "noNotesText": "上課時按一下「做筆記」，每堂課的筆記都會依日期存在這裡。",
+    "allNotes": {
+      "other": "全部 {count} 篇筆記"
+    },
+    "deleted": "這門課程已刪除",
+    "deletedText": "這門課的作業、行程和筆記都還在原處。"
+  },
+  "section": {
+    "pages": "頁面",
+    "assignments": "作業",
+    "events": "行程",
+    "files": "檔案",
+    "notes": "筆記"
+  },
+  "grade": {
+    "otherCategory": "其他"
+  },
+  "tag": {
+    "defaultColor": "預設",
+    "delete": "刪除標籤",
+    "options": "標籤選項",
+    "items": {
+      "other": "{count} 個項目"
+    },
+    "nothingTagged": "沒有標上 #{name} 的項目",
+    "nothingTaggedText": "可以在頁面、作業、行程或檔案的「標籤」列加上這個標籤。",
+    "showTagged": "顯示所有標上 #{name} 的項目",
+    "remove": "移除 #{name}",
+    "addMore": "加標籤",
+    "add": "新增標籤"
+  },
+  "backlinks": {
+    "linkedFrom": {
+      "other": "有 {count} 個頁面連結到這裡"
+    }
+  },
+  "setup": {
+    "label": "開始設定",
+    "title": "為新學期做好準備",
+    "progress": {
+      "other": "已完成 {count} 項，共 {total} 項"
+    },
+    "hide": "隱藏",
+    "hideTip": "隱藏（不會再出現）",
+    "stepDone": "已完成",
+    "stepNotDone": "尚未完成",
+    "courses": {
+      "title": "新增你的課程",
+      "text": "每門課都有自己的顏色、專屬頁面和成績。",
+      "action": "新增課程"
+    },
+    "schedule": {
+      "title": "匯入你的課表",
+      "text": "從 Canvas、Google 或 Outlook 匯入 .ics 行事曆，或自己新增一堂課。",
+      "action": "匯入行事曆"
+    },
+    "assignment": {
+      "title": "新增一項作業",
+      "text": "截止日期會顯示在「首頁」和行事曆上，並在前一天晚上提醒你。",
+      "action": "新增作業"
+    },
+    "cards": {
+      "title": "建立一個字卡牌組",
+      "text": "卡片會在你快要忘記的時候再次出現。",
+      "action": "建立牌組"
+    }
+  },
+  "importNotes": {
+    "title": "匯入筆記",
+    "intro": "把其他應用程式裡的筆記帶過來。這裡原有的內容完全不會變動，匯入的筆記會放在一個新頁面底下。",
+    "obsidian": "Obsidian",
+    "obsidianHint": "儲存庫資料夾",
+    "notion": "Notion",
+    "notionHint": "Markdown 與 CSV 匯出檔（.zip）",
+    "markdown": "Markdown 資料夾",
+    "markdownHint": "任何含有 .md 檔案的資料夾",
+    "unzipped": "已經把 Notion 匯出檔解壓縮了嗎？",
+    "unzippedAction": "選擇解壓縮後的資料夾",
+    "chooseFolder": "選擇存放筆記的資料夾",
+    "chooseZip": "選擇你的 Notion 匯出檔（.zip）",
+    "zipFilter": "Notion 匯出檔",
+    "folderFallback": "匯入的筆記",
+    "notionFallback": "Notion",
+    "looking": "正在查看資料夾…",
+    "unpacking": "正在開啟匯出檔…",
+    "notes": {
+      "other": "{count} 篇筆記"
+    },
+    "databases": {
+      "other": "{count} 個資料庫"
+    },
+    "others": {
+      "other": "{count} 個其他檔案"
+    },
+    "kindObsidian": "Obsidian 儲存庫",
+    "kindNotion": "Notion 匯出檔",
+    "kindMarkdown": "Markdown 資料夾",
+    "arrive": "匯入的內容會放在名為「{name}」的新頁面底下。資料夾會變成頁面，連結維持不變，筆記裡顯示的圖片和檔案也會一起匯入。",
+    "arriveDatabases": "匯入的內容會放在名為「{name}」的新頁面底下。資料夾會變成頁面，連結維持不變，資料庫仍是資料庫，筆記裡顯示的圖片和檔案也會一起匯入。",
+    "leftOut": {
+      "other": "{count} 個項目被略過或有變動"
+    },
+    "leftOutLabel": "被略過或有變動的內容",
+    "more": {
+      "other": "再顯示 {count} 項"
+    },
+    "why": {
+      "app": "來自其他應用程式的白板或繪圖：頁面目前還無法顯示",
+      "tooLarge": "檔案太大，無法匯入",
+      "unreadable": "無法讀取",
+      "plain": "已保留為純文字：無法讀取它的格式",
+      "missing": "筆記裡顯示的「{name}」不在資料夾裡",
+      "database": "無法轉成資料庫：其中的列已當作頁面匯入",
+      "unsafe": "留在 zip 檔裡：它的名稱指向匯出檔以外的位置",
+      "tooDeep": "已略過：它所在的資料夾層級太深"
+    },
+    "none": "「{name}」裡沒有筆記",
+    "noneHint": "請選擇存放筆記的資料夾：可以是 Obsidian 儲存庫，或任何含有 Markdown（.md）檔案的資料夾。",
+    "another": "重新選擇…",
+    "run": {
+      "other": "匯入 {count} 篇筆記"
+    },
+    "reading": "正在讀取筆記…（{done}/{total}）",
+    "pages": "正在建立頁面…（{done}/{total}）",
+    "files": "正在複製圖片和檔案…（{done}/{total}）",
+    "writing": "正在寫入筆記…（{done}/{total}）",
+    "progress": "匯入進度",
+    "stop": "停止",
+    "stopping": "正在停止…",
+    "done": {
+      "other": "已從「{name}」匯入 {count} 篇筆記"
+    },
+    "finished": "完成",
+    "finishedHint": "其他內容都已原樣匯入。",
+    "stopped": {
+      "other": "已停止：已從「{name}」匯入 {count} 篇筆記"
+    }
+  },
+  "importIntro": {
+    "title": "把你的筆記帶過來",
+    "body": "Thought Desk 現在可以從 Obsidian、Notion 或任何 Markdown 資料夾匯入筆記。這裡原有的內容完全不會變動。",
+    "import": "匯入筆記…",
+    "notNow": "稍後再說"
+  }
+}

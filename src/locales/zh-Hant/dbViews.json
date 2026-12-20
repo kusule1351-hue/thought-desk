@@ -1,0 +1,161 @@
+{
+  "today": "今天",
+  "chooseDate": "選擇日期屬性",
+  "nameIt": "輸入名稱",
+  "titleField": "標題",
+  "board": {
+    "undoMove": "已復原移至「{column}」",
+    "redoMove": "已重做移至「{column}」",
+    "undoMoveColumn": "已復原移至某個欄位",
+    "redoMoveColumn": "已重做移至某個欄位",
+    "newColumn": "新增欄位",
+    "newCardHere": "在這裡新增卡片",
+    "hideColumn": "隱藏欄位",
+    "setupHint": "選擇要用哪個屬性來分欄（狀態、單選、課程…）。",
+    "chooseColumns": "選擇分欄依據",
+    "columnOptions": "欄位選項",
+    "newCardIn": "在「{column}」新增卡片",
+    "newCard": "新增卡片",
+    "showMore": {
+      "other": "顯示更多（還有 {count} 張）"
+    },
+    "addColumn": "新增欄位",
+    "hiddenColumns": "隱藏的欄位",
+    "showAgain": "重新顯示"
+  },
+  "calendar": {
+    "setupHint": "選擇要用哪個日期屬性把列放到行事曆上。",
+    "undated": {
+      "other": "{count} 列沒有日期"
+    },
+    "previousMonth": "上個月",
+    "nextMonth": "下個月",
+    "newRowOn": "在 {date} 新增一列"
+  },
+  "chart": {
+    "setupHint": "選擇要統計什麼：把狀態、單選、課程或日期放在橫軸上。",
+    "setUp": "設定圖表",
+    "settings": "圖表設定",
+    "summaryCount": "列數 · 依「{groupBy}」分組",
+    "summarySum": "「{property}」總和 · 依「{groupBy}」分組",
+    "summaryAverage": "「{property}」平均值 · 依「{groupBy}」分組",
+    "nameCount": "依「{groupBy}」統計的列數",
+    "nameSum": "依「{groupBy}」統計的「{property}」總和",
+    "nameAverage": "依「{groupBy}」統計的「{property}」平均值",
+    "captionCount": {
+      "other": "{count} 個月 · 每月列數"
+    },
+    "captionSum": {
+      "other": "{count} 個月 · 每月「{property}」總和"
+    },
+    "captionAverage": {
+      "other": "{count} 個月 · 每月「{property}」平均值"
+    },
+    "empty": "還沒有可以畫成圖表的資料。有填寫「{property}」的列會顯示在這裡。",
+    "otherSlice": {
+      "other": "其他（{count}）"
+    },
+    "value": "{label}：{value}",
+    "barTip": {
+      "other": "{label}：{value}（{count} 列）"
+    },
+    "inAll": "總計"
+  },
+  "form": {
+    "answerRequired": "請填寫這一題",
+    "notANumber": "「{text}」不是數字",
+    "allPropertiesUsed": "所有屬性都已經在表單上了",
+    "tagsPlaceholder": "標籤，用空格或半形逗號分隔",
+    "answerPlaceholder": "你的回答",
+    "titleLabel": "表單標題",
+    "untitled": "無標題表單",
+    "introPlaceholder": "給填寫者的說明（選填）",
+    "introLabel": "說明",
+    "edit": "編輯表單",
+    "added": "已加入「{database}」",
+    "addedTitle": "已將「{title}」加入「{database}」",
+    "addAnother": "再填一份",
+    "openIt": "開啟",
+    "requiredMark": "必填",
+    "required": "必填",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "removeQuestion": "移除問題",
+    "noChoices": "還沒有選項，請到屬性設定中新增。",
+    "noCourses": "還沒有課程。",
+    "pickDate": "選擇日期",
+    "linkTo": "關聯到「{database}」",
+    "linkToRows": "關聯到資料列",
+    "file": "檔案",
+    "addFiles": "新增檔案",
+    "noQuestions": "還沒有新增任何問題",
+    "noQuestionsHint": "按一下「編輯表單」來新增。",
+    "noQuestionsEditing": "每個問題對應資料庫的一個屬性。",
+    "addQuestion": "新增問題",
+    "button": "按鈕文字",
+    "submit": "送出",
+    "addsRowTo": "會在「{database}」新增一列",
+    "mustBeOn": "必須開啟這一項才能送出",
+    "notAnEmail": "請輸入電子郵件地址",
+    "notAUrl": "請輸入網址，例如 https://example.com",
+    "between": "請輸入 {min} 到 {max} 之間的數字",
+    "atLeast": "請輸入 {min} 以上的數字",
+    "atMost": "請輸入 {max} 以下的數字",
+    "dragToMove": "拖曳即可移動",
+    "questionSettings": "問題設定",
+    "questionText": "問題",
+    "helpText": "說明文字",
+    "helpPlaceholder": "選填",
+    "placeholderText": "預留位置文字",
+    "min": "最小值",
+    "max": "最大值",
+    "noLimit": "無",
+    "limitsCrossed": "最小值大於最大值，所以兩者都不會套用。",
+    "asksFor": "對應屬性：{property}（{type}）",
+    "notOnWeb": "網頁上不顯示",
+    "notOnWebTip": "分享到網路的表單會略過這個問題",
+    "afterTitle": "有人在網頁上填寫之後",
+    "thanksPlaceholder": "Thanks. Your answer was sent.",
+    "thanksLabel": "感謝訊息",
+    "again": "允許再填一份"
+  },
+  "list": {
+    "addSubItem": "新增子項目",
+    "saveAsTemplate": "儲存為範本",
+    "hideSubItems": "收合子項目",
+    "showSubItems": "展開子項目",
+    "subItems": {
+      "other": "{count} 個子項目"
+    }
+  },
+  "timeline": {
+    "setupHint": "選擇要用哪個日期屬性把列放到時間軸上。",
+    "scale": "時間刻度",
+    "scales": {
+      "day": "日",
+      "week": "週",
+      "month": "月",
+      "quarter": "季"
+    },
+    "undated": {
+      "other": "{count} 列沒有日期，按一下其中一列的空白處即可排定日期"
+    },
+    "dayCell": "{weekday} {day}",
+    "weekCell": "{from}–{to}",
+    "quarter": "Q{quarter}",
+    "dateColumns": "{start} → {end}",
+    "span": {
+      "other": "{from} – {to} · {count} 天"
+    },
+    "bar": "{title}，{dates}",
+    "showOnTimeline": "在時間軸上顯示",
+    "noMatches": "沒有符合這個檢視條件的列。",
+    "empty": "還沒有任何列。按一下「新增」就能加入一列，日期為今天。",
+    "undoMove": "已復原移動日期",
+    "redoMove": "已重做移動日期",
+    "undoResize": "已復原變更日期",
+    "redoResize": "已重做變更日期",
+    "undoSchedule": "已復原排定日期",
+    "redoSchedule": "已重做排定日期"
+  }
+}

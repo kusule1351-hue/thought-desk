@@ -1,0 +1,147 @@
+{
+  "newPage": "新增頁面",
+  "newTab": "新增分頁",
+  "splitView": "分割檢視",
+  "closeSplitView": "關閉分割檢視",
+  "rowCount": {
+    "other": "{count} 列"
+  },
+  "sidebar": {
+    "hide": "隱藏側邊欄",
+    "views": "導覽",
+    "sections": {
+      "favorites": "最愛",
+      "databases": "資料庫",
+      "pages": "頁面"
+    },
+    "dueSoon": {
+      "other": "{count} 項作業一週內截止"
+    },
+    "dueSoonOverdue": {
+      "other": "{count} 項作業一週內截止，部分已逾期"
+    },
+    "eventsToday": {
+      "other": "今天有 {count} 個行程"
+    },
+    "fileCount": {
+      "other": "{count} 個檔案"
+    },
+    "cardsToStudy": {
+      "other": "今天有 {count} 張卡片待學習"
+    },
+    "waiting": {
+      "other": "{count} 個邀請等你回應"
+    },
+    "newDatabase": "新增資料庫",
+    "addDatabase": "新增資料庫",
+    "create": "建立",
+    "lists": "清單",
+    "noFavorites": "把頁面加入最愛，就會顯示在這裡",
+    "addPage": "新增頁面",
+    "hideItem": "從側邊欄隱藏",
+    "customize": "自訂側邊欄…",
+    "hidden": {
+      "home": "「首頁」已隱藏，可以在「設定 → 側邊欄」重新顯示。",
+      "study": "「學習中心」已隱藏，可以在「設定 → 側邊欄」重新顯示。",
+      "calendar": "「行事曆」已隱藏，可以在「設定 → 側邊欄」重新顯示。",
+      "files": "「檔案」已隱藏，可以在「設定 → 側邊欄」重新顯示。",
+      "friends": "「協作」已隱藏，可以在「設定 → 側邊欄」重新顯示。",
+      "favorites": "「最愛」已隱藏，可以在「設定 → 側邊欄」重新顯示。",
+      "databases": "「資料庫」已隱藏，可以在「設定 → 側邊欄」重新顯示。",
+      "tags": "「標籤」已隱藏，可以在「設定 → 側邊欄」重新顯示。"
+    }
+  },
+  "titleBar": {
+    "showSidebar": "顯示側邊欄",
+    "back": "上一頁",
+    "forward": "下一頁",
+    "live": {
+      "offline": "離線",
+      "connecting": "正在連線…",
+      "with": "與 {name} 即時協作",
+      "withPaused": "與 {name} 即時協作 · 已暫停",
+      "withAway": "與 {name} 即時協作 · 對方暫時離開",
+      "withFriend": "與好友即時協作",
+      "withFriendPaused": "與好友即時協作 · 已暫停",
+      "withFriendAway": "與好友即時協作 · 對方暫時離開",
+      "withYourFriend": "與你的好友即時協作",
+      "withYourFriendPaused": "與你的好友即時協作 · 已暫停",
+      "withYourFriendAway": "與你的好友即時協作 · 對方暫時離開",
+      "tip": "一起寫：查看誰在這裡，或結束協作"
+    },
+    "saving": "正在儲存…",
+    "created": {
+      "now": "剛剛建立",
+      "relative": "{when}建立",
+      "date": "建立於 {date}"
+    },
+    "edited": {
+      "now": "剛剛編輯",
+      "relative": "{when}編輯",
+      "date": "編輯於 {date}"
+    },
+    "study": {
+      "=0": "學習",
+      "other": "學習 {count} 張"
+    },
+    "studyTip": {
+      "other": "學習本頁的 {count} 張字卡"
+    },
+    "addFavorite": "加入最愛",
+    "removeFavorite": "從最愛移除",
+    "appearance": {
+      "system": "外觀：跟隨系統",
+      "dark": "外觀：深色",
+      "light": "外觀：淺色"
+    },
+    "trashTip": {
+      "=0": "垃圾桶",
+      "other": "垃圾桶 · {count} 個項目"
+    },
+    "badgeOverflow": "{max}+"
+  },
+  "tabs": {
+    "label": "分頁",
+    "sideLabel": "側邊頁面的分頁",
+    "liveSession": "即時協作",
+    "close": "關閉分頁",
+    "moved": "已將「{title}」移到第 {position} 個位置，共 {total} 個"
+  },
+  "syncStatus": {
+    "synced": "已同步",
+    "settingUp": "正在設定同步…",
+    "gone": "雲端副本已被刪除"
+  },
+  "tree": {
+    "collapse": "收合",
+    "expand": "展開",
+    "addInside": "在裡面新增頁面"
+  },
+  "splitPane": {
+    "label": "側邊頁面",
+    "swapSides": "左右互換",
+    "openInMain": "在主畫面開啟",
+    "openOnLeft": "這個頁面已在左側開啟。",
+    "chooseAnother": "選擇其他頁面",
+    "pickTitle": "在旁邊再開啟一個頁面",
+    "pickHint": "從下方選一個，也可以按住 Alt 並按一下側邊欄中的任何頁面或筆記中的連結。",
+    "findPage": "尋找頁面",
+    "noMatches": "沒有符合的頁面。"
+  },
+  "splitDrop": {
+    "label": "放開即可開啟「{title}」",
+    "moveHere": "移到這裡",
+    "openHere": "在這裡開啟",
+    "moveToSide": "移到側邊",
+    "openBeside": "在側邊開啟"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "restore": "還原",
+    "restoreDown": "往下還原"
+  },
+  "toasts": {
+    "dismiss": "關閉"
+  }
+}

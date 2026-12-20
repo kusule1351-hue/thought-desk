@@ -1,0 +1,73 @@
+{
+  "tools": {
+    "listingAssignments": "正在查看作業",
+    "listingEvents": "正在查看行事曆",
+    "listingCourses": "正在查看課程",
+    "listingTodos": "正在查看筆記中的待辦事項",
+    "listingDecks": "正在查看字卡牌組",
+    "listingDatabases": "正在查看資料庫",
+    "readingDatabase": "正在讀取資料庫「{title}」"
+  },
+  "changes": {
+    "createAssignment": "新增作業「{title}」",
+    "createdAssignment": "已新增作業「{title}」",
+    "updateAssignment": "修改作業「{title}」",
+    "updatedAssignment": "已修改作業「{title}」",
+    "createEvent": "新增行程「{title}」",
+    "createdEvent": "已新增行程「{title}」",
+    "updateEvent": "修改行程「{title}」",
+    "updatedEvent": "已修改行程「{title}」",
+    "tickTodo": "勾選「{text}」",
+    "untickTodo": "取消勾選「{text}」",
+    "tickedTodo": "已勾選「{text}」",
+    "untickedTodo": "已取消勾選「{text}」",
+    "addRows": {
+      "other": "在「{title}」新增 {count} 列"
+    },
+    "addedRows": {
+      "other": "已在「{title}」新增 {count} 列"
+    },
+    "updateRows": {
+      "other": "修改 {count} 列"
+    },
+    "updatedRows": {
+      "other": "已修改 {count} 列"
+    }
+  },
+  "labels": {
+    "due": "截止",
+    "course": "課程",
+    "priority": "優先順序",
+    "notes": "備註",
+    "title": "標題",
+    "status": "狀態",
+    "starts": "開始",
+    "ends": "結束",
+    "location": "地點",
+    "repeats": "重複",
+    "until": "重複至",
+    "note": "筆記"
+  },
+  "values": {
+    "none": "無",
+    "change": "{from} → {to}",
+    "propertyValue": "{name}：{value}",
+    "propertyChange": "{name}：{from} → {to}"
+  },
+  "priority": {
+    "low": "低",
+    "medium": "中",
+    "high": "高"
+  },
+  "status": {
+    "todo": "待辦",
+    "doing": "進行中",
+    "done": "已完成"
+  },
+  "repeat": {
+    "none": "不重複",
+    "daily": "每天",
+    "weekly": "每週",
+    "monthly": "每月"
+  }
+}

@@ -1,0 +1,472 @@
+{
+  "language": {
+    "label": "語言",
+    "hint": "選單、按鈕和訊息所用的語言。變更後視窗會重新啟動。",
+    "system": "跟隨系統（{language}）"
+  },
+  "general": {
+    "title": "一般"
+  },
+  "you": {
+    "name": "名字",
+    "nameHint": "「首頁」會用這個名字問候你",
+    "yourName": "你的名字"
+  },
+  "account": {
+    "title": "帳號",
+    "username": "@{username}",
+    "usernameEmail": "@{username} · {email}",
+    "noUsername": "還沒有使用者名稱",
+    "noUsernameEmail": "還沒有使用者名稱 · {email}",
+    "editProfile": "編輯個人檔案…",
+    "signedOut": "尚未登入",
+    "signedOutHint": "登入後就能加入好友、一起寫。你的筆記仍會留在這台電腦上。",
+    "signIn": "登入…",
+    "delete": {
+      "heading": "離開 Thought Desk",
+      "label": "刪除帳號",
+      "hint": "永久刪除你的登入資料、個人檔案、好友和雲端副本。這台電腦上的筆記會保留。",
+      "button": "刪除帳號…",
+      "title": "要刪除你的帳號嗎？",
+      "titleFor": "要刪除帳號 {who} 嗎？",
+      "message": "這會刪除你的登入資料、個人檔案和好友、雲端副本，以及助理的用量紀錄，並取消 Thought Desk Pro。這項操作無法復原。這台電腦上的筆記會保留。",
+      "confirm": "刪除帳號",
+      "codeTitle": "輸入我們寄給你的驗證碼",
+      "codeMessage": "為了確認是你本人，我們已將 6 位數驗證碼寄到 {email}。",
+      "codePlaceholder": "6 位數驗證碼",
+      "done": "你的帳號已刪除。",
+      "signedOut": "請先登入。",
+      "offline": "無法連上 Thought Desk 的伺服器，因此沒有刪除任何內容。請檢查網路連線後再試一次。",
+      "unproved": "需要重新確認你的身分。沒有刪除任何內容，請再試一次。",
+      "failed": "目前無法刪除帳號，沒有刪除任何內容。請稍後再試，或寄信至 support@thoughtdesk.org。",
+      "unavailable": "目前無法從這裡刪除帳號。請寄信至 support@thoughtdesk.org，我們會幫你刪除。"
+    }
+  },
+  "sync": {
+    "label": "同步空間",
+    "used": "已使用 {used}，共 {limit}",
+    "left": "已使用 {used}，共 {limit} · 剩餘 {left}",
+    "full": "同步空間已滿。在你騰出空間之前，新的變更會留在這台電腦上。",
+    "loading": "正在檢查同步空間…",
+    "failed": "目前無法檢查同步空間。",
+    "welcome": {
+      "title": "送你 1 GB 免費同步空間",
+      "body": "讓筆記同步到你的每一台電腦，而且經過加密，只有你能讀取。",
+      "gotIt": "知道了",
+      "setUp": "設定同步",
+      "signIn": "登入並設定"
+    },
+    "offHint": "讓筆記同步到你的每一台電腦，而且經過加密，只有你能讀取。",
+    "turnOn": "開啟同步",
+    "create": {
+      "title": "儲存你的復原金鑰",
+      "hint": "如果你弄丟這組金鑰，又失去所有電腦，雲端副本就無法開啟。你電腦上的筆記不受影響。",
+      "keyLabel": "復原金鑰",
+      "copy": "複製",
+      "copied": "已複製復原金鑰",
+      "saved": "我已儲存復原金鑰",
+      "continue": "繼續",
+      "copyNote": "複製 30 秒後，剪貼簿會自動清除。"
+    },
+    "join": {
+      "title": "輸入你的復原金鑰",
+      "hint": "這個帳號已經設定過同步。請輸入當時儲存的復原金鑰。",
+      "placeholder": "復原金鑰",
+      "wrong": "這組復原金鑰無法開啟你同步的筆記。請檢查後再試一次。",
+      "empty": "這個雲端副本裡還沒有任何內容。如果你沒有它的復原金鑰，可以改為建立新的副本。",
+      "startOver": "建立新的雲端副本",
+      "lost": "弄丟了復原金鑰，而且已經沒有電腦還在同步？你可以刪除雲端副本並重新開始。你電腦上的筆記會保留。",
+      "replace": "刪除並重新開始…",
+      "replaceConfirm": {
+        "title": "要刪除雲端副本並重新開始嗎？",
+        "message": "雲端副本中的所有內容都會從伺服器上刪除，而且無法復原。接著會用這台電腦上的筆記建立新的副本，並產生新的復原金鑰。你電腦上的筆記會保留。為了確認是你本人，我們會先寄驗證碼給你。",
+        "confirm": "刪除並重新開始"
+      }
+    },
+    "unlock": {
+      "title": "同步需要你的復原金鑰",
+      "hint": "這台電腦已經沒有解鎖同步筆記的金鑰了。輸入復原金鑰就能繼續同步。",
+      "button": "解鎖"
+    },
+    "setup": {
+      "title": "正在設定同步，你可以繼續使用。",
+      "starting": "正在準備…",
+      "pulling": "正在下載你的筆記…",
+      "text": "正在合併你的頁面…",
+      "pushing": "正在上傳你的筆記…",
+      "offline": "正在等待網路連線…"
+    },
+    "status": {
+      "idle": "已是最新狀態",
+      "syncing": "正在同步…",
+      "offline": "離線中，連上網路後會自動同步",
+      "clock": "電腦的時間不準確",
+      "update": "更新 Thought Desk 才能繼續同步",
+      "full": "同步空間已滿",
+      "gone": "雲端副本已被刪除。這台電腦上的筆記不受影響。關閉同步後再重新開啟，就能建立新的副本。",
+      "error": "同步遇到問題，稍後會再試一次",
+      "signedOut": "重新登入才能繼續同步",
+      "conflicts": "另一台電腦持續有新的變更，同步稍後會再試一次"
+    },
+    "lastSynced": "上次同步：{time}",
+    "never": "尚未同步",
+    "syncNow": "立即同步",
+    "turnOff": "關閉同步",
+    "turnOffConfirm": {
+      "title": "要關閉同步嗎？",
+      "message": "這台電腦會停止同步。你的筆記會留在這裡，雲端副本也會保留。再次開啟同步時，需要輸入復原金鑰。",
+      "confirm": "關閉同步"
+    },
+    "deleteCopy": "刪除雲端副本",
+    "deleteConfirm": {
+      "title": "要刪除雲端副本嗎？",
+      "message": "這會移除 Thought Desk 同步到雲端的所有內容，而且無法復原，伺服器上的資料也無法找回。你的其他電腦會停止同步。你電腦上的筆記會保留。",
+      "confirm": "刪除雲端副本"
+    },
+    "errors": {
+      "offline": "無法連上同步伺服器。請檢查網路連線後再試一次。",
+      "clock": "這台電腦的時間誤差超過 10 分鐘。請校正時間後再試一次。",
+      "update": "請先更新 Thought Desk，才能使用同步。",
+      "taken": "同步剛剛已在另一台電腦上設定完成。請輸入在那台電腦上取得的復原金鑰。",
+      "generic": "無法啟動同步。請稍後再試。",
+      "gone": "這台電腦的雲端副本已被刪除或取代，因此沒有刪除任何內容。",
+      "signedOut": "請重新登入後再使用同步。",
+      "closed": "這個帳號還不能使用同步。",
+      "unproved": "需要重新確認你的身分。沒有刪除任何內容，請再試一次。"
+    },
+    "unreadable": {
+      "other": "有 {count} 個項目無法在這台電腦上讀取"
+    },
+    "backup": {
+      "text": "這台電腦上保留了一份開啟同步之前的筆記副本。",
+      "delete": "刪除備份",
+      "deleteConfirm": {
+        "title": "要刪除備份嗎？",
+        "message": "這會刪除開啟同步之前所建立的那份筆記副本。這項操作無法復原，Thought Desk 中的筆記不受影響。",
+        "confirm": "刪除備份"
+      }
+    }
+  },
+  "appearance": {
+    "title": "外觀",
+    "theme": "主題",
+    "themes": {
+      "light": "淺色",
+      "dark": "深色",
+      "auto": "自動"
+    },
+    "colorTheme": "色彩主題",
+    "colorThemeHint": "背景和文字的配色，淺色和深色都適用",
+    "customTheme": "自訂",
+    "themeColor": "主題顏色",
+    "ownTheme": "你自己的主題",
+    "ownThemeHint": "轉動色輪來選擇顏色，越靠近邊緣，色調越濃。淺色和深色版本會自動搭配產生，並讓文字保持清晰易讀。",
+    "tint": "色調濃度",
+    "themeIdeas": {
+      "ocean": "海洋",
+      "forest": "森林",
+      "sand": "沙灘",
+      "blush": "櫻花粉",
+      "lavender": "薰衣草",
+      "mint": "薄荷"
+    },
+    "accentColor": "強調色",
+    "customAccent": "自訂 · {hex}",
+    "brightness": "亮度",
+    "hexColor": "十六進位色碼",
+    "previewButton": "按鈕",
+    "previewSelected": "選取的文字",
+    "pageFont": "頁面字型",
+    "pageFontHint": "標題和內文",
+    "fonts": {
+      "sans": "預設",
+      "serif": "襯線",
+      "mono": "等寬"
+    },
+    "fontSample": "文字",
+    "zoom": "縮放",
+    "zoomHint": "整體放大或縮小，也可以按住 {mod} 並捲動滑鼠滾輪",
+    "zoomHintMac": "整體放大或縮小，也可以在觸控式軌跡板上用兩指開合",
+    "zoomLevel": "縮放 {level}，重設為 {normal}",
+    "textSize": "文字大小",
+    "textSizeHint": "頁面上文字的大小",
+    "textSizes": {
+      "small": "小",
+      "default": "預設",
+      "large": "大",
+      "xlarge": "更大"
+    }
+  },
+  "sidebar": {
+    "title": "側邊欄",
+    "show": {
+      "home": "在側邊欄顯示「首頁」",
+      "study": "在側邊欄顯示「學習中心」",
+      "calendar": "在側邊欄顯示「行事曆」",
+      "files": "在側邊欄顯示「檔案」",
+      "friends": "在側邊欄顯示「協作」",
+      "favorites": "在側邊欄顯示「最愛」",
+      "databases": "在側邊欄顯示「資料庫」",
+      "tags": "在側邊欄顯示「標籤」"
+    },
+    "note": "隱藏的項目仍然可以用快速鍵或搜尋開啟。在側邊欄的項目上按右鍵，也能直接把它隱藏。"
+  },
+  "writing": {
+    "title": "寫作",
+    "spellcheck": "拼字檢查",
+    "spellcheckHint": "在疑似拼錯的字詞下方加上底線"
+  },
+  "capture": {
+    "title": "快速記錄",
+    "anywhere": "隨處記錄",
+    "anywhereHint": "即使 Thought Desk 在背景執行，按 {shortcut} 也能開啟「快速記錄」",
+    "anywhereHintNoShortcut": "即使 Thought Desk 在背景執行，按快速鍵也能開啟「快速記錄」"
+  },
+  "calendar": {
+    "title": "行事曆",
+    "weekStart": "每週起始日",
+    "import": "匯入行事曆",
+    "importHint": "從 .ics 檔匯入課表和截止日期（Canvas、Google、Outlook）",
+    "importButton": "匯入…"
+  },
+  "reminders": {
+    "title": "提醒",
+    "assignments": "作業",
+    "assignmentsHint": "設有截止時間的作業，還會在截止前一小時再提醒一次",
+    "assignmentReminders": "作業提醒",
+    "assignmentsOff": "關閉",
+    "eveningBefore": "前一天晚上",
+    "thatMorning": "當天早上",
+    "events": "行程開始前",
+    "eventsHint": "僅限設有開始時間的行程",
+    "eventReminders": "行程提醒",
+    "eventsOff": "關閉",
+    "minutes": {
+      "other": "{count} 分鐘"
+    }
+  },
+  "courses": {
+    "title": "課程",
+    "add": "新增課程",
+    "changeColor": "變更顏色",
+    "assignmentCount": {
+      "other": "{count} 項作業"
+    },
+    "empty": "課程可以把作業和行程歸在一起，並用同一種顏色標示。",
+    "renameTitle": "重新命名課程"
+  },
+  "storage": {
+    "title": "儲存空間",
+    "pages": {
+      "other": "<num>{count}</num><noun>頁面</noun>"
+    },
+    "assignments": {
+      "other": "<num>{count}</num><noun>作業</noun>"
+    },
+    "events": {
+      "other": "<num>{count}</num><noun>行程</noun>"
+    },
+    "files": {
+      "other": "<num>{count}</num><noun>檔案</noun>"
+    },
+    "size": "大小",
+    "sizes": "資料庫 {database} · 檔案 {files}",
+    "location": "位置",
+    "copyPath": "複製路徑",
+    "pathCopied": "已複製資料夾路徑",
+    "change": "變更…",
+    "missing": "找不到所選的資料夾",
+    "missingHint": "Thought Desk 啟動時找不到 {path}，所以這裡顯示的是 Thought Desk 自己的資料夾裡的筆記。請接上磁碟後重新啟動，或繼續使用這個資料夾。",
+    "useThisFolder": "使用這個資料夾",
+    "ownFolder": "Thought Desk 自己的資料夾",
+    "useDefault": "使用預設位置",
+    "cloud": "這個資料夾位於 {service} 中",
+    "cloudHint": "只在一台電腦上使用沒有問題。切勿在兩台電腦上同時開啟這些筆記，否則資料庫可能會損毀。備份會另外存放在這台電腦上。",
+    "backups": "備份",
+    "backupLast": "上次備份：{date}",
+    "backupNone": "還沒有備份。Thought Desk 啟動一分鐘後會建立第一份。",
+    "backupDamaged": "資料庫未通過檢查，因此沒有建立新的備份。現有的備份都會保留。",
+    "backupFailed": "上次備份未能完成。Thought Desk 每小時會再試一次。",
+    "openBackups": "開啟資料夾",
+    "restore": "還原…",
+    "restoreThis": "還原",
+    "restoreFrom": "還原 {date} 的備份",
+    "restoreConfirm": {
+      "title": "要還原這份備份嗎？",
+      "message": "Thought Desk 會重新啟動，並將筆記還原到 {date} 的狀態。你目前的筆記會移到筆記資料夾中的「{replaced}」資料夾，不會被刪除。你加入的檔案維持不變。",
+      "messageSync": "Thought Desk 會重新啟動，並將筆記還原到 {date} 的狀態。你目前的筆記會移到筆記資料夾中的「{replaced}」資料夾，不會被刪除。你加入的檔案維持不變。同步已開啟，因此雲端副本中已有的變更之後會再同步回來。",
+      "confirm": "還原備份"
+    },
+    "export": "匯出所有筆記",
+    "exportHint": "每個頁面匯出為一個 Markdown 檔，資料夾結構與側邊欄相同；資料庫則匯出為 CSV，並附上用到的檔案。",
+    "exportButton": "匯出…",
+    "import": "匯入筆記",
+    "importHint": "從 Obsidian、Notion 或 Markdown 資料夾匯入。匯入的筆記會放在一個新頁面底下。",
+    "importButton": "匯入…",
+    "noteBackups": "所有內容都存放在上方顯示的資料夾中，包括一個 SQLite 檔案和一個存放檔案的資料夾。Thought Desk 大約每天會將資料庫複製到備份資料夾一次，並保留最近 7 天和更早 4 週的備份。你加入的檔案不包含在備份中。"
+  },
+  "about": {
+    "title": "關於",
+    "version": "Thought Desk {version}",
+    "updating": "正在更新…",
+    "updatingPercent": "正在更新 {percent}…",
+    "install": "安裝 {version}",
+    "checking": "正在檢查…",
+    "check": "檢查更新",
+    "welcome": "歡迎畫面",
+    "welcomeHint": "首次安裝後看到的簡短導覽：你的名字、外觀，以及三件值得知道的事",
+    "showWelcome": "再次顯示"
+  },
+  "keyboard": {
+    "title": "鍵盤快速鍵",
+    "resetAll": "全部重設",
+    "intro": "按一下快速鍵，然後按下新的按鍵。按 {escape} 取消，按 {backspace} 移除。",
+    "noShortcut": "無快速鍵",
+    "needsModifier": "請加上 {mod} 或 {alt}，以免影響打字",
+    "usedFor": "{keys} 已用於「{command}」",
+    "takenFrom": "已從「{command}」移過來",
+    "worksAnywhere": "在電腦上任何地方都能使用",
+    "whenNotTyping": "未在輸入文字時",
+    "backToDefault": "還原為預設值",
+    "reset": "重設「{command}」的快速鍵",
+    "keysLabel": "{command}：{keys}。變更快速鍵",
+    "keysLabelNone": "{command}：無。變更快速鍵",
+    "orKeys": "{first} 或 {second}",
+    "or": "或",
+    "pressKeys": "按下按鍵…",
+    "none": "無",
+    "inEditor": "在編輯器中"
+  },
+  "help": {
+    "dialog": "鍵盤快速鍵",
+    "inPage": "在頁面中",
+    "markdown": "在行首輸入",
+    "typeThenSpace": "<typed>{type}</typed><sep>再按</sep><keycap>{space}</keycap>",
+    "inTable": "在資料庫表格中",
+    "tableKeys": {
+      "save": "儲存儲存格內容",
+      "next": "下一個儲存格",
+      "newLine": "在文字中換行",
+      "cancel": "取消編輯",
+      "undo": "復原變更"
+    },
+    "openAnyTime": "隨時按 <kbd>{mod}</kbd><kbd>/</kbd> 就能開啟這個面板",
+    "change": "變更快速鍵"
+  },
+  "shortcutGroups": {
+    "general": "一般",
+    "tabs": "分頁",
+    "goTo": "前往",
+    "calendar": "行事曆"
+  },
+  "commands": {
+    "search": "搜尋所有內容",
+    "newPage": "新增頁面",
+    "capture": "快速記錄",
+    "sidebar": "顯示或隱藏側邊欄",
+    "split": "分割檢視（在旁邊再開一個頁面）",
+    "theme": "切換淺色或深色",
+    "help": "鍵盤快速鍵",
+    "back": "上一頁",
+    "forward": "下一頁",
+    "zoomIn": "放大",
+    "zoomOut": "縮小",
+    "zoomReset": "實際大小",
+    "newTab": "新增分頁",
+    "closeTab": "關閉分頁",
+    "nextTab": "下一個分頁",
+    "prevTab": "上一個分頁",
+    "moveTabLeft": "將分頁往左移",
+    "moveTabRight": "將分頁往右移",
+    "calendarPrev": "上個月或上一週",
+    "calendarNext": "下個月或下一週",
+    "calendarToday": "今天"
+  },
+  "editorCommands": {
+    "selectAll": "全選",
+    "bold": "粗體",
+    "copy": "複製",
+    "duplicateBlock": "建立區塊副本",
+    "inlineCode": "行內程式碼",
+    "italic": "斜體",
+    "save": "儲存",
+    "underline": "底線",
+    "paste": "貼上",
+    "cut": "剪下",
+    "redo": "重做",
+    "undo": "復原",
+    "strikethrough": "刪除線",
+    "highlight": "醒目提示",
+    "inlineMath": "行內方程式",
+    "heading1": "標題 1",
+    "heading2": "標題 2",
+    "heading3": "標題 3",
+    "closeWindow": "關閉視窗"
+  },
+  "editorKeys": {
+    "insertBlock": "插入區塊",
+    "mention": "連結到頁面、作業或檔案",
+    "addLink": "為選取的文字加上連結",
+    "formatting": "粗體、斜體、底線",
+    "inlineMathSelection": "行內方程式（或將選取的文字轉成方程式）",
+    "inlineMathTyping": "輸入時自動轉成行內方程式",
+    "formula": "在方程式中：採用建議、跳到下一個空位、完成",
+    "indent": "縮排清單項目",
+    "flashcards": "字卡：顯示答案，然後評分"
+  },
+  "markdownKeys": {
+    "heading": "標題",
+    "bulletedList": "項目符號清單",
+    "numberedList": "編號清單",
+    "checklist": "待辦清單",
+    "quote": "引用",
+    "codeBlock": "程式碼區塊",
+    "mathBlock": "方程式區塊",
+    "divider": "分隔線"
+  },
+  "keys": {
+    "escape": "Esc",
+    "delete": "Del",
+    "backspace": "Backspace",
+    "pageUp": "PgUp",
+    "pageDown": "PgDn",
+    "home": "Home",
+    "end": "End",
+    "insert": "Insert",
+    "shift": "Shift",
+    "ctrl": "Ctrl",
+    "tab": "Tab",
+    "enter": "Enter",
+    "space": "空白鍵",
+    "numpad": "數字鍵盤 {key}",
+    "numpadAdd": "數字鍵盤 +",
+    "numpadSubtract": "數字鍵盤 -",
+    "numpadMultiply": "數字鍵盤 *",
+    "numpadDivide": "數字鍵盤 /",
+    "numpadDecimal": "數字鍵盤 小數點",
+    "numpadEnter": "數字鍵盤 Enter",
+    "numpadEqual": "數字鍵盤 =",
+    "numpadComma": "數字鍵盤 逗號"
+  },
+  "colors": {
+    "red": "紅色",
+    "orange": "橘色",
+    "yellow": "黃色",
+    "green": "綠色",
+    "teal": "藍綠色",
+    "blue": "藍色",
+    "indigo": "靛色",
+    "purple": "紫色",
+    "pink": "粉紅色",
+    "gray": "灰色",
+    "graphite": "石墨色"
+  },
+  "palettes": {
+    "default": "預設",
+    "paper": "紙張",
+    "slate": "石板灰",
+    "sage": "鼠尾草",
+    "rose": "玫瑰",
+    "dusk": "暮色"
+  }
+}

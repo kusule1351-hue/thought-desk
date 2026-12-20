@@ -1,0 +1,158 @@
+{
+  "title": "分享到網路",
+  "lead": "把這個頁面做成網頁，並取得可以分享的連結。你在這裡的筆記會維持原樣。",
+  "notice": "這會產生一份未加密的公開副本，任何有連結的人都能閱讀。",
+  "needAccount": "分享到網路需要帳號。",
+  "signIn": "登入",
+  "leftOut": {
+    "databases": {
+      "other": "{count} 個資料庫"
+    },
+    "files": {
+      "other": "{count} 個檔案"
+    },
+    "pictures": {
+      "other": "{count} 張圖片"
+    },
+    "line": "{items}不會顯示。"
+  },
+  "skipped": {
+    "other": "有 {count} 張圖片無法一併發布。"
+  },
+  "link": "公開連結",
+  "copy": "複製",
+  "copied": "已複製連結",
+  "copyLink": "複製連結",
+  "copyDone": "已複製",
+  "open": "開啟",
+  "openLink": "在瀏覽器中開啟",
+  "notPublished": "尚未發布",
+  "publish": "發布",
+  "publishing": "正在發布…",
+  "update": "更新",
+  "updating": "正在更新…",
+  "unpublish": "取消發布",
+  "unpublishing": "正在取消發布…",
+  "publishedOn": "發布時間：{time}",
+  "updatedOn": "上次更新：{time}",
+  "changed": "有尚未發布的變更",
+  "upToDate": "已是最新狀態 · 更新時間：{time}",
+  "unpublished": "已取消發布頁面",
+  "unpublishConfirm": {
+    "title": "要取消發布這個頁面嗎？",
+    "message": "連結將會失效。再次發布會產生新的連結。",
+    "confirm": "取消發布"
+  },
+  "usage": {
+    "other": "已發布 {used} 個頁面，上限 {count} 個"
+  },
+  "upgrade": "升級至 Pro",
+  "full": {
+    "free": {
+      "other": "免費方案最多可發布 {count} 個頁面。"
+    },
+    "pro": {
+      "other": "Pro 最多可發布 {count} 個頁面。"
+    },
+    "unpublish": {
+      "=1": "先取消發布一個頁面，才能發布這個頁面。",
+      "other": "先取消發布 {count} 個頁面，才能發布這個頁面。"
+    },
+    "unpublishOrUpgrade": {
+      "=1": "先取消發布一個頁面，才能發布這個頁面；也可以升級至 Pro，最多可發布 {pro} 個。",
+      "other": "先取消發布 {count} 個頁面，才能發布這個頁面；也可以升級至 Pro，最多可發布 {pro} 個。"
+    },
+    "line": "{fact}{action}"
+  },
+  "errors": {
+    "signedOut": "需要登入才能發布。",
+    "closed": "你的帳號目前還不能使用發布功能。",
+    "blocked": "這個帳號的發布功能已關閉。如果你認為這是誤判，請寄信至 support@thoughtdesk.org。",
+    "off": "發布功能暫時無法使用，請稍後再試。",
+    "tooBig": "這個頁面太大，無法發布。文字和圖片合計不能超過 {size} MB。",
+    "pictures": "這個頁面顯示的圖片超過 {limit} 張。請移除一些後再試一次。",
+    "type": "圖片「{name}」的格式無法在網頁上顯示。",
+    "day": "你今天已經發布 {limit} 次，達到每日上限。請明天再試。",
+    "bad": "無法發布這個頁面。",
+    "offline": "無法連上伺服器。請檢查網路連線後再試一次。",
+    "failed": "出了點問題，請稍後再試。"
+  },
+  "settings": {
+    "title": "已發布的頁面",
+    "count": "{count}/{limit}",
+    "empty": "還沒有發布任何頁面。可以使用頁面選單裡的「分享到網路」。",
+    "failed": "無法載入已發布的頁面。"
+  },
+  "forms": {
+    "title": "將表單分享到網路",
+    "button": "分享到網路…",
+    "lead": "把這個表單放到網路上。任何有連結的人都能填寫，每則回覆都會成為資料庫裡的一列。",
+    "notice": "任何有連結的人都能填寫。在這個應用程式把回覆加入資料庫之前，回覆會以未加密的形式存放在伺服器上。",
+    "needAccount": "把表單分享到網路需要帳號。",
+    "leftOut": {
+      "other": "有 {count} 個問題無法在網頁表單上顯示。"
+    },
+    "waiting": {
+      "=0": "沒有待收取的回覆",
+      "other": "{count} 則回覆待收取"
+    },
+    "collected": {
+      "other": "目前已有 {count} 則回覆加入資料庫"
+    },
+    "collectNow": "立即收取",
+    "collecting": "正在收取…",
+    "accepting": "接受回覆",
+    "closedNote": "連結仍然有效，但頁面會顯示已不再接受回覆。",
+    "notShared": "尚未分享",
+    "sharedOn": "分享時間：{time}",
+    "changed": "有尚未分享的變更",
+    "upToDate": "已是最新狀態 · 更新時間：{time}",
+    "share": "分享",
+    "sharing": "正在分享…",
+    "stop": "停止分享",
+    "stopping": "正在停止…",
+    "stopped": "已停止分享表單",
+    "noneNew": "沒有新回覆",
+    "arrived": {
+      "other": "已將 {count} 則新回覆加入「{database}」"
+    },
+    "stopConfirm": {
+      "title": "要停止分享這個表單嗎？",
+      "message": "還沒收取的回覆會先加入資料庫，接著連結就會失效。",
+      "confirm": "停止分享"
+    },
+    "usage": {
+      "other": "已分享 {used} 個表單，上限 {count} 個"
+    },
+    "full": {
+      "free": {
+        "other": "免費方案最多可分享 {count} 個表單。"
+      },
+      "pro": {
+        "other": "Pro 最多可分享 {count} 個表單。"
+      },
+      "stop": {
+        "=1": "先停止分享一個表單，才能分享這個表單。",
+        "other": "先停止分享 {count} 個表單，才能分享這個表單。"
+      },
+      "stopOrUpgrade": {
+        "=1": "先停止分享一個表單，才能分享這個表單；也可以升級至 Pro，最多可分享 {pro} 個。",
+        "other": "先停止分享 {count} 個表單，才能分享這個表單；也可以升級至 Pro，最多可分享 {pro} 個。"
+      }
+    },
+    "errors": {
+      "signedOut": "需要登入才能分享表單。",
+      "closed": "你的帳號目前還不能把表單分享到網路。",
+      "blocked": "這個帳號的表單分享功能已關閉。如果你認為這是誤判，請寄信至 support@thoughtdesk.org。",
+      "off": "表單分享功能暫時無法使用，請稍後再試。",
+      "busy": "你的另一台電腦正在收取回覆，請稍後再試。",
+      "empty": "這個表單裡沒有可以在網頁表單上顯示的問題。",
+      "bad": "無法分享這個表單。"
+    },
+    "settings": {
+      "title": "已分享的表單",
+      "empty": "還沒有分享任何表單。可以在表單檢視中使用「分享到網路」。",
+      "failed": "無法載入已分享的表單。"
+    }
+  }
+}

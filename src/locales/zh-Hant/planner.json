@@ -1,0 +1,288 @@
+{
+  "justNow": "剛剛",
+  "markDone": "標示為已完成",
+  "markNotDone": "標示為未完成",
+  "dueDate": "截止日期",
+  "newAssignment": "新增作業",
+  "newEvent": "新增行程",
+  "untitledEvent": "新行程",
+  "dueThisWeek": {
+    "other": "{count} 項本週截止"
+  },
+  "overdue": {
+    "other": "{count} 項已逾期"
+  },
+  "dates": {
+    "noDueDate": "無截止日期",
+    "todayAt": "今天{time}",
+    "tomorrowAt": "明天{time}",
+    "yesterdayAt": "昨天{time}",
+    "dateAt": "{date} {time}",
+    "range": "{from} – {to}",
+    "untilTime": "到{time}",
+    "allDay": "全天"
+  },
+  "repeat": {
+    "never": "不重複",
+    "daily": "每天",
+    "weekly": "每週",
+    "monthly": "每月"
+  },
+  "repeats": {
+    "never": "不重複",
+    "daily": "每天重複",
+    "weekly": "每週重複",
+    "monthly": "每月重複"
+  },
+  "repeatsUntil": {
+    "daily": "每天重複，直到 {date}",
+    "weekly": "每週重複，直到 {date}",
+    "monthly": "每月重複，直到 {date}"
+  },
+  "inboxTitle": "收件匣",
+  "capture": {
+    "addedToInbox": "已加入「收件匣」",
+    "noteSaved": "已將筆記儲存到「收件匣」",
+    "assignmentAdded": "已新增作業",
+    "eventAdded": "已新增行程",
+    "kindLabel": "記錄為",
+    "kind": {
+      "todo": "待辦",
+      "note": "筆記",
+      "assignment": "作業",
+      "event": "行程"
+    },
+    "placeholder": {
+      "todo": "要做的事…",
+      "note": "記下想法，第一行會成為標題",
+      "assignment": "要交什麼？",
+      "event": "有什麼行程？"
+    },
+    "eventDateTip": "日期（留空則為今天）",
+    "date": "日期",
+    "time": "時間",
+    "timeTip": "時間（選填）",
+    "hint": "在任何地方按 <kbd>{mod}</kbd><kbd>Shift</kbd><kbd>空白鍵</kbd>，不必先開啟應用程式就能快速記錄。"
+  },
+  "course": {
+    "newTitle": "新增課程",
+    "namePlaceholder": "課程名稱",
+    "add": "新增課程",
+    "addChip": "課程",
+    "renameMenu": "重新命名…",
+    "renameTitle": "重新命名課程",
+    "color": "顏色",
+    "deleteMenu": "刪除課程",
+    "deleteTitle": "要刪除課程嗎？",
+    "deleteInUse": {
+      "other": "「{name}」會從 {count} 個項目中移除，這些作業和行程會保留。"
+    },
+    "deleteUnused": "「{name}」將會刪除。"
+  },
+  "courses": {
+    "summary": {
+      "other": "{count} 門課程"
+    },
+    "openAssignments": {
+      "other": "{count} 項未完成的作業"
+    },
+    "new": "新增課程",
+    "emptyTitle": "還沒有課程",
+    "emptyText": "新增你修的課，把每門課的作業、課表、筆記和字卡放在一起。",
+    "moveUp": "上移",
+    "moveDown": "下移"
+  },
+  "sessionNotes": {
+    "title": "{title} · {date}",
+    "untitled": "上課筆記 · {date}"
+  },
+  "notesPage": {
+    "forAssignment": "<mention/> 的筆記",
+    "fromEvent": "<mention/> 的筆記",
+    "searchText": "「{title}」的筆記"
+  },
+  "toast": {
+    "sessionRemoved": "已移除 {date}的「{title}」",
+    "untitledSessionRemoved": "已移除 {date}的行程",
+    "sessionMoved": "只移動了 {date}的「{title}」",
+    "movedToTrash": "已將「{title}」移至垃圾桶"
+  },
+  "reminders": {
+    "untitledAssignment": "無標題作業",
+    "untitledEvent": "行程",
+    "dueTomorrow": "明天截止",
+    "dueTomorrowAt": "明天{time} 截止",
+    "dueToday": "今天截止",
+    "dueTodayAt": "今天{time} 截止",
+    "dueInAnHour": "1 小時後截止（{time}）",
+    "startsIn": {
+      "other": "{time}，{count} 分鐘後開始"
+    }
+  },
+  "home": {
+    "greeting": {
+      "late": "這麼晚還在忙？",
+      "lateName": "{name}，這麼晚還在忙？",
+      "morning": "早安",
+      "morningName": "早安，{name}",
+      "afternoon": "午安",
+      "afternoonName": "午安，{name}",
+      "evening": "晚安",
+      "eveningName": "晚安，{name}"
+    },
+    "goal": {
+      "label": "贊助目標",
+      "title": "手機版 Thought Desk",
+      "progress": "{raised} / {target}",
+      "sponsor": "贊助",
+      "hide": "隱藏贊助目標",
+      "hideTip": "隱藏到下一個目標出現為止"
+    },
+    "eventsToday": {
+      "=0": "今天沒有安排",
+      "other": "今天有 {count} 個行程"
+    },
+    "dueThisWeekOverdue": {
+      "other": "{count} 項本週截止，其中 {overdue} 項已逾期"
+    },
+    "todos": {
+      "other": "{count} 項待辦"
+    },
+    "flashcardsToStudy": {
+      "other": "{count} 張字卡待學習"
+    },
+    "workload": "近期工作量",
+    "workloadDue": {
+      "other": "項作業將在未來 14 天內截止"
+    },
+    "events": "行程",
+    "nAssignments": {
+      "other": "{count} 項作業"
+    },
+    "nEvents": {
+      "other": "{count} 個行程"
+    },
+    "nothingThatDay": "沒有安排",
+    "graphTip": "{label}：{items}",
+    "finished": "每週完成量",
+    "finishedThisWeek": {
+      "other": "項作業在本週完成"
+    },
+    "nFinished": {
+      "=0": "沒有完成任何作業",
+      "other": "完成 {count} 項"
+    },
+    "weekOf": "{date}當週",
+    "thisWeek": "本週",
+    "cardsAhead": "即將到期的字卡",
+    "cardsToday": {
+      "other": "張卡片今天待學習"
+    },
+    "nCards": {
+      "=0": "沒有卡片",
+      "other": "{count} 張卡片"
+    },
+    "nextUp": "即將截止",
+    "nothingNext": "沒有即將截止的作業",
+    "nothingNextText": "有截止日期的作業會顯示在這裡，最快截止的排在最前面。",
+    "workloadEmpty": "接下來兩週都很清閒",
+    "workloadEmptyText": "未來 14 天內的作業和行程會顯示在這裡。",
+    "finishedEmpty": "還沒有已完成的作業",
+    "finishedEmptyText": "你完成的作業會在這裡按週統計。",
+    "cardsClear": "本週沒有要學習的卡片",
+    "cardsClearText": "未來 7 天內沒有卡片到期。",
+    "cardsEmpty": "還沒有字卡",
+    "cardsEmptyText": "你在頁面裡寫的卡片，到期時會顯示在這裡。"
+  },
+  "assignments": {
+    "scopeLabel": "顯示",
+    "scope": {
+      "upcoming": "未完成",
+      "all": "全部",
+      "done": "已完成"
+    },
+    "group": {
+      "overdue": "已逾期",
+      "week": "本週",
+      "later": "之後",
+      "none": "無截止日期",
+      "done": "已完成"
+    },
+    "allCaughtUp": "全部完成了",
+    "intro": "追蹤作業和截止日期",
+    "search": "搜尋作業",
+    "allCourses": "所有課程",
+    "noCourse": "無課程",
+    "editCourseTip": "按右鍵即可編輯",
+    "addTo": "新增到「{course}」",
+    "addAssignment": "新增作業",
+    "noMatches": "沒有符合的項目",
+    "noneCompleted": "還沒有已完成的作業",
+    "noAssignments": "沒有作業",
+    "emptySearch": "換個關鍵字試試。",
+    "emptyDone": "完成的作業會顯示在這裡。",
+    "emptyUpcoming": "這裡的作業都做完了，好好享受空閒時間吧。",
+    "emptyStart": "新增作業、報告和考試，並設定截止日期，這些也會顯示在行事曆上。"
+  },
+  "assignment": {
+    "points": "{score} / {max} 分",
+    "inProgress": "進行中",
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "hasNotes": "筆記"
+  },
+  "event": {
+    "repeatsTip": "重複",
+    "openNotes": "開啟筆記",
+    "takeNotes": "做筆記"
+  },
+  "calendar": {
+    "modeLabel": "行事曆檢視",
+    "mode": {
+      "month": "月",
+      "week": "週"
+    },
+    "title": "<year>{year}年</year>{month}",
+    "nothingThisMonth": "本月沒有安排",
+    "nothingThisWeek": "本週沒有安排",
+    "events": {
+      "other": "{count} 個行程"
+    },
+    "assignmentsDue": {
+      "other": "{count} 項作業截止"
+    },
+    "previousMonth": "上個月",
+    "previousWeek": "上一週",
+    "nextMonth": "下個月",
+    "nextWeek": "下一週",
+    "goToToday": "回到今天",
+    "today": "今天",
+    "import": "匯入",
+    "importTip": "匯入 Canvas、Google 日曆或 Outlook 的課表（.ics）",
+    "firstRunTitle": "匯入你的課表",
+    "firstRunText": "在 Canvas、Google 日曆或 Outlook 裡，把行事曆匯出或下載成 .ics 檔案，再到這裡匯入。課程、截止日期和重複的行程都會一起帶進來。",
+    "importIcs": "匯入 .ics",
+    "addClass": "新增一堂課",
+    "selectedDay": "選取的日期",
+    "addToDay": "新增到這一天",
+    "due": "截止",
+    "eventsHeading": "行程",
+    "fromDatabases": "來自資料庫",
+    "pages": "頁面",
+    "untitledDatabase": "資料庫",
+    "created": "已建立",
+    "edited": "已編輯",
+    "nothingScheduled": "沒有安排",
+    "emptyDayText": "在某一天按兩下即可新增行程。",
+    "newEventShort": "行程",
+    "newAssignmentShort": "作業",
+    "monthGrid": "月",
+    "more": {
+      "other": "還有 {count} 項"
+    },
+    "allDay": "全天"
+  }
+}
