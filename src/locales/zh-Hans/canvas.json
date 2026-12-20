@@ -1,0 +1,195 @@
+{
+  "kinds": {
+    "text": "文本",
+    "sticky": "便签",
+    "rect": "矩形",
+    "ellipse": "椭圆",
+    "image": "图片",
+    "video": "视频",
+    "embed": "网页",
+    "page": "页面",
+    "database": "数据库",
+    "link": "链接"
+  },
+  "itemLabel": "{kind}：{text}",
+  "emptyItem": "空",
+  "placeholder": "写点什么…",
+  "editing": "正在编辑{kind}",
+  "inTrash": "“{title}”在回收站中",
+  "pageMissing": "这个页面已被删除",
+  "databaseMissing": "这个数据库已被删除",
+  "shortcutGroup": "画布",
+  "tools": {
+    "label": "画布工具",
+    "select": "选择",
+    "hand": "抓手",
+    "text": "文本",
+    "sticky": "便签",
+    "rect": "矩形",
+    "ellipse": "椭圆",
+    "connector": "连接线",
+    "image": "图片",
+    "video": "视频",
+    "page": "页面",
+    "database": "数据库",
+    "link": "链接",
+    "embed": "嵌入"
+  },
+  "zoom": {
+    "in": "放大",
+    "out": "缩小",
+    "actual": "缩放到 100%",
+    "fit": "缩放以适应内容",
+    "selection": "缩放到所选内容",
+    "label": "缩放",
+    "menu": "缩放 {zoom}，更多选项",
+    "title": "缩放",
+    "snap": "吸附到元素",
+    "background": "背景",
+    "dots": "点阵",
+    "plain": "空白"
+  },
+  "colors": {
+    "sand": "沙黄",
+    "sage": "灰绿",
+    "sky": "天蓝",
+    "lilac": "淡紫",
+    "blush": "浅粉",
+    "stone": "浅灰"
+  },
+  "pick": {
+    "page": "添加页面",
+    "database": "添加数据库",
+    "findPage": "查找页面",
+    "findDatabase": "查找数据库",
+    "noPages": "未找到页面",
+    "noDatabases": "未找到数据库"
+  },
+  "link": {
+    "title": "链接",
+    "address": "网址",
+    "name": "标题（可选）",
+    "place": "添加链接"
+  },
+  "onlyMedia": "这里只能添加图片和视频。",
+  "video": {
+    "file": "视频文件…",
+    "web": "视频链接…",
+    "cantPlay": "无法在这里播放这个视频。"
+  },
+  "embed": {
+    "title": "嵌入",
+    "address": "网址",
+    "place": "嵌入",
+    "notEmbeddable": "卡片中只能显示互联网上的 https 网址。",
+    "videoTitle": "视频链接",
+    "videoAddress": "YouTube、Vimeo 或 Loom 地址",
+    "notVideo": "这不是 YouTube、Vimeo 或 Loom 视频的地址。",
+    "placeVideo": "添加视频",
+    "load": "加载",
+    "play": "播放",
+    "loadNamed": "加载 {title}",
+    "playNamed": "播放 {title}",
+    "clickToLoad": "点击加载",
+    "clickToPlay": "点击播放",
+    "loading": "正在加载…",
+    "reload": "重新加载",
+    "openBrowser": "在浏览器中打开",
+    "refused": "{host} 不允许在其他应用中显示。",
+    "slow": "{host} 加载超时。",
+    "invalid": "这个地址无法在卡片中显示。",
+    "showAsLink": "显示为链接",
+    "showAsEmbed": "显示为嵌入网页",
+    "stillFile": "{name}（缩略图）"
+  },
+  "describe": {
+    "title": "描述图片",
+    "message": "屏幕阅读器会朗读这段简短的描述，它也会显示在图片下方。",
+    "placeholder": "图片里有什么"
+  },
+  "describeVideo": {
+    "title": "描述视频",
+    "message": "屏幕阅读器会朗读这段简短的描述，它也会显示在视频下方。",
+    "placeholder": "视频里有什么"
+  },
+  "deleted": {
+    "other": "已删除 {count} 个元素"
+  },
+  "deletedConnector": "已删除连接线",
+  "connected": "已将 {from} 连接到 {to}",
+  "connecting": "正在从 {item} 开始连接。移到目标后按 Enter，按 Esc 取消。",
+  "connectTarget": "目标：{item}",
+  "connectCancelled": "已取消连接",
+  "menu": {
+    "edit": "编辑",
+    "openSide": "在侧边打开",
+    "front": "置于顶层",
+    "back": "置于底层",
+    "editLabel": "编辑文字",
+    "addLabel": "添加文字",
+    "arrows": "箭头",
+    "arrowNone": "无箭头",
+    "arrowEnd": "末端箭头",
+    "arrowBoth": "两端箭头",
+    "reverse": "反转方向",
+    "addText": "在这里添加文本",
+    "addSticky": "在这里添加便签",
+    "paste": "粘贴",
+    "selectAll": "全选"
+  },
+  "ctx": {
+    "label": "元素操作",
+    "duplicate": "创建副本",
+    "connect": "连接",
+    "delete": "删除",
+    "describe": "描述",
+    "editLink": "编辑链接"
+  },
+  "label": "画布：{title}",
+  "roleDescription": "画布",
+  "connectors": "连接线",
+  "connector": "从 {from} 到 {to} 的连接线",
+  "connectorLabelled": "从 {from} 到 {to} 的连接线：{label}",
+  "labelField": "连接线文字",
+  "empty": {
+    "title": "一张空白画布",
+    "body": "把便签、页面和图片并排摆放，再用箭头把相关的想法连起来。",
+    "addNote": "添加便签",
+    "addPage": "添加页面",
+    "hint": "双击任意位置即可输入文字。也可以拖入图片、链接或页面。"
+  },
+  "unavailable": "当前版本不支持画布。这个画布会被妥善保留，可在支持画布的版本中打开。",
+  "new": "新建画布",
+  "addInside": "在里面添加画布",
+  "io": {
+    "exportPng": "导出为 PNG",
+    "exportSelection": {
+      "=1": "将所选元素导出为 PNG",
+      "other": "将所选的 {count} 个元素导出为 PNG"
+    },
+    "exportCanvas": "导出为 JSON Canvas",
+    "importCanvas": "导入 JSON Canvas…",
+    "info": "创建于 {date}",
+    "notCanvas": "“{name}”不是 JSON Canvas 文件。",
+    "nothing": "“{name}”中没有可添加的内容。",
+    "imported": {
+      "other": "已添加 {count} 个元素"
+    }
+  },
+  "cantWriteTogether": "画布暂时还不能共享给好友一起写。",
+  "command": "新建画布",
+  "commandWords": "白板 画板 图表 思维导图 脑图 草图 绘图 huabu baiban",
+  "newNamed": "新建画布“{query}”",
+  "kind": "画布",
+  "sidebar": {
+    "title": "画布",
+    "add": "添加画布",
+    "show": "在侧边栏中显示“画布”",
+    "hidden": "“画布”已隐藏，可在“设置 → 侧边栏”中重新显示。"
+  },
+  "slash": {
+    "title": "画布",
+    "description": "嵌在页面里的画布，可放便签、页面和箭头",
+    "keywords": "白板 画板 图表 思维导图 脑图 huabu baiban"
+  }
+}

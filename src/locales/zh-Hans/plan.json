@@ -1,0 +1,199 @@
+{
+  "title": "计划",
+  "search": {
+    "words": "看板 任务 待办 列 周 进度 kanban jihua kanban renwu"
+  },
+  "sidebar": {
+    "show": "在侧边栏中显示“计划”",
+    "hidden": "“计划”已隐藏，可在“设置 → 侧边栏”中重新显示。"
+  },
+  "newCard": "新建卡片",
+  "summary": {
+    "doing": {
+      "other": "{count} 项进行中"
+    },
+    "overdue": {
+      "other": "{count} 项已逾期"
+    }
+  },
+  "columns": {
+    "todo": "待办",
+    "doing": "进行中",
+    "review": "待检查",
+    "done": "已完成"
+  },
+  "kinds": {
+    "todo": "待办",
+    "doing": "进行中",
+    "done": "已完成"
+  },
+  "board": {
+    "defaultName": "我的计划",
+    "untitled": "无标题看板",
+    "boards": "看板",
+    "new": "新建看板",
+    "rename": "重命名看板…",
+    "delete": "删除看板",
+    "newTitle": "新建看板",
+    "namePlaceholder": "看板名称",
+    "create": "创建",
+    "renameTitle": "重命名看板",
+    "deleted": "已删除“{name}”",
+    "switch": "{name}，切换看板",
+    "switchTip": "切换、重命名或添加看板"
+  },
+  "column": {
+    "untitled": "无标题列",
+    "newTitle": "新建列",
+    "namePlaceholder": "列名称",
+    "add": "添加列",
+    "renameTitle": "重命名列",
+    "rename": "重命名…",
+    "moveLeft": "左移",
+    "moveRight": "右移",
+    "collapse": "折叠",
+    "expand": "展开“{name}”",
+    "countsAs": "对应状态",
+    "delete": "删除列",
+    "handle": "列",
+    "headLabel": {
+      "other": "{name}，{count} 张卡片"
+    },
+    "menu": "“{name}”的选项",
+    "menuTip": "列选项",
+    "doneHidden": {
+      "other": "已隐藏 {count} 张已完成的卡片"
+    },
+    "noneMatch": "没有匹配的卡片",
+    "empty": "把卡片拖到这里，或按 N",
+    "showMore": {
+      "other": "再显示 {count} 张"
+    },
+    "showLess": "收起"
+  },
+  "toast": {
+    "moved": "已移到“{name}”",
+    "reordered": "卡片已移动",
+    "columnMoved": "已移动“{name}”",
+    "kindChanged": "已更改“{name}”的对应状态",
+    "columnDeleted": "已删除“{name}”",
+    "removed": "已将“{title}”从看板中移除",
+    "deleted": "已删除“{title}”",
+    "sampleLoaded": "已添加示例看板"
+  },
+  "pull": {
+    "button": "选取作业",
+    "title": "选取作业",
+    "text": "还没添加到这个看板",
+    "courses": "课程",
+    "allCourses": "所有课程",
+    "noCourse": "无课程",
+    "listLabel": "作业",
+    "selectAll": "全选",
+    "selectNone": "全不选",
+    "add": {
+      "other": "添加 {count} 项到看板"
+    },
+    "addNone": "添加到看板",
+    "lands": "会按状态放入对应的列。",
+    "added": {
+      "other": "已添加 {count} 项作业"
+    },
+    "allOn": "你的所有作业都已经在这个看板上了。",
+    "noneOpen": "没有未完成的作业。请在“学习中心”中添加。"
+  },
+  "card": {
+    "untitled": "无标题",
+    "role": "卡片",
+    "markDone": "标记为已完成",
+    "markOpen": "标记为未完成",
+    "assignment": "作业",
+    "assignmentTip": "已关联到“学习中心”中的作业",
+    "due": "截止日期",
+    "overdue": "已逾期",
+    "daysAgo": {
+      "other": "{count}天前"
+    },
+    "estimate": "预计用时",
+    "minutes": "{n} 分钟",
+    "hours": "{n} 小时",
+    "hoursMinutes": "{h} 小时 {m} 分",
+    "points": "点数 {n}",
+    "checklist": "清单",
+    "checked": "{done}/{total}",
+    "attachments": {
+      "other": "{count} 个附件"
+    },
+    "notesPage": "有笔记页面"
+  },
+  "sample": {
+    "essay": "历史论文",
+    "essaySources": "找三份参考资料",
+    "essayOutline": "写提纲",
+    "essayDraft": "初稿",
+    "reading": "阅读第 4 章",
+    "flashcards": "复习闪卡",
+    "problemSet": "习题 3",
+    "lab": "实验报告",
+    "quiz": "模拟小测"
+  },
+  "add": {
+    "open": "新建卡片",
+    "placeholder": "要做什么？",
+    "label": "在“{name}”中新建卡片",
+    "hint": "Enter 添加 · Esc 完成",
+    "button": "添加"
+  },
+  "priority": {
+    "none": "无",
+    "low": "低",
+    "medium": "中",
+    "high": "高",
+    "lowLabel": "低优先级",
+    "mediumLabel": "中优先级",
+    "highLabel": "高优先级"
+  },
+  "inspector": {
+    "label": "卡片详情",
+    "more": "更多",
+    "linked": "已关联到“学习中心”",
+    "linkedText": "修改标题、截止日期、课程或优先级后，这项作业在其他地方也会同步更新。",
+    "openAssignment": "打开作业",
+    "remove": "从看板中移除",
+    "delete": "删除卡片",
+    "title": "标题",
+    "titlePlaceholder": "卡片标题",
+    "status": "列",
+    "due": "截止",
+    "clearDue": "清除截止日期",
+    "priority": "优先级",
+    "estimate": "预计用时",
+    "noEstimate": "无预计用时",
+    "points": "点数",
+    "noCourse": "无课程",
+    "checklist": "清单",
+    "checklistItem": "清单项",
+    "addItem": "添加一项",
+    "removeItem": "移除这一项",
+    "notes": "备注",
+    "notesPlaceholder": "添加备注…"
+  },
+  "filter": {
+    "label": "筛选",
+    "search": "搜索卡片",
+    "course": "课程",
+    "anyCourse": "不限课程",
+    "noCourse": "无课程",
+    "priority": "优先级",
+    "anyPriority": "不限优先级",
+    "week": "本周截止",
+    "hideDone": "隐藏已完成",
+    "clear": "清除筛选"
+  },
+  "empty": {
+    "title": "规划你要做的事",
+    "text": "为任何事情建一个看板：一个学期、一个项目，或一项课余计划。需要时，随时从“学习中心”选取作业放到这里。",
+    "hint": "按 N 可在看板的任意位置添加卡片。",
+    "sample": "加载示例学习看板"
+  }
+}

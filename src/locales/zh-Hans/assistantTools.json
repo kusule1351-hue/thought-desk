@@ -1,0 +1,73 @@
+{
+  "tools": {
+    "listingAssignments": "正在浏览作业",
+    "listingEvents": "正在浏览日历",
+    "listingCourses": "正在浏览课程",
+    "listingTodos": "正在浏览笔记中的待办",
+    "listingDecks": "正在浏览闪卡牌组",
+    "listingDatabases": "正在浏览数据库",
+    "readingDatabase": "正在读取数据库“{title}”"
+  },
+  "changes": {
+    "createAssignment": "添加作业“{title}”",
+    "createdAssignment": "已添加作业“{title}”",
+    "updateAssignment": "修改作业“{title}”",
+    "updatedAssignment": "已修改作业“{title}”",
+    "createEvent": "添加日程“{title}”",
+    "createdEvent": "已添加日程“{title}”",
+    "updateEvent": "修改日程“{title}”",
+    "updatedEvent": "已修改日程“{title}”",
+    "tickTodo": "勾选“{text}”",
+    "untickTodo": "取消勾选“{text}”",
+    "tickedTodo": "已勾选“{text}”",
+    "untickedTodo": "已取消勾选“{text}”",
+    "addRows": {
+      "other": "向“{title}”添加 {count} 行"
+    },
+    "addedRows": {
+      "other": "已向“{title}”添加 {count} 行"
+    },
+    "updateRows": {
+      "other": "修改 {count} 行"
+    },
+    "updatedRows": {
+      "other": "已修改 {count} 行"
+    }
+  },
+  "labels": {
+    "due": "截止",
+    "course": "课程",
+    "priority": "优先级",
+    "notes": "备注",
+    "title": "标题",
+    "status": "状态",
+    "starts": "开始",
+    "ends": "结束",
+    "location": "地点",
+    "repeats": "重复",
+    "until": "重复截止",
+    "note": "笔记"
+  },
+  "values": {
+    "none": "无",
+    "change": "{from} → {to}",
+    "propertyValue": "{name}：{value}",
+    "propertyChange": "{name}：{from} → {to}"
+  },
+  "priority": {
+    "low": "低",
+    "medium": "中",
+    "high": "高"
+  },
+  "status": {
+    "todo": "待办",
+    "doing": "进行中",
+    "done": "已完成"
+  },
+  "repeat": {
+    "none": "不重复",
+    "daily": "每天",
+    "weekly": "每周",
+    "monthly": "每月"
+  }
+}

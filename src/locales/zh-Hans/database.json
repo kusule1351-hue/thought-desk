@@ -1,0 +1,610 @@
+{
+  "typeGroups": {
+    "basic": "基础",
+    "app": "Thought Desk",
+    "advanced": "高级",
+    "automatic": "自动"
+  },
+  "types": {
+    "title": "标题",
+    "text": "文本",
+    "number": "数字",
+    "select": "单选",
+    "multiSelect": "多选",
+    "status": "状态",
+    "date": "日期",
+    "checkbox": "复选框",
+    "url": "网址",
+    "email": "邮箱",
+    "phone": "电话",
+    "files": "文件",
+    "relation": "关联",
+    "rollup": "汇总",
+    "formula": "公式",
+    "button": "按钮",
+    "id": "ID",
+    "created": "创建时间",
+    "edited": "上次编辑时间"
+  },
+  "typeHints": {
+    "title": "行的名称",
+    "text": "备注、名称等任意文字",
+    "number": "金额、价格、分数",
+    "select": "从列表中选一项",
+    "multiSelect": "从列表中选多项",
+    "status": "待办、进行中、已完成",
+    "date": "一个日期，可以带时间",
+    "checkbox": "是或否",
+    "url": "网页链接",
+    "email": "邮箱地址",
+    "phone": "电话号码",
+    "course": "你的某门课程",
+    "tags": "你的标签，与页面通用",
+    "files": "文件库中的文件",
+    "relation": "关联某个数据库中的行",
+    "rollup": "汇总关联行的数据",
+    "formula": "根据其他属性计算",
+    "button": "一键完成某个操作",
+    "id": "每行一个编号（TASK-12）",
+    "created": "行的添加时间",
+    "edited": "行的上次更改时间"
+  },
+  "statusOptions": {
+    "todo": "未开始",
+    "doing": "进行中",
+    "done": "已完成"
+  },
+  "statusGroups": {
+    "todo": "待办",
+    "doing": "进行中",
+    "done": "已完成"
+  },
+  "numberFormats": {
+    "number": "数字",
+    "comma": "带千位分隔符",
+    "percent": "百分比",
+    "dollar": "美元",
+    "euro": "欧元",
+    "pound": "英镑",
+    "yen": "日元",
+    "rupee": "卢比"
+  },
+  "rollup": {
+    "show": "显示原值",
+    "count": "统计行数",
+    "countValues": "统计非空值",
+    "sum": "求和",
+    "average": "平均值",
+    "min": "最小值",
+    "max": "最大值",
+    "percentChecked": "已勾选占比",
+    "percentDone": "已完成占比（状态）",
+    "earliest": "最早日期",
+    "latest": "最晚日期"
+  },
+  "calc": {
+    "none": "无",
+    "count": "全部计数",
+    "countValues": "非空计数",
+    "countEmpty": "空值计数",
+    "countUnique": "唯一值计数",
+    "percentFilled": "非空占比",
+    "percentEmpty": "空值占比",
+    "sum": "求和",
+    "average": "平均值",
+    "median": "中位数",
+    "min": "最小值",
+    "max": "最大值",
+    "range": "范围",
+    "checked": "已勾选",
+    "unchecked": "未勾选",
+    "percentChecked": "已勾选占比",
+    "earliest": "最早",
+    "latest": "最晚"
+  },
+  "calcShort": {
+    "count": "计数",
+    "countValues": "非空",
+    "countEmpty": "空值",
+    "countUnique": "唯一",
+    "percentFilled": "非空",
+    "percentEmpty": "空值",
+    "sum": "求和",
+    "average": "平均",
+    "median": "中位数",
+    "min": "最小",
+    "max": "最大",
+    "range": "范围",
+    "checked": "已勾选",
+    "unchecked": "未勾选",
+    "percentChecked": "已勾选",
+    "earliest": "最早",
+    "latest": "最晚"
+  },
+  "dateRange": "{start} → {end}",
+  "ops": {
+    "isEmpty": "为空",
+    "isNotEmpty": "不为空",
+    "text": {
+      "contains": "包含",
+      "notContains": "不包含",
+      "is": "是",
+      "isNot": "不是",
+      "startsWith": "开头为",
+      "endsWith": "结尾为"
+    },
+    "option": {
+      "is": "是",
+      "isNot": "不是"
+    },
+    "options": {
+      "hasAny": "包含任一",
+      "hasAll": "包含全部",
+      "hasNone": "均不包含"
+    },
+    "list": {
+      "hasAny": "包含",
+      "hasNone": "不包含"
+    },
+    "date": {
+      "is": "是",
+      "before": "早于",
+      "after": "晚于",
+      "onOrBefore": "不晚于",
+      "onOrAfter": "不早于",
+      "pastDays": "在过去",
+      "nextDays": "在未来",
+      "thisWeek": "在本周",
+      "thisMonth": "在本月"
+    },
+    "checkbox": {
+      "checked": "已勾选",
+      "unchecked": "未勾选"
+    }
+  },
+  "relativeDays": {
+    "oneWeekAgo": "一周前",
+    "oneWeekFromNow": "一周后"
+  },
+  "rule": {
+    "isEmpty": "{name} 为空",
+    "isNotEmpty": "{name} 不为空",
+    "text": {
+      "contains": "{name} 包含 {value}",
+      "notContains": "{name} 不包含 {value}",
+      "is": "{name} 是 {value}",
+      "isNot": "{name} 不是 {value}",
+      "startsWith": "{name} 开头为 {value}",
+      "endsWith": "{name} 结尾为 {value}"
+    },
+    "number": {
+      "eq": "{name} = {value}",
+      "neq": "{name} ≠ {value}",
+      "gt": "{name} > {value}",
+      "lt": "{name} < {value}",
+      "gte": "{name} ≥ {value}",
+      "lte": "{name} ≤ {value}"
+    },
+    "option": {
+      "is": "{name} 是 {values}",
+      "isNot": "{name} 不是 {values}"
+    },
+    "options": {
+      "hasAny": "{name} 包含任一：{values}",
+      "hasAll": "{name} 包含全部：{values}",
+      "hasNone": "{name} 均不包含：{values}"
+    },
+    "list": {
+      "hasAny": "{name} 包含 {values}",
+      "hasNone": "{name} 不包含 {values}"
+    },
+    "date": {
+      "is": {
+        "date": "{name} 是 {date}",
+        "today": "{name} 是今天",
+        "tomorrow": "{name} 是明天",
+        "yesterday": "{name} 是昨天",
+        "oneWeekAgo": "{name} 是一周前",
+        "oneWeekFromNow": "{name} 是一周后"
+      },
+      "before": {
+        "date": "{name} 早于 {date}",
+        "today": "{name} 早于今天",
+        "tomorrow": "{name} 早于明天",
+        "yesterday": "{name} 早于昨天",
+        "oneWeekAgo": "{name} 早于一周前",
+        "oneWeekFromNow": "{name} 早于一周后"
+      },
+      "after": {
+        "date": "{name} 晚于 {date}",
+        "today": "{name} 晚于今天",
+        "tomorrow": "{name} 晚于明天",
+        "yesterday": "{name} 晚于昨天",
+        "oneWeekAgo": "{name} 晚于一周前",
+        "oneWeekFromNow": "{name} 晚于一周后"
+      },
+      "onOrBefore": {
+        "date": "{name} 不晚于 {date}",
+        "today": "{name} 不晚于今天",
+        "tomorrow": "{name} 不晚于明天",
+        "yesterday": "{name} 不晚于昨天",
+        "oneWeekAgo": "{name} 不晚于一周前",
+        "oneWeekFromNow": "{name} 不晚于一周后"
+      },
+      "onOrAfter": {
+        "date": "{name} 不早于 {date}",
+        "today": "{name} 不早于今天",
+        "tomorrow": "{name} 不早于明天",
+        "yesterday": "{name} 不早于昨天",
+        "oneWeekAgo": "{name} 不早于一周前",
+        "oneWeekFromNow": "{name} 不早于一周后"
+      },
+      "pastDays": {
+        "other": "{name} 在过去 {count} 天内"
+      },
+      "nextDays": {
+        "other": "{name} 在未来 {count} 天内"
+      },
+      "thisWeek": "{name} 在本周",
+      "thisMonth": "{name} 在本月"
+    },
+    "checkbox": {
+      "checked": "{name} 已勾选",
+      "unchecked": "{name} 未勾选"
+    }
+  },
+  "group": {
+    "empty": "无 {name}",
+    "emptyUnnamed": "空值",
+    "unchecked": "未勾选",
+    "checked": "已勾选"
+  },
+  "calcDays": {
+    "other": "{count} 天"
+  },
+  "deletedOption": "已删除的选项",
+  "deletedCourse": "已删除的课程",
+  "viewNames": {
+    "table": "表格",
+    "board": "看板",
+    "gallery": "画廊",
+    "list": "列表",
+    "calendar": "日历",
+    "chart": "图表",
+    "timeline": "时间轴",
+    "form": "表单"
+  },
+  "names": {
+    "numbered": "{name} {number}",
+    "copy": "{name} 副本",
+    "column": "第 {number} 列",
+    "parentItem": "父项",
+    "subItems": "子项",
+    "related": "关联",
+    "dates": "起止日期"
+  },
+  "history": {
+    "editUndone": "已撤销编辑",
+    "editRedone": "已重做编辑",
+    "cellUndone": "已撤销对“{name}”的更改",
+    "cellRedone": "已重做对“{name}”的更改",
+    "buttonUndone": "已撤销“{name}”",
+    "buttonRedone": "已重做“{name}”",
+    "newRowUndone": "已撤销新建行",
+    "newRowRedone": "已重做新建行",
+    "newRowsUndone": {
+      "=1": "已撤销新建行",
+      "other": "已撤销新建的 {count} 行"
+    },
+    "newRowsRedone": {
+      "=1": "已重做新建行",
+      "other": "已重做新建的 {count} 行"
+    },
+    "deleteRowUndone": "已撤销删除“{title}”",
+    "deleteRowRedone": "已重做删除“{title}”",
+    "deleteRowsUndone": {
+      "other": "已撤销删除 {count} 行"
+    },
+    "deleteRowsRedone": {
+      "other": "已重做删除 {count} 行"
+    },
+    "moveRowUndone": "已撤销移动行",
+    "moveRowRedone": "已重做移动行",
+    "propertyUndone": "已撤销对属性“{name}”的更改",
+    "propertyRedone": "已重做对属性“{name}”的更改",
+    "addPropertyUndone": "已撤销添加“{name}”",
+    "addPropertyRedone": "已重做添加“{name}”",
+    "deletePropertyUndone": "已撤销删除“{name}”",
+    "deletePropertyRedone": "已重做删除“{name}”",
+    "changeType": {
+      "text": {
+        "undone": "已撤销将“{name}”改为文本",
+        "redone": "已重做将“{name}”改为文本"
+      },
+      "number": {
+        "undone": "已撤销将“{name}”改为数字",
+        "redone": "已重做将“{name}”改为数字"
+      },
+      "select": {
+        "undone": "已撤销将“{name}”改为单选",
+        "redone": "已重做将“{name}”改为单选"
+      },
+      "multiSelect": {
+        "undone": "已撤销将“{name}”改为多选",
+        "redone": "已重做将“{name}”改为多选"
+      },
+      "status": {
+        "undone": "已撤销将“{name}”改为状态",
+        "redone": "已重做将“{name}”改为状态"
+      },
+      "date": {
+        "undone": "已撤销将“{name}”改为日期",
+        "redone": "已重做将“{name}”改为日期"
+      },
+      "checkbox": {
+        "undone": "已撤销将“{name}”改为复选框",
+        "redone": "已重做将“{name}”改为复选框"
+      },
+      "url": {
+        "undone": "已撤销将“{name}”改为网址",
+        "redone": "已重做将“{name}”改为网址"
+      },
+      "email": {
+        "undone": "已撤销将“{name}”改为邮箱",
+        "redone": "已重做将“{name}”改为邮箱"
+      },
+      "phone": {
+        "undone": "已撤销将“{name}”改为电话",
+        "redone": "已重做将“{name}”改为电话"
+      },
+      "course": {
+        "undone": "已撤销将“{name}”改为课程",
+        "redone": "已重做将“{name}”改为课程"
+      },
+      "tags": {
+        "undone": "已撤销将“{name}”改为标签",
+        "redone": "已重做将“{name}”改为标签"
+      },
+      "files": {
+        "undone": "已撤销将“{name}”改为文件",
+        "redone": "已重做将“{name}”改为文件"
+      },
+      "relation": {
+        "undone": "已撤销将“{name}”改为关联",
+        "redone": "已重做将“{name}”改为关联"
+      },
+      "rollup": {
+        "undone": "已撤销将“{name}”改为汇总",
+        "redone": "已重做将“{name}”改为汇总"
+      },
+      "formula": {
+        "undone": "已撤销将“{name}”改为公式",
+        "redone": "已重做将“{name}”改为公式"
+      },
+      "button": {
+        "undone": "已撤销将“{name}”改为按钮",
+        "redone": "已重做将“{name}”改为按钮"
+      },
+      "id": {
+        "undone": "已撤销将“{name}”改为 ID",
+        "redone": "已重做将“{name}”改为 ID"
+      },
+      "created": {
+        "undone": "已撤销将“{name}”改为创建时间",
+        "redone": "已重做将“{name}”改为创建时间"
+      },
+      "edited": {
+        "undone": "已撤销将“{name}”改为上次编辑时间",
+        "redone": "已重做将“{name}”改为上次编辑时间"
+      }
+    }
+  },
+  "formula": {
+    "loop": "这些公式互相引用，形成了循环",
+    "propertyProblem": "“{property}”有问题：{message}"
+  },
+  "savedAsTemplate": "已将“{title}”保存为模板",
+  "addedRowTo": "已在“{database}”中添加一行",
+  "buttonHasNoActions": "这个按钮还没有任何操作，请在它的设置中添加",
+  "deletedRow": "已删除“{title}”",
+  "deletedRows": {
+    "other": "已删除 {count} 行"
+  },
+  "deletedProperty": "已删除“{name}”",
+  "turnOffSubItems": {
+    "title": "关闭子项？",
+    "message": "“{parent}”和“{children}”这两个属性会被删除，所有行不再嵌套。撤销即可恢复。",
+    "confirm": "关闭子项"
+  },
+  "import": {
+    "noRows": "这个文件中没有可导入的行",
+    "imported": {
+      "other": "已将 {count} 行导入“{name}”"
+    },
+    "added": {
+      "other": "已从文件中添加 {count} 行"
+    }
+  },
+  "export": {
+    "fileName": "{database} - {view}",
+    "saved": "已将“{file}”保存到“下载”文件夹"
+  },
+  "templates": {
+    "priority": {
+      "low": "低",
+      "medium": "中",
+      "high": "高"
+    },
+    "blank": {
+      "name": "空白数据库",
+      "description": "一张可以随意调整的表格"
+    },
+    "tasks": {
+      "name": "任务",
+      "description": "用看板管理待办，截止日期会显示在日历上",
+      "props": {
+        "title": "任务",
+        "status": "状态",
+        "due": "截止日期",
+        "priority": "优先级"
+      },
+      "views": {
+        "allTasks": "所有任务"
+      }
+    },
+    "projects": {
+      "name": "项目",
+      "description": "大一些的任务：进展到哪一步，什么时候截止",
+      "props": {
+        "title": "项目",
+        "status": "状态",
+        "dates": "起止日期",
+        "progress": "进度",
+        "priority": "优先级"
+      },
+      "views": {
+        "allProjects": "所有项目",
+        "byStatus": "按状态"
+      }
+    },
+    "reading": {
+      "name": "阅读清单",
+      "description": "书和文章：在读什么，读完有什么想法",
+      "props": {
+        "title": "标题",
+        "author": "作者",
+        "status": "状态",
+        "rating": "评分",
+        "genre": "类别",
+        "pages": "页数",
+        "finished": "读完日期"
+      },
+      "options": {
+        "want": "想读",
+        "reading": "在读",
+        "finished": "读过",
+        "fiction": "小说",
+        "science": "科学",
+        "history": "历史",
+        "forClass": "课内阅读"
+      },
+      "views": {
+        "shelf": "书架",
+        "byStatus": "按状态"
+      }
+    },
+    "habits": {
+      "name": "习惯打卡",
+      "description": "每天一行：勾选做到的事，看看连续坚持了多久",
+      "props": {
+        "title": "打卡日",
+        "date": "日期",
+        "exercise": "运动",
+        "read": "阅读 20 分钟",
+        "sleep": "睡足 8 小时",
+        "water": "喝水",
+        "score": "完成率"
+      },
+      "views": {
+        "thisMonth": "本月",
+        "allDays": "所有日期"
+      }
+    },
+    "study": {
+      "name": "学习记录",
+      "description": "记录每门课程花的时间，自动累计",
+      "props": {
+        "title": "学习内容",
+        "date": "日期",
+        "minutes": "时长（分钟）",
+        "focus": "专注度"
+      },
+      "options": {
+        "low": "分心",
+        "ok": "一般",
+        "deep": "深度专注"
+      },
+      "views": {
+        "log": "记录",
+        "minutesPerCourse": "各课程学习时长"
+      }
+    },
+    "expenses": {
+      "name": "记账本",
+      "description": "按类别记录支出，自动合计",
+      "props": {
+        "title": "支出",
+        "amount": "金额",
+        "category": "类别",
+        "date": "日期",
+        "paid": "已付"
+      },
+      "options": {
+        "food": "餐饮",
+        "rent": "房租",
+        "transport": "交通",
+        "books": "书籍与文具",
+        "fun": "娱乐",
+        "otherCategory": "其他"
+      },
+      "views": {
+        "allSpending": "所有支出",
+        "byCategory": "按类别",
+        "thisMonth": "本月"
+      }
+    },
+    "applications": {
+      "name": "申请记录",
+      "description": "求职、实习或项目申请：每一份进展到哪一步",
+      "props": {
+        "title": "职位",
+        "company": "公司",
+        "stage": "阶段",
+        "appliedOn": "申请日期",
+        "deadline": "截止日期",
+        "link": "链接",
+        "contact": "联系人"
+      },
+      "options": {
+        "wish": "想申请",
+        "applied": "已申请",
+        "interview": "面试",
+        "offer": "录用",
+        "no": "未通过"
+      },
+      "views": {
+        "pipeline": "进度"
+      }
+    },
+    "contacts": {
+      "name": "联系人",
+      "description": "同学、老师和其他联系人，都在一处",
+      "props": {
+        "email": "邮箱",
+        "phone": "电话",
+        "birthday": "生日"
+      },
+      "views": {
+        "everyone": "所有人",
+        "cards": "卡片"
+      }
+    },
+    "recipes": {
+      "name": "食谱",
+      "description": "用画廊展示每道菜，做法写在各自的页面里",
+      "props": {
+        "title": "菜名",
+        "meal": "餐次",
+        "minutes": "用时（分钟）",
+        "tried": "做过",
+        "source": "来源"
+      },
+      "options": {
+        "breakfast": "早餐",
+        "lunch": "午餐",
+        "dinner": "晚餐",
+        "snack": "加餐"
+      }
+    }
+  }
+}
